@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/props/palm_pair/palm_pair.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_base"]
+size = Vector3(3.0, 1.9, 3.0)
+
+[sub_resource type="CylinderShape3D" id="cyl_left"]
+height = 1.4
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="cyl_right"]
+height = 1.4
+radius = 0.75
+
+[node name="PalmPair" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+paint = 0.25
+texture_soften = 0.45
+texture_saturation = 0.82
+palette_glow = 0.0
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Base" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.95, -0.15)
+shape = SubResource("box_base")
+
+[node name="TrunkLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.8, -0.1)
+shape = SubResource("cyl_left")
+
+[node name="TrunkRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.8, -0.3)
+shape = SubResource("cyl_right")

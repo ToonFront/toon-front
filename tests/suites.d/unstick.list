@@ -1,0 +1,7 @@
+# unstick: child game processes of the net suites get their own user:// folder, feature unstick 2026-11-24
+harness_userdir|60
+# unstick: staged stuck spots (sim_match_afk_1 Cove V wedges, the Sapper wall rule), feature unstick 2026-11-24
+unstick_walks|300
+unstick_drive|240
+# unstick: a sim course must not follow the wall speed (two fresh processes, fast against held back), feature unstick 2026-11-24
+wall_speed|1500

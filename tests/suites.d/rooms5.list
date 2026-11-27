@@ -1,0 +1,8 @@
+# feature rooms5: the rest of M7 (GAME_DESIGN 12, 13.2; the Rooms screen, rejoin, streamer mode, net_cheat 5-7 and 10, the M7 soak)
+# rooms_rejoin runs a host and 2 room children and waits 2 minutes: "slow", run it with --only rooms_rejoin -j 1
+rooms_screen|120
+rooms_rejoin|330|slow
+rooms_streamer|180
+net_cheat_m7|480
+# rooms_soak: the M7 row's 8-client soak (a host, 2 room children, 30 s held): "slow", run it with --only rooms_soak -j 1
+rooms_soak|300|slow

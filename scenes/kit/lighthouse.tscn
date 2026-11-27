@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/lighthouse.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="cyl_1"]
+height = 1.2
+radius = 3
+
+[sub_resource type="CylinderShape3D" id="cyl_2"]
+height = 5.2
+radius = 2.6
+
+[sub_resource type="CylinderShape3D" id="cyl_3"]
+height = 7.2
+radius = 2.12
+
+[sub_resource type="CylinderShape3D" id="cyl_4"]
+height = 1.2
+radius = 2.3
+
+[sub_resource type="CylinderShape3D" id="cyl_5"]
+height = 2.7
+radius = 1.5
+
+[sub_resource type="BoxShape3D" id="box_6"]
+size = Vector3(1.1, 2, 0.55)
+
+[node name="Lighthouse" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+footprint = PackedVector2Array(3.05, 0, 2.641, 1.525, 1.525, 2.641, 0, 3.05, -1.525, 2.641, -2.641, 1.525, -3.05, 0, -2.641, -1.525, -1.525, -2.641, -0, -3.05, 1.525, -2.641, 2.641, -1.525)
+footprint_height = 17.6
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Plinth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("cyl_1")
+
+[node name="TowerLow" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+shape = SubResource("cyl_2")
+
+[node name="TowerHigh" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+shape = SubResource("cyl_3")
+
+[node name="Gallery" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.2, 0)
+shape = SubResource("cyl_4")
+
+[node name="Lantern" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.15, 0)
+shape = SubResource("cyl_5")
+
+[node name="Door" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 2.76)
+shape = SubResource("box_6")

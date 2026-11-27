@@ -1,0 +1,9 @@
+# feature escort (M15 Escort, D22): suite|timeout_s
+# escort: the unit checks of the mode on the Cove (frozen units, about 2 min idle)
+escort|600
+# escort_sim: 20 seeded bot matches on the Cove, one at a time (about 1 h with every slot taken): slow, the full run only
+escort_sim|9000|slow
+# wagon: the comeback wagon's unit checks on Conquest (D22): earn rule, 4 seats, the keg and fire counter, look, packet 151
+wagon|400
+# wagon_upright: the cart's upright fuzz with the wagon as the ride (about 6 min idle)
+wagon_upright|10800|slow

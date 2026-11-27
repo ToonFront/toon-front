@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/net_shed.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_walls"]
+size = Vector3(6.14, 2.8, 5.14)
+
+[sub_resource type="ConvexPolygonShape3D" id="hull_roof"]
+points = PackedVector3Array(-3.3, 2.7, -2.8, -3.3, 2.7, 2.8, -3.3, 4.6, 0, 3.3, 2.7, -2.8, 3.3, 2.7, 2.8, 3.3, 4.6, 0)
+
+[node name="NetShed" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+footprint = PackedVector2Array(-3.35, -2.85, 3.35, -2.85, 3.35, 2.85, -3.35, 2.85)
+footprint_height = 5.2
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Walls" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("box_walls")
+
+[node name="Roof" type="CollisionShape3D" parent="."]
+shape = SubResource("hull_roof")

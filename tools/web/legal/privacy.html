@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Toon Front - Privacy</title>
+<style>
+body{margin:0;background:#101726;color:#e9ecf1;font:17px/1.55 'Noto Sans','Droid Sans',Arial,sans-serif}
+main{max-width:50rem;margin:0 auto;padding:1.25rem 1rem 3rem}
+.who{padding:.6rem .9rem;background:#1b2436;border-radius:.4rem}
+h1{font-size:1.6rem;margin:.2rem 0 1rem}h2{font-size:1.2rem;margin:1.8rem 0 .5rem}
+a{color:#8cc4ff}li{margin:.3rem 0}nav{margin-top:2.5rem;font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border:1px solid #33405a;padding:.4rem .5rem;text-align:left;vertical-align:top}
+th{background:#1b2436}code{font-size:.85em;color:#b9c6da}
+</style>
+</head>
+<body>
+<main>
+<h1>Toon Front - Privacy</h1>
+<p>This page says what Toon Front collects about you, where it goes and for how long. It was written from the game's
+own code on 25 November 2026; each line below names the file it comes from.</p>
+<h2>Who is responsible</h2>
+<p>AI-AG makes and runs Toon Front, as a proof of agentic game development. AI-AG is responsible for your data
+(the data controller):</p>
+<p class="who"><strong>AI-AG</strong><br>
+CVR: 39251639<br>
+E-mail: <a href="mailto:martin@ai-ag.dk">martin@ai-ag.dk</a></p>
+<h2>Who the game is for</h2>
+<p>Toon Front is made for players aged 13 and older, as a game for a general audience. There is no age check at the door.</p>
+<p>Play statistics are only for players aged 16 or older. If you are younger, press No. The game works the same.</p>
+<h2>In short</h2>
+<ul>
+<li>No account, no e-mail address, no real name. The game gives you a made-up name, like "Plucky Puffin 42". You cannot
+type your own.</li>
+<li>No chat and no voice. No ads. No cookies. The game keeps your settings in your browser's storage (see below).</li>
+<li>Play statistics are switched off in this version of the game: it does not ask and sends nothing. When they are
+switched on, they are sent only if you press Yes, and you can change your answer in the pause menu.</li>
+</ul>
+<h2>What is collected, where it goes and for how long</h2>
+<table>
+<tr><th>What</th><th>Where it goes</th><th>How long</th><th>Code</th></tr>
+<tr><td>Your settings: mouse speed, volume, difficulty, map, minimap on or off, your statistics answer</td>
+<td>Only your device (the browser's storage for this site)</td><td>Until you clear the site's data in your browser</td>
+<td><code>scripts/game_settings.gd</code>, <code>scripts/feel_settings.gd</code></td></tr>
+<tr><td>Your first matches: how many you played, beginner-room wins, and whether you moved on</td>
+<td>Only your device</td><td>Until you clear the site's data in your browser</td>
+<td><code>scripts/front/front_profile.gd</code></td></tr>
+<tr><td>After Yes to play statistics: day counts, launches, matches and a test group (a or b)</td>
+<td>Only your device, and sent with the statistics</td><td>Deleted at No</td>
+<td><code>scripts/stats/device_counters.gd</code></td></tr>
+<tr><td>Play statistics, only after you press Yes: a random id made at your Yes; when a session starts (device type, browser
+or system, touch screen or not, screen size class, frame rate band); when a match starts (difficulty) and ends (time
+played, winner, your kills, deaths and flags, finished or left); which settings you changed (not their values). No name,
+nothing typed.</td>
+<td>Not switched on in this version: the game sends nothing. When AI-AG switches it on, the service is PostHog EU
+Cloud in Frankfurt, with "Discard client IP data" on, so the statistics hold no IP address.</td>
+<td>The random id stays on your device until you press No. The game replaces it with a new one every 7 days. When
+statistics are switched on, PostHog deletes statistics older than 6 months.</td>
+<td><code>scripts/telemetry.gd</code>, <code>scripts/feel_settings.gd</code>, <code>project.godot</code>
+(<code>toon_front/telemetry/host</code>)</td></tr>
+<tr><td>The game page itself: your IP address and browser details, as with any web page</td>
+<td>Vercel, which hosts the page files</td><td>Vercel's logs: 1 hour</td>
+<td><code>tools/web/vercel.json</code>, <code>tools/web_build.sh</code></td></tr>
+<tr><td>Online play: your IP address</td>
+<td>Railway, which hosts the match server, receives it to connect you. The match server holds it in memory only, to
+limit how often one address can connect. It never writes it to its log, and it is gone when the server restarts.</td>
+<td>Railway's logs: at most 90 days</td>
+<td><code>scripts/net/net_transport.gd</code>, <code>scripts/net/net_guard.gd</code>, <code>tools/server/Dockerfile</code></td></tr>
+<tr><td>Online play: your made-up name, seat and team, a connection number, when you join and leave, and every 10
+seconds your ping, frame rate, longest silence and lost packets</td>
+<td>The match server's log, kept by Railway</td><td>Railway's logs: at most 90 days</td>
+<td><code>scripts/net/net_server.gd</code></td></tr>
+<tr><td>Online play: your moves and shots</td><td>The match server's memory, to run the match</td>
+<td>Not kept: used to run the match, gone within a second</td><td><code>scripts/net/net_server.gd</code></td></tr>
+<tr><td>Reports: the match, your seat, the other player's seat, the reason and the time. No names.</td>
+<td>The match server's log, kept by Railway</td><td>Railway's logs: at most 90 days</td>
+<td><code>scripts/safety/safety_server.gd</code></td></tr>
+<tr><td>Removals: the match, the seat, the reason, how long, and the time</td>
+<td>The match server's log, kept by Railway</td><td>Railway's logs: at most 90 days</td>
+<td><code>scripts/safety/safety_server.gd</code></td></tr>
+<tr><td>A random session tag (8 bytes), so that a ban can hold for a match or a room</td>
+<td>Your game's memory and the match server's memory</td>
+<td>Until you reload the page, and until the server restarts (it sleeps after about 10 minutes without players)</td>
+<td><code>scripts/safety/moderation.gd</code>, <code>scripts/safety/safety_server.gd</code></td></tr>
+<tr><td>The text after <code>name=</code> in a join link, if there is one</td>
+<td>Sent to the match server, which throws it away. Nobody else sees it.</td><td>Not kept</td>
+<td><code>scripts/safety/safety_server.gd</code></td></tr>
+<tr><td>Replays: the last 10 seconds of play, for the killcam and "Watch the finish"</td>
+<td>Only your device's memory. The match server keeps none.</td><td>Gone when the match ends or the page closes</td>
+<td><code>scripts/replay/replay_recorder.gd</code>, <code>scripts/net/net_server.gd</code></td></tr>
+<tr><td>Who you muted</td><td>Only your device's memory</td><td>Gone when the page closes</td>
+<td><code>scripts/safety/moderation.gd</code></td></tr>
+</table>
+<p>Why we may use it: to run the game and keep it fair and safe (legitimate interests, GDPR Art. 6(1)(f)). Play
+statistics only with your Yes (consent, Art. 6(1)(a)). You may object to the first and withdraw the second at any
+time. AI-AG does not sell your data and does not use it for ads.</p>
+<h2>Who helps us</h2>
+<ul>
+<li>Railway hosts the match server, in its EU region. Railway processes data for AI-AG under a data processing
+agreement. Railway is a US company; for transfers to the US that agreement uses the EU Standard Contractual
+Clauses.</li>
+<li>Vercel hosts the page files, on its free plan. That plan has no data processing agreement with AI-AG. Vercel is a
+US company, and its own privacy policy covers the logs it keeps.</li>
+<li>PostHog would receive the play statistics. Statistics are switched off in this version, so PostHog gets nothing.
+Before AI-AG switches them on, it signs PostHog's data processing agreement.</li>
+</ul>
+<p>For US players: we collect only network identifiers, such as an IP address and a random id, to run the game, keep
+it secure and measure whether it works. We never use them to contact you, to profile you or for adverts.</p>
+<h2>Your choices and your rights</h2>
+<ul>
+<li>Turn play statistics off in the pause menu. The random id is deleted from your device at once.</li>
+<li>Clear this site's data in your browser to delete your settings.</li>
+<li>Write to <a href="mailto:martin@ai-ag.dk">martin@ai-ag.dk</a> to see, correct or delete data about you, or to
+object to how it is used. Tell us
+your made-up name and when you played, because that is how the server log knows you.</li>
+<li>If you are not happy with how your data is handled, you can complain to Datatilsynet, the Danish data protection
+authority (<a href="https://www.datatilsynet.dk" target="_blank" rel="noopener">www.datatilsynet.dk</a>).</li>
+</ul>
+<nav><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="contact.html">Contact</a> &middot; <a href="report.html">How to report</a> &middot; <a href="../index.html">Back to the game</a></nav>
+</main>
+</body>
+</html>

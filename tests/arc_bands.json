@@ -1,0 +1,219 @@
+{
+  "_about": "The match-arc sim checks A1-A10 (GAME_DESIGN.md section 8): the one place their bands live. tests/arc_checks.py judges the MATCH lines of tests/suites/sim_match.gd against `bands` (HIT/MISS, report-only like the DESIGN TARGETS; TARGETS_STRICT=1 makes a MISS fail) and writes `recorded` with: python3 tests/arc_checks.py <tests/reports/metrics.json or a logs dir> --record. The bands are the design's ESTIMATES; `recorded` is what the bots last measured, per setup (map/scenario). Re-record after any change to bot aim or match rules.",
+  "bands": {
+    "A1": {
+      "what": "close finish: final margin 15 % of start tickets or less",
+      "key": "close_finish",
+      "stat": "share",
+      "lo": 0.3,
+      "hi": 0.5
+    },
+    "A2": {
+      "what": "decided late: the winner took the lead for good in the last 90 s",
+      "key": "decided_late",
+      "stat": "share",
+      "lo": 0.15,
+      "hi": 0.3
+    },
+    "A3": {
+      "what": "blowout: final margin 50 % of start tickets or more",
+      "key": "blowout",
+      "stat": "share",
+      "lo": 0.0,
+      "hi": 0.1
+    },
+    "A4": {
+      "what": "comeback: the winner was behind by 10 % of start or more after 2:00",
+      "key": "comeback",
+      "stat": "share",
+      "lo": 0.1,
+      "hi": 0.25
+    },
+    "A5": {
+      "what": "the half-time ticket leader wins (level at half-time: left out)",
+      "key": "halftime_leader_won",
+      "stat": "share",
+      "lo": 0.6,
+      "hi": 0.75
+    },
+    "A6a": {
+      "what": "matches with overtime",
+      "key": "overtime",
+      "stat": "share",
+      "lo": 0.05,
+      "hi": 0.15
+    },
+    "A6b": {
+      "what": "a reprieve, then a win",
+      "key": "reprieve_win",
+      "stat": "share",
+      "lo": 0.0,
+      "hi": 0.05
+    },
+    "A7": {
+      "what": "final peak: kills a minute in the last 90 s over the match mean (mean of matches)",
+      "key": "final_peak_ratio",
+      "stat": "mean",
+      "lo": 1.2,
+      "hi": null
+    },
+    "A8a": {
+      "what": "final-stand length, median seconds",
+      "key": "final_stand_s",
+      "stat": "median",
+      "lo": 60.0,
+      "hi": 150.0
+    },
+    "A8b": {
+      "what": "final-stand share of the match, median",
+      "key": "final_stand_share",
+      "stat": "median",
+      "lo": 0.0,
+      "hi": 0.3
+    },
+    "A9": {
+      "what": "the 15-minute cap ends the match",
+      "key": "time_cap",
+      "stat": "share",
+      "lo": 0.0,
+      "hi": 0.01
+    },
+    "A10": {
+      "what": "the most common Play of the Match kind",
+      "key": "potm_kind",
+      "stat": "top_share",
+      "lo": 0.0,
+      "hi": 0.4
+    }
+  },
+  "recorded": {
+    "all maps/bots": {
+      "n": 42,
+      "date": "2026-11-25",
+      "A1": 0.286,
+      "A2": 0.167,
+      "A3": 0.238,
+      "A4": 0.286,
+      "A5": 0.738,
+      "A6a": 0.381,
+      "A6b": 0.0,
+      "A7": 1.031,
+      "A8a": 127.733,
+      "A8b": 0.241,
+      "A9": 0.0,
+      "A10": 0.69
+    },
+    "all maps/human": {
+      "n": 42,
+      "date": "2026-11-25",
+      "A1": 0.19,
+      "A2": 0.119,
+      "A3": 0.286,
+      "A4": 0.214,
+      "A5": 0.881,
+      "A6a": 0.31,
+      "A6b": 0.024,
+      "A7": 1.028,
+      "A8a": 129.35,
+      "A8b": 0.241,
+      "A9": 0.0,
+      "A10": 0.643
+    },
+    "cove/bots": {
+      "n": 14,
+      "date": "2026-11-25",
+      "A1": 0.143,
+      "A2": 0.214,
+      "A3": 0.571,
+      "A4": 0.286,
+      "A5": 0.786,
+      "A6a": 0.286,
+      "A6b": 0.0,
+      "A7": 1.054,
+      "A8a": 82.525,
+      "A8b": 0.194,
+      "A9": 0.0,
+      "A10": 0.714
+    },
+    "cove/human": {
+      "n": 14,
+      "date": "2026-11-25",
+      "A1": 0.071,
+      "A2": 0.071,
+      "A3": 0.5,
+      "A4": 0.143,
+      "A5": 0.929,
+      "A6a": 0.214,
+      "A6b": 0.0,
+      "A7": 1.02,
+      "A8a": 110.15,
+      "A8b": 0.228,
+      "A9": 0.0,
+      "A10": 0.643
+    },
+    "fog_harbour/bots": {
+      "n": 14,
+      "date": "2026-11-25",
+      "A1": 0.214,
+      "A2": 0.0,
+      "A3": 0.071,
+      "A4": 0.143,
+      "A5": 0.786,
+      "A6a": 0.357,
+      "A6b": 0.0,
+      "A7": 0.991,
+      "A8a": 136.125,
+      "A8b": 0.25,
+      "A9": 0.0,
+      "A10": 0.571
+    },
+    "fog_harbour/human": {
+      "n": 14,
+      "date": "2026-11-25",
+      "A1": 0.143,
+      "A2": 0.071,
+      "A3": 0.214,
+      "A4": 0.071,
+      "A5": 0.929,
+      "A6a": 0.5,
+      "A6b": 0.0,
+      "A7": 1.032,
+      "A8a": 136.442,
+      "A8b": 0.261,
+      "A9": 0.0,
+      "A10": 0.571
+    },
+    "lighthouse/bots": {
+      "n": 14,
+      "date": "2026-11-25",
+      "A1": 0.5,
+      "A2": 0.286,
+      "A3": 0.071,
+      "A4": 0.429,
+      "A5": 0.643,
+      "A6a": 0.5,
+      "A6b": 0.0,
+      "A7": 1.046,
+      "A8a": 148.467,
+      "A8b": 0.256,
+      "A9": 0.0,
+      "A10": 0.786
+    },
+    "lighthouse/human": {
+      "n": 14,
+      "date": "2026-11-25",
+      "A1": 0.357,
+      "A2": 0.214,
+      "A3": 0.143,
+      "A4": 0.429,
+      "A5": 0.786,
+      "A6a": 0.214,
+      "A6b": 0.071,
+      "A7": 1.033,
+      "A8a": 141.05,
+      "A8b": 0.276,
+      "A9": 0.0,
+      "A10": 0.714
+    }
+  }
+}

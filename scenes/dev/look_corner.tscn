@@ -1,0 +1,472 @@
+[gd_scene load_steps=39 format=3]
+
+[ext_resource type="Script" path="res://scripts/look_corner.gd" id="1_corner"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="2_ground"]
+[ext_resource type="Shader" path="res://shaders/sea.gdshader" id="3_sea"]
+[ext_resource type="PackedScene" path="res://scenes/characters/base_character.tscn" id="4_unit"]
+[ext_resource type="PackedScene" path="res://scenes/kit/barrel.tscn" id="kit_barrel"]
+[ext_resource type="PackedScene" path="res://scenes/kit/crate.tscn" id="kit_crate"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fence.tscn" id="kit_fence"]
+[ext_resource type="PackedScene" path="res://scenes/kit/flag_pole_blue.tscn" id="kit_flag_pole_blue"]
+[ext_resource type="PackedScene" path="res://scenes/kit/flag_pole_red.tscn" id="kit_flag_pole_red"]
+[ext_resource type="PackedScene" path="res://scenes/kit/hut.tscn" id="kit_hut"]
+[ext_resource type="PackedScene" path="res://scenes/kit/lamp_post.tscn" id="kit_lamp_post"]
+[ext_resource type="PackedScene" path="res://scenes/kit/low_wall.tscn" id="kit_low_wall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/pier_section.tscn" id="kit_pier_section"]
+[ext_resource type="PackedScene" path="res://scenes/kit/quay_edge.tscn" id="kit_quay_edge"]
+[ext_resource type="PackedScene" path="res://scenes/kit/sack_pile.tscn" id="kit_sack_pile"]
+[ext_resource type="PackedScene" path="res://scenes/kit/stall_blue.tscn" id="kit_stall_blue"]
+[ext_resource type="PackedScene" path="res://scenes/kit/stall_red.tscn" id="kit_stall_red"]
+[ext_resource type="PackedScene" path="res://scenes/kit/stone_steps.tscn" id="kit_stone_steps"]
+[ext_resource type="PackedScene" path="res://scenes/kit/terrace_wall.tscn" id="kit_terrace_wall"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/rowboat.tscn" id="hero_rowboat"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/cannon.tscn" id="hero_cannon"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/palm.tscn" id="hero_palm"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/rocks.tscn" id="hero_rocks"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_cloud"]
+noise_type = 3
+seed = 11
+frequency = 0.011
+fractal_octaves = 5
+fractal_gain = 0.55
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0.56, 0.66, 0.86)
+colors = PackedColorArray(0, 0, 0, 1, 0.3, 0.3, 0.3, 1, 0.8, 0.8, 0.78, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cloud"]
+width = 1024
+height = 512
+seamless = true
+color_ramp = SubResource("Gradient_cloud")
+noise = SubResource("FastNoiseLite_cloud")
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cove"]
+sky_top_color = Color(0.15, 0.41, 0.82, 1)
+sky_horizon_color = Color(0.66, 0.82, 0.93, 1)
+sky_curve = 0.12
+sky_cover = SubResource("NoiseTexture2D_cloud")
+sky_cover_modulate = Color(1, 1, 1, 0.7)
+ground_bottom_color = Color(0.1, 0.36, 0.56, 1)
+ground_horizon_color = Color(0.66, 0.82, 0.93, 1)
+ground_curve = 0.04
+sun_angle_max = 26.0
+sun_curve = 0.1
+
+[sub_resource type="Sky" id="Sky_cove"]
+sky_material = SubResource("ProceduralSkyMaterial_cove")
+
+[sub_resource type="Environment" id="Environment_cove"]
+background_mode = 2
+sky = SubResource("Sky_cove")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.0
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 0.9
+glow_bloom = 0.0
+glow_blend_mode = 0
+glow_hdr_threshold = 2.0
+fog_enabled = true
+fog_light_color = Color(0.7, 0.82, 0.92, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.12
+fog_density = 0.0026
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.2
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+noise_type = 1
+seed = 3
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_detail"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("FastNoiseLite_detail")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
+shader = ExtResource("2_ground")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_detail")
+shader_parameter/stone = Color(0.66, 0.6, 0.5, 1)
+shader_parameter/flag_a = Vector2(900, 900)
+shader_parameter/flag_b = Vector2(900, 900)
+shader_parameter/flag_c = Vector2(900, 900)
+shader_parameter/base_blue = Vector2(900, 900)
+shader_parameter/base_red = Vector2(900, 900)
+shader_parameter/variation = 0.8
+shader_parameter/walk_width = 1.5
+shader_parameter/wet_width = 3.2
+shader_parameter/tuft_width = 0.9
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
+shader = ExtResource("3_sea")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_detail")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(59.2, 1, 59.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("ShaderMaterial_ground")
+size = Vector3(59.2, 1, 59.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_terrace"]
+size = Vector3(20.8, 1.2, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_terrace"]
+material = SubResource("ShaderMaterial_ground")
+size = Vector3(20.8, 1.2, 16)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sea"]
+material = SubResource("ShaderMaterial_sea")
+size = Vector2(2400, 2400)
+
+[node name="LookCorner" type="Node3D"]
+script = ExtResource("1_corner")
+walk_from = PackedVector2Array(-52, 34.2, -49.5, 29.8, -44, 25.3, -49.5, 29.8, -54.5, 23.2, -30, 30.5, -58, 33)
+walk_to = PackedVector2Array(-49.5, 29.8, -44, 25.3, -44, 21.3, -54.5, 23.2, -56, 25.6, -49.5, 29.8, -34, 33.2)
+tuft_from = PackedVector2Array(-49, 23.15, -42.8, 23.15, -49.15, 23, -59, 18.55, -26.85, 23)
+tuft_to = PackedVector2Array(-45.2, 23.15, -27, 23.15, -49.15, 6.4, -50.1, 18.55, -26.85, 6.4)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_cove")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7295, 0.5141, -0.451, 0, 0.6595, 0.7517, 0.6839, -0.5484, 0.4811, 0, 30, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 0.95
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.4
+shadow_blur = 0.9
+directional_shadow_mode = 2
+directional_shadow_blend_splits = false
+directional_shadow_max_distance = 95.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, -0.5, 4.6)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="TerraceGround" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0.6, 14.4)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TerraceGround"]
+shape = SubResource("BoxShape3D_terrace")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TerraceGround"]
+mesh = SubResource("BoxMesh_terrace")
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+mesh = SubResource("PlaneMesh_sea")
+cast_shadow = 0
+
+[node name="Quay" type="Node3D" parent="."]
+
+[node name="QuayEdge1" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -58, 0.01, 34.93)
+
+[node name="QuayEdge2" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -54, 0.01, 34.93)
+
+[node name="QuayEdge3" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -50, 0.01, 34.93)
+
+[node name="QuayEdge4" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46, 0.01, 34.93)
+
+[node name="QuayEdge5" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -42, 0.01, 34.93)
+
+[node name="QuayEdge6" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38, 0.01, 34.93)
+
+[node name="QuayEdge7" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -34, 0.01, 34.93)
+
+[node name="QuayEdge8" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.93, 0.01, 32)
+
+[node name="QuayEdge9" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.93, 0.01, 28)
+
+[node name="QuayEdge10" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.93, 0.01, 24)
+
+[node name="QuayEdge11" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.93, 0.01, 20)
+
+[node name="QuayEdge12" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.93, 0.01, 16)
+
+[node name="QuayEdge13" parent="Quay" instance=ExtResource("kit_quay_edge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -59.93, 0.01, 12)
+
+[node name="PierSection1" parent="Quay" instance=ExtResource("kit_pier_section")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52, 0, 37.05)
+
+[node name="PierSection2" parent="Quay" instance=ExtResource("kit_pier_section")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52, 0, 41.05)
+
+[node name="Terrace" type="Node3D" parent="."]
+
+[node name="TerraceWall1" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -47, 0, 23)
+
+[node name="TerraceWall2" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -41, 0, 23)
+
+[node name="TerraceWall3" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -37, 0, 23)
+
+[node name="TerraceWall4" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 0, 23)
+
+[node name="TerraceWall5" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 0, 23)
+
+[node name="TerraceWall6" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -49, 0, 20.4)
+
+[node name="TerraceWall7" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27, 0, 20.4)
+
+[node name="TerraceWall8" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -49, 0, 16.4)
+
+[node name="TerraceWall9" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27, 0, 16.4)
+
+[node name="TerraceWall10" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -49, 0, 12.4)
+
+[node name="TerraceWall11" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27, 0, 12.4)
+
+[node name="TerraceWall12" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -49, 0, 8.4)
+
+[node name="TerraceWall13" parent="Terrace" instance=ExtResource("kit_terrace_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27, 0, 8.4)
+
+[node name="StoneSteps1" parent="Terrace" instance=ExtResource("kit_stone_steps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44, 0, 24.8)
+
+[node name="Hut1" parent="Terrace" instance=ExtResource("kit_hut")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44, 1.2, 18.4)
+
+[node name="Fence1" parent="Terrace" instance=ExtResource("kit_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -47, 1.2, 22.76)
+
+[node name="Fence2" parent="Terrace" instance=ExtResource("kit_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -40.5, 1.2, 22.76)
+
+[node name="Fence3" parent="Terrace" instance=ExtResource("kit_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -37.5, 1.2, 22.76)
+
+[node name="FlagPoleRed1" parent="Terrace" instance=ExtResource("kit_flag_pole_red")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -39.4, 1.2, 20.6)
+
+[node name="LampPost1" parent="Terrace" instance=ExtResource("kit_lamp_post")]
+transform = Transform3D(-0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, -0.86603, -47.6, 1.2, 21.6)
+
+[node name="Barrel1" parent="Terrace" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -40.3, 1.2, 17.9)
+
+[node name="Crate1" parent="Terrace" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -39.4, 1.2, 16.4)
+
+[node name="Market" type="Node3D" parent="."]
+
+[node name="StallBlue1" parent="Market" instance=ExtResource("kit_stall_blue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -54.6, 0, 20.4)
+
+[node name="StallRed1" parent="Market" instance=ExtResource("kit_stall_red")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -57.4, 0, 25.6)
+
+[node name="Fence4" parent="Market" instance=ExtResource("kit_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -57.6, 0, 18.7)
+
+[node name="Fence5" parent="Market" instance=ExtResource("kit_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -54.6, 0, 18.7)
+
+[node name="Fence6" parent="Market" instance=ExtResource("kit_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.6, 0, 18.7)
+
+[node name="LampPost2" parent="Market" instance=ExtResource("kit_lamp_post")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -52.2, 0, 22.6)
+
+[node name="SackPile1" parent="Market" instance=ExtResource("kit_sack_pile")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -55.9, 0, 22.4)
+
+[node name="Barrel2" parent="Market" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -57.9, 0, 23.3)
+
+[node name="Barrel3" parent="Market" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -57.7, 0, 27.9)
+
+[node name="Cover" type="Node3D" parent="."]
+
+[node name="Crate2" parent="Cover" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -50.6, 0, 28.7)
+
+[node name="Crate3" parent="Cover" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, -50.2, 0, 27.1)
+
+[node name="Crate4" parent="Cover" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.85717, 0, 0.51504, 0, 1, 0, -0.51504, 0, 0.85717, -50.5, 1.5, 28)
+
+[node name="Barrel4" parent="Cover" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -49.2, 0, 29.3)
+
+[node name="Barrel5" parent="Cover" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.9, 0, 29.3)
+
+[node name="SackPile2" parent="Cover" instance=ExtResource("kit_sack_pile")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -51.9, 0, 27.2)
+
+[node name="LowWall1" parent="Cover" instance=ExtResource("kit_low_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -55.2, 0, 31.2)
+
+[node name="Barrel6" parent="Cover" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -56.6, 0, 30.2)
+
+[node name="Crate5" parent="Cover" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.98769, 0, -0.15643, 0, 1, 0, 0.15643, 0, 0.98769, -57.3, 0, 31.3)
+
+[node name="SackPile3" parent="Cover" instance=ExtResource("kit_sack_pile")]
+transform = Transform3D(-0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, -0.98481, -55, 0, 29.9)
+
+[node name="LowWall2" parent="Cover" instance=ExtResource("kit_low_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.6, 0, 30.6)
+
+[node name="LowWall3" parent="Cover" instance=ExtResource("kit_low_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46.9, 0, 25.6)
+
+[node name="Barrel7" parent="Cover" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.5, 0, 28.4)
+
+[node name="LowWall4" parent="Cover" instance=ExtResource("kit_low_wall")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -41.4, 0, 31.9)
+
+[node name="SackPile4" parent="Cover" instance=ExtResource("kit_sack_pile")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -47.9, 0, 26.9)
+
+[node name="Crate6" parent="Cover" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -41.2, 0, 24.3)
+
+[node name="Front" type="Node3D" parent="."]
+
+[node name="FlagPoleBlue1" parent="Front" instance=ExtResource("kit_flag_pole_blue")]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -56.2, 0, 33.5)
+
+[node name="LampPost3" parent="Front" instance=ExtResource("kit_lamp_post")]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, -58.2, 0, 33.2)
+
+[node name="LampPost4" parent="Front" instance=ExtResource("kit_lamp_post")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -43.4, 0, 33.4)
+
+[node name="Barrel8" parent="Front" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -52.9, 0, 38.3)
+
+[node name="Crate7" parent="Front" instance=ExtResource("kit_crate")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -51.4, 0, 41.6)
+
+[node name="SackPile5" parent="Front" instance=ExtResource("kit_sack_pile")]
+transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, -52.5, 0, 42.2)
+
+[node name="Barrel9" parent="Front" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -45.3, 0, 33.5)
+
+[node name="Barrel10" parent="Front" instance=ExtResource("kit_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.7, 0, 32.7)
+
+[node name="Units" type="Node3D" parent="."]
+
+[node name="Bluejacket" parent="Units" instance=ExtResource("4_unit")]
+transform = Transform3D(0.89101, 0, -0.45399, 0, 1, 0, 0.45399, 0, 0.89101, -50.2, 0.05, 30.7)
+character_name = "Bluejacket"
+
+[node name="Crimson" parent="Units" instance=ExtResource("4_unit")]
+transform = Transform3D(-0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, -0.46947, -42.6, 0.05, 26.6)
+team = 1
+character_name = "Crimson"
+
+[node name="Slots" type="Node3D" parent="."]
+
+[node name="boat" type="Marker3D" parent="Slots"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -49.1, -0.9, 38.4)
+
+[node name="Rowboat" parent="Slots/boat" instance=ExtResource("hero_rowboat")]
+
+[node name="cannon" type="Marker3D" parent="Slots"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -35, 1.2, 22)
+
+[node name="Cannon" parent="Slots/cannon" instance=ExtResource("hero_cannon")]
+
+[node name="palm" type="Marker3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -58.1, 0, 22.2)
+
+[node name="Palm" parent="Slots/palm" instance=ExtResource("hero_palm")]
+
+[node name="rocks" type="Marker3D" parent="Slots"]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -61.4, -1.1, 36.3)
+
+[node name="Rocks" parent="Slots/rocks" instance=ExtResource("hero_rocks")]
+
+[node name="Shots" type="Node3D" parent="."]
+
+[node name="corner_wide" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.72701, -0.23227, 0.64614, 0.00000, 0.94105, 0.33828, -0.68662, -0.24593, 0.68415, -33.5, 9.5, 43.5)
+fov = 50
+far = 900.0
+current = true
+
+[node name="corner_eye" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.88938, 0.01709, -0.45684, 0.00000, 0.99930, 0.03738, 0.45716, -0.03324, 0.88876, -51, 1.75, 33.7)
+fov = 75
+far = 900.0
+
+[node name="corner_detail" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.37638, 0.11969, -0.91870, 0.00000, 0.99162, 0.12919, 0.92647, -0.04863, 0.37322, -53.6, 1.4, 30.2)
+fov = 60
+far = 900.0
+
+[node name="prop_boat" type="Camera3D" parent="Shots"]
+transform = Transform3D(-0.62980, -0.30070, 0.71619, 0.00000, 0.92203, 0.38713, -0.77676, 0.24381, -0.58069, -45.6, 1.7, 35.6)
+fov = 55
+far = 900.0
+
+[node name="prop_cannon" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.74210, -0.11078, 0.66107, 0.00000, 0.98625, 0.16527, -0.67029, -0.12265, 0.73190, -32.2, 2.5, 25)
+fov = 50
+far = 900.0
+
+[node name="prop_palm" type="Camera3D" parent="Shots"]
+transform = Transform3D(0.70711, 0.11866, 0.69708, 0.00000, 0.98582, -0.16782, -0.70711, 0.11866, 0.69708, -52.2, 1.7, 27.8)
+fov = 62
+far = 900.0
+
+[node name="prop_rocks" type="Camera3D" parent="Shots"]
+transform = Transform3D(-0.77875, -0.20518, 0.59283, 0.00000, 0.94500, 0.32708, -0.62733, 0.25471, -0.73592, -58.4, 1.7, 32.6)
+fov = 55
+far = 900.0

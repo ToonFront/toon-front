@@ -1,0 +1,4 @@
+# feature botwire: bots use what the merged lanes built (D20 roles, arms weapons, crouch); bots stay in the map
+bot_bounds|300
+bot_arms|300
+bot_wedge|300

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SiegeHorde" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/siege/siege_horde.gd" id="1_horde"]
+[ext_resource type="Resource" path="res://data/bots/normal.tres" id="2_base"]
+
+; The Bosun horde sheet: the plain wave enemies of Harbour Siege (scripts/siege/siege_horde.gd; design note 5).
+; Carriers and the boss wave wear normal.tres as it is. Lanchester probe: PROGRESS.md, "Lanchester table".
+[resource]
+script = ExtResource("1_horde")
+; the tier's full enemy sheet; the horde keeps its senses, movement and tactics
+base = ExtResource("2_base")
+; 0.45 of the role's health, floored at SiegeHorde.MIN_HEALTH 50 (design note 6: D20's 80 binds roles, a horde enemy
+; is no role): 56, 50, 50, 50 by role, about 52 on average against 104 for a full soldier. A rifle shot drops one.
+hp_scale = 0.45
+; +0.5 s to the first shot of a fight (normal 0.36-0.5 s -> 0.86-1.0 s): the crew gets the first shot, the fight reads as heroes against fodder
+reaction_add = 0.5
+; 1.0 m of aim noise (normal: 0.35): about 40 % of the normal sheet's damage a second at 12 m (the probe's hit model)
+aim_error_radius = 1.0
+; 5 up at once (4 crew): probe ratio 1.30 (a third carriers) to 1.73 (a fifth); was 1.04-1.28 at the 80 floor
+alive_cap = 5

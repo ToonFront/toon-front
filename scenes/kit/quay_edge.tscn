@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/quay_edge.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_1"]
+size = Vector3(4, 2.4, 1.02)
+
+[sub_resource type="CylinderShape3D" id="cyl_2"]
+height = 0.58
+radius = 0.2
+
+[node name="QuayEdge" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+contact_shadow = false
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Wall" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, -0.39)
+shape = SubResource("box_1")
+
+[node name="Bollard" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, -0.35)
+shape = SubResource("cyl_2")

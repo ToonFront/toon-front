@@ -1,0 +1,443 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/hit_marker.gd" id="2_hitmarker"]
+[ext_resource type="Script" path="res://scripts/crosshair.gd" id="3_crosshair"]
+[ext_resource type="Script" path="res://scripts/flag_badge.gd" id="4_badge"]
+[ext_resource type="Script" path="res://scripts/kill_feed.gd" id="5_feed"]
+[ext_resource type="Script" path="res://scripts/scoreboard.gd" id="6_board"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="7_vignette"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("7_vignette")
+shader_parameter/strength = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blue"]
+bg_color = Color(0.25, 0.55, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_red"]
+bg_color = Color(1, 0.3, 0.26, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
+bg_color = Color(0.42, 0.9, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_heal"]
+bg_color = Color(0.45, 0.95, 0.6, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blaze"]
+bg_color = Color(1, 0.6, 0.2, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_zone"]
+bg_color = Color(1, 0.95, 0.8, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBanner" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -270.0
+offset_top = 12.0
+offset_right = 270.0
+offset_bottom = 106.0
+grow_horizontal = 2
+
+[node name="Panel" type="Panel" parent="TopBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="TopBanner"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 4.0
+offset_right = -18.0
+offset_bottom = 46.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BlueContainer" type="VBoxContainer" parent="TopBanner/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="BlueTickets" type="Label" parent="TopBanner/HBoxContainer/BlueContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.75, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "150"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="TopBanner/HBoxContainer/BlueContainer"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_blue")
+max_value = 150.0
+value = 150.0
+show_percentage = false
+
+[node name="VSLabel" type="Label" parent="TopBanner/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "VS"
+horizontal_alignment = 1
+
+[node name="RedContainer" type="VBoxContainer" parent="TopBanner/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="RedTickets" type="Label" parent="TopBanner/HBoxContainer/RedContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.5, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+text = "150"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="TopBanner/HBoxContainer/RedContainer"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_red")
+max_value = 150.0
+value = 150.0
+fill_mode = 1
+show_percentage = false
+
+[node name="BlueBleed" type="Label" parent="TopBanner"]
+layout_mode = 1
+offset_left = 18.0
+offset_top = 48.0
+offset_right = 150.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_font_sizes/font_size = 11
+text = "bleeding"
+
+[node name="RedBleed" type="Label" parent="TopBanner"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 48.0
+offset_right = -18.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_font_sizes/font_size = 11
+text = "bleeding"
+horizontal_alignment = 2
+
+[node name="FlagsContainer" type="HBoxContainer" parent="TopBanner"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -42.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="FlagA" type="Control" parent="TopBanner/FlagsContainer"]
+custom_minimum_size = Vector2(58, 32)
+layout_mode = 2
+script = ExtResource("4_badge")
+letter = "A"
+
+[node name="FlagB" type="Control" parent="TopBanner/FlagsContainer"]
+custom_minimum_size = Vector2(58, 32)
+layout_mode = 2
+script = ExtResource("4_badge")
+letter = "B"
+
+[node name="FlagC" type="Control" parent="TopBanner/FlagsContainer"]
+custom_minimum_size = Vector2(58, 32)
+layout_mode = 2
+script = ExtResource("4_badge")
+letter = "C"
+
+[node name="Announcer" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 114.0
+offset_right = 420.0
+offset_bottom = 142.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="ZoneStatus" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -130.0
+offset_top = 148.0
+offset_right = 130.0
+offset_bottom = 186.0
+grow_horizontal = 2
+
+[node name="Label" type="Label" parent="ZoneStatus"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 14
+text = "Pier Outpost: capturing"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="ZoneStatus"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/fill = SubResource("StyleBoxFlat_zone")
+show_percentage = false
+
+[node name="BottomLeft" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -92.0
+offset_right = 300.0
+offset_bottom = -24.0
+grow_vertical = 0
+
+[node name="HPLabel" type="Label" parent="BottomLeft"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 24
+text = "100 / 100 HP"
+
+[node name="HPBar" type="ProgressBar" parent="BottomLeft"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/fill = SubResource("StyleBoxFlat_health")
+value = 100.0
+show_percentage = false
+
+[node name="BottomRight" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -92.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="AmmoLabel" type="Label" parent="BottomRight"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 30
+text = "30 / 30"
+horizontal_alignment = 2
+
+[node name="WeaponLabel" type="Label" parent="BottomRight"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.85, 0.87, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "Musketoon"
+horizontal_alignment = 2
+
+[node name="BottomCenter" type="HBoxContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -76.0
+offset_right = 150.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Bandage" type="VBoxContainer" parent="BottomCenter"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="BottomCenter/Bandage"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "[E] Bandage"
+horizontal_alignment = 1
+
+[node name="CDBar" type="ProgressBar" parent="BottomCenter/Bandage"]
+custom_minimum_size = Vector2(120, 10)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_heal")
+max_value = 14.0
+value = 14.0
+show_percentage = false
+
+[node name="Blazing" type="VBoxContainer" parent="BottomCenter"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="BottomCenter/Blazing"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "[Q] Blazing"
+horizontal_alignment = 1
+
+[node name="CDBar" type="ProgressBar" parent="BottomCenter/Blazing"]
+custom_minimum_size = Vector2(120, 10)
+layout_mode = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_blaze")
+max_value = 20.0
+value = 20.0
+show_percentage = false
+
+[node name="Crosshair" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_crosshair")
+
+[node name="HitMarker" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_hitmarker")
+
+[node name="ReloadLabel" type="Label" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = 38.0
+offset_right = 80.0
+offset_bottom = 58.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.4, 1)
+theme_override_font_sizes/font_size = 13
+text = "RELOADING"
+horizontal_alignment = 1
+
+[node name="RespawnLabel" type="Label" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -120.0
+offset_right = 320.0
+offset_bottom = -84.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 26
+text = "Down. Back in the fight in 7"
+horizontal_alignment = 1
+
+[node name="KillFeed" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 140.0
+grow_horizontal = 0
+script = ExtResource("5_feed")
+
+[node name="Scoreboard" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_board")

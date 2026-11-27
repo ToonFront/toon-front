@@ -1,0 +1,46 @@
+{
+  "_doc": "The web build's packs (feature webload). scripts/front/pack_plan.gd applies these rules to the dependency graph; tools/web/packs_plan.gd writes the plan; tools/web/packs_split.mjs cuts index.pck by it; tools/web/first_load.mjs holds each pack to its budget. boot_roots: what the first frame and the menus load. match_roots: the match scene (the MATCH pack's probe). literals_ignore: scripts whose res:// strings name nothing the web build loads. expand: a path pattern in code, with the constant whose keys fill it. extra_packs: a pack of the files its globs match (this wins over map and match; never boot); a background pack is fetched after the match starts and no match waits for it, any other extra pack joins every match. budgets_mb: each content pack as served (Brotli 11), measured plus about 10 %; the build fails above it.",
+  "boot_roots": [
+    "res://scenes/front/front_door.tscn",
+    "res://scenes/loading.tscn",
+    "res://data/audio/bus_layout.tres",
+    "res://data/ui/theme.tres"
+  ],
+  "match_roots": [
+    "res://scenes/main.tscn"
+  ],
+  "boot_globs": [],
+  "literals_ignore": [
+    {
+      "glob": "res://scripts/cinema/*",
+      "why": "the cinema tools: their data and assets are left out of the export"
+    }
+  ],
+  "expand": [
+    {
+      "pattern": "res://assets/props/%s/%s.glb",
+      "keys": "res://scripts/wildlife.gd:COUNTS"
+    }
+  ],
+  "extra_packs": {
+    "voices": {
+      "globs": [
+        "res://assets/audio/commander/*"
+      ],
+      "background": true,
+      "why": "the commander voice lines (feature voices): fetched after the match starts, never in boot, never on the loading screen; the blip voice plays until they land"
+    }
+  },
+  "budgets_mb": {
+    "_measured": "2026-11-25, the release build of integrate 69de57e (Brotli 11 as served): match 17.78, map_cove 1.62, map_fog_harbour 0.09, map_lighthouse 0.02, map_arena 0.004, voices 5.02 MB; first load 7.95 MB (ratchet 8.5). Budget = measured x 1.1, rounded up to 0.1 MB. role_body stays 0.65 (the largest body measured 0.60).",
+    "_match": "set from the measured release build 2026-11-25 (17.78 MB x 1.1 = 19.6; was the estimate 21.9 of feature webbudget, 2026-11-24). Raise it on purpose when an art lane adds meshes.",
+    "match": 19.6,
+    "map_cove": 1.8,
+    "map_fog_harbour": 0.2,
+    "map_lighthouse": 0.1,
+    "map_arena": 0.1,
+    "voices": 5.6,
+    "_role_body": "feature webbudget, 2026-11-24: each role body (assets/characters/<faction>/<faction>_<role>.glb + its albedo + normal) as served. Measured with the body normal maps at 512 (tools/web_build.sh LIMITS, the own-figure LOOK of tools/web/look_body_tex.gd): the boarders 0.59 MB; budget = measured x 1.1. Every role body adds this to the match pack.",
+    "role_body": 0.65
+  }
+}

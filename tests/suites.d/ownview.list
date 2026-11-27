@@ -1,0 +1,4 @@
+# feature ownview: the local player's own body, props and weapon must not cover the aim (release blocker 2026-11-24).
+# Every role x state x camera x screen of one faction a job (tests/suites/ownview.gd); about 8 min each.
+ownview_marine|1500
+ownview_smuggler|1500

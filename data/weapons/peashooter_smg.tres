@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Musketoon"
+damage_torso = 11.0
+damage_head = 15.0
+fire_rate = 9.0
+magazine_size = 30
+reload_time = 1.8
+is_automatic = true
+max_range = 120.0
+base_spread_deg = 1.2
+max_spread_deg = 3.5
+bloom_shots = 10.0
+spread_recovery_time = 0.25
+falloff_points = PackedVector2Array(15, 1, 30, 0.6)
+ads_spread_scale = 0.6
+recoil_pitch_deg = 0.22
+recoil_yaw_deg = 0.08
+recoil_max_deg = 2.2
+recoil_recover_deg_per_s = 7.0
+kick_back_m = 0.05
+shot_volume_db = -8.0
+tracer_color = Color(1, 0.86, 0.35, 1)

@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/cargo_wall.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_end"]
+size = Vector3(2.6, 3.2, 1.24)
+
+[sub_resource type="BoxShape3D" id="box_breach"]
+size = Vector3(2.8, 1.2, 1.24)
+
+[node name="CargoWall" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="EndWest" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1.6, 0)
+shape = SubResource("box_end")
+
+[node name="Breach" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("box_breach")
+
+[node name="EndEast" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.6, 0)
+shape = SubResource("box_end")

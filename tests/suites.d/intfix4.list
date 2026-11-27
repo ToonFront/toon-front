@@ -1,0 +1,5 @@
+# intfix4: the HUD layout check (no two shown labels overlap), feature intfix4 2026-11-23
+hud_layout|600
+cart_cover|600
+cart_pads|900
+cart_skirt|300

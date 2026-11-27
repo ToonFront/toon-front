@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterSkin" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_skin.gd" id="1_skin"]
+
+[resource]
+script = ExtResource("1_skin")
+model_path = "res://assets/models/character.glb"
+model_scale = 1.6
+repaint_in_team_colours = true
+outline_width_px = 2.0
+head_center = 0.866
+head_radius = 0.118
+body_center = 0.503
+body_size = Vector3(0.363, 0.447, 0.223)
+aim_height = 0.531
+marker_height = 1.16
+weapon_mount = Vector3(0.35, 0.75, -0.75)

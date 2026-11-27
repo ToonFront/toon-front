@@ -1,0 +1,26 @@
+{
+  "_what": "The story shorts' Mixamo acting clips (feature acting, 2026-11-24). wanted: the gestures asked of Mixamo, ranked by use in the_plan; each must be installed in the acting library under that exact CineGestures name, or listed in rejected (the LOOK or a check found it worse than the procedural gesture) or not_on_mixamo (no good take), each with the reason. tests/suites/acting.gd reads this file.",
+  "wanted": [
+    "sneak",
+    "hands_on_hips",
+    "point_left",
+    "flinch",
+    "nod",
+    "surprised",
+    "nope",
+    "salute",
+    "wave",
+    "look_down",
+    "look_around",
+    "disappointed",
+    "climb_ladder",
+    "talking"
+  ],
+  "rejected": {
+    "sneak": "fails the 2 cm driven-slide bar on both skins: 4.9 cm marine, 58.9 cm smuggler (the procedural sneak: 0.00 cm). The take is a fast lunge, natural speed 2.02 / 1.93 m/s with about 0.9 m steps, so the plan's 0.67 m/s creep would play it at 0.35x; it also walks turned 50 deg from the procedural facing (acting_facing.gd). Main's call, 2026-11-24 15:29",
+    "talking": "no loop window inside the talking (frames 2-250) closes its seam under the 5 deg seam bar of tests/suites/acting.gd: best 7.8 deg (2..245), 9.1 deg (12..232), the trial's 28..214 needed 18.7 deg (tools/cinema/acting_seam.py). Only windows that keep the take's 3.1 s still tail pass (1..309: 0.2 deg), a 10.3 s loop that stands still 40 % of the time, where the procedural talking gestures through its 2.4 s loop. Main's rule, 2026-11-24 15:29"
+  },
+  "not_on_mixamo": {
+    "hands_on_hips": "Mixamo has no hands-on-hips take (acting-mixamo-1's search, 2026-11-24); the procedural gesture stays"
+  }
+}

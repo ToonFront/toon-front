@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="FogHarbourMap" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_spot.gd" id="1_spot"]
+[ext_resource type="Script" path="res://scripts/map_flag.gd" id="2_flag"]
+[ext_resource type="Resource" path="res://data/maps/light/fog_morning.tres" id="3_fog"]
+[ext_resource type="Script" path="res://scripts/maps/fog_harbour_map.gd" id="4_map"]
+
+[sub_resource type="Resource" id="Zone_gatehouse"]
+script = ExtResource("1_spot")
+name = &"gatehouse"
+position = Vector3(-30, 0, 14)
+radius = 16.0
+
+[sub_resource type="Resource" id="Zone_fish_market"]
+script = ExtResource("1_spot")
+name = &"fish_market"
+position = Vector3(30, 0, 14)
+radius = 16.0
+
+[sub_resource type="Resource" id="Zone_courtyard"]
+script = ExtResource("1_spot")
+name = &"courtyard"
+position = Vector3(0, 0, -12)
+radius = 15.0
+
+[sub_resource type="Resource" id="Zone_moat"]
+script = ExtResource("1_spot")
+name = &"moat"
+position = Vector3(-45, -0.4, 0)
+radius = 44.0
+
+[sub_resource type="Resource" id="Zone_river"]
+script = ExtResource("1_spot")
+name = &"river"
+position = Vector3(45, -0.4, 0)
+radius = 44.0
+
+[sub_resource type="Resource" id="Zone_harbour"]
+script = ExtResource("1_spot")
+name = &"harbour"
+position = Vector3(0, 0, 40)
+radius = 45.0
+
+[sub_resource type="Resource" id="Zone_sea"]
+script = ExtResource("1_spot")
+name = &"sea"
+position = Vector3(0, -0.4, 56)
+radius = 90.0
+
+[sub_resource type="Resource" id="Zone_blue_camp"]
+script = ExtResource("1_spot")
+name = &"blue_camp"
+position = Vector3(-64, 0, 0)
+radius = 9.0
+
+[sub_resource type="Resource" id="Zone_red_camp"]
+script = ExtResource("1_spot")
+name = &"red_camp"
+position = Vector3(64, 0, 0)
+radius = 9.0
+
+[sub_resource type="Resource" id="Flag_alpha"]
+script = ExtResource("2_flag")
+id = &"alpha"
+name = "Drawbridge Gate"
+short_name = "A"
+position = Vector3(-28, 0, 14)
+set_piece = Vector3(-38, 2.5, 10)
+radius = 7.5
+
+[sub_resource type="Resource" id="Flag_bravo"]
+script = ExtResource("2_flag")
+id = &"bravo"
+name = "Bell Tower Yard"
+short_name = "B"
+position = Vector3(0, 0, -8)
+set_piece = Vector3(0, 6, -17.8)
+radius = 7.5
+
+[sub_resource type="Resource" id="Flag_charlie"]
+script = ExtResource("2_flag")
+id = &"charlie"
+name = "Fish Market"
+short_name = "C"
+position = Vector3(28, 0, 14)
+set_piece = Vector3(38, 2.5, 10)
+radius = 7.5
+
+[resource]
+script = ExtResource("4_map")
+id = &"fog_harbour"
+display_name = "Fog Harbour"
+pitch = "A misty morning in a walled marine fort town at a river mouth: the drawbridge gatehouse holds flag A, the fort's courtyard round its bell tower holds flag B, the riverside fish market holds flag C. Tight streets, close fights."
+scene = "res://scenes/environment/map_fog_harbour.tscn"
+play_half_x = 75.0
+play_north = -44.0
+play_south = 44.0
+mesh_min = Vector2i(-83, -54)
+mesh_max = Vector2i(83, 54)
+triangle_budget = 40000
+sea_level = -0.4
+flags = Array[ExtResource("2_flag")]([SubResource("Flag_alpha"), SubResource("Flag_bravo"), SubResource("Flag_charlie")])
+blue_camp = Vector3(-64, 0.05, 0)
+red_camp = Vector3(64, 0.05, 0)
+camp_radius = 6.0
+tickets = 140
+flank_lane_z = 10.0
+commander_think = Vector2(2, 3.6)
+light = ExtResource("3_fog")
+ground_casts_shadows = false
+ground_params = {
+"apron_radius": 7.5,
+"cliff": Color(0.25, 0.26, 0.28, 1),
+"cliff_pale": Color(0.4, 0.41, 0.42, 1),
+"earth": Color(0.6, 0.57, 0.48, 1),
+"grass": Color(0.5, 0.46, 0.4, 1),
+"grass_dark": Color(0.44, 0.41, 0.36, 1),
+"north_lane_z": -37.5,
+"path": Color(0.6, 0.57, 0.5, 1),
+"rim_sand": Vector2(200, 201),
+"sand": Color(0.62, 0.59, 0.5, 1),
+"sand_dark": Color(0.56, 0.53, 0.45, 1),
+"sand_to_turf": Vector2(-42, -39),
+"stone": Color(0.66, 0.65, 0.62, 1),
+"turf_to_earth": Vector2(39, 42),
+"worn": Color(0.55, 0.52, 0.46, 1)
+}
+ambient_zones = Array[ExtResource("1_spot")]([SubResource("Zone_gatehouse"), SubResource("Zone_fish_market"), SubResource("Zone_courtyard"), SubResource("Zone_moat"), SubResource("Zone_river"), SubResource("Zone_harbour"), SubResource("Zone_sea"), SubResource("Zone_blue_camp"), SubResource("Zone_red_camp")])
+test_spots = Array[Rect2]([Rect2(-70, -4, 9, 8), Rect2(61, -4, 9, 8), Rect2(-28.2, 13.8, 0.4, 0.4), Rect2(27.8, 13.8, 0.4, 0.4), Rect2(-0.2, -8.2, 0.4, 0.4)])
+mirror_exempt_half = Vector2(0, 0)
+sim_targets = {
+"duration_s": Vector2(360, 540),
+"engage_distance_median_m": Vector2(8, 18),
+"headshot_share": Vector2(0.05, 0.2),
+"stuck_events": Vector2(0, 0),
+"winner_blue": Vector2(0.35, 0.65)
+}

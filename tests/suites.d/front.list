@@ -1,0 +1,4 @@
+# feature front: the front door and the first session (GAME_DESIGN 11-12, M3)
+front_door|420
+# the first-match sims (newcomer first kill, beginner-room win share): a SKIP line unless TF_FRONT_SIMS=1 (about 85 min)
+front_sims|9000

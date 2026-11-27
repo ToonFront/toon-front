@@ -1,0 +1,136 @@
+[
+ {
+  "name": "ammo_store",
+  "glb": "build/ammo_store_nc_free/ammo_store.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "campfire",
+  "glb": "build/campfire_nc_free/campfire.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "cargo_crane",
+  "glb": "build/cargo_crane_nc_free/cargo_crane.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "driftwood",
+  "glb": "build/driftwood_nc_free/driftwood.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "field_tent",
+  "glb": "build/field_tent_nc_free/field_tent.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "market_stall",
+  "glb": "build/market_stall_nc_free/market_stall.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "smuggler_ship",
+  "glb": "build/smuggler_ship_nc_free/smuggler_ship.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "well",
+  "glb": "build/well_nc_free/well.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile"
+ },
+ {
+  "name": "lobster_traps",
+  "glb": "build/lobster_traps_nc_free/lobster_traps.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the shipped mesh on the pick sheet; SSIM is a different draw of the same pile; its 10.2 % bake-ray misses do not show (dE00 2.6)"
+ },
+ {
+  "name": "marine",
+  "glb": "build/marine_nc_free/marine_rigged.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "same look as the A-pose twin; dE00 and SSIM are the generator's; weight transfer TRANSFER_CHECK PASS, 7 clips"
+ },
+ {
+  "name": "palm",
+  "glb": "build/palm_nc_free/clean_dark.glb",
+  "decided_by": "main",
+  "state": "final",
+  "likeness": {
+   "iou": 0.9393,
+   "dE00": 6.3779,
+   "ssim": 0.6235
+  },
+  "reason": "the un-recoloured bake: the recolour toward the concept moved it away from the shipped mesh (dE00 15.0); measured in likeness_dark/"
+ },
+ {
+  "name": "bushes",
+  "glb": "build/bushes_nc_free/clean_dark.glb",
+  "decided_by": "main",
+  "state": "final",
+  "likeness": {
+   "iou": 0.9544,
+   "dE00": 6.1607,
+   "ssim": 0.7424
+  },
+  "reason": "the un-recoloured bake: the recolour toward the concept moved it away from the shipped mesh (dE00 8.3); measured in likeness_dark/"
+ },
+ {
+  "name": "crab",
+  "glb": "build/crab_nc_free/crab.glb",
+  "decided_by": "main",
+  "state": "final",
+  "reason": "a different draw that follows the concept better (eye stalks); a credible crab"
+ },
+ {
+  "name": "fish",
+  "glb": "build/fish_nc_free/fish.glb",
+  "decided_by": "the design owner",
+  "state": "pending",
+  "reason": "default installed until the design owner picks: the recoloured new fish (the raw has no usable texture)"
+ },
+ {
+  "name": "sandbags",
+  "glb": "build/sandbags_nc_free/sandbags.glb",
+  "decided_by": "the design owner",
+  "state": "pending",
+  "reason": "default installed until the design owner picks: the new keep_thin mesh (lacks the old's two small crates)"
+ },
+ {
+  "name": "gull_fly",
+  "glb": "build/gull_fly_nc_free/seed1/gull_fly_recolour.glb",
+  "decided_by": "main",
+  "state": "final",
+  "likeness": {
+   "iou": 0.9021,
+   "dE00": 7.681,
+   "ssim": 0.654
+  },
+  "reason": "a standing gull in flight reads wrong (seen on the likeness strip): the flying redraw, seed 1 (iou 0.8993 dE00 18.69 ssim 0.6087 as drawn, white with a dark beak), recoloured to the shipped flier's texels with colour_gate.recolour and scaled x0.99665 to the shipped wingspan 0.799 m (feature install, tools/install/recolour_fly.py); measured in seed1/likeness_recolour/. The standing gull still takes build/gull_nc_free/clean.glb"
+ },
+ {
+  "name": "hen",
+  "glb": null,
+  "decided_by": "main",
+  "state": "final",
+  "reason": "redraw failed (best of seeds 0-2: seed 1, iou 0.6548 dE00 31.75 ssim 0.5726, pink-orange; seed 2 a flat card); main's rule: dropped at install"
+ }
+]

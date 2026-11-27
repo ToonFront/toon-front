@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/base_character.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/base_character.gd" id="2_base_script"]
+[ext_resource type="Script" path="res://scripts/bot_brain.gd" id="3_brain"]
+
+[node name="Bot" instance=ExtResource("1_base")]
+script = ExtResource("2_base_script")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." index="5"]
+path_desired_distance = 1.5
+target_desired_distance = 2.0
+
+[node name="BotBrain" type="Node" parent="." index="6"]
+script = ExtResource("3_brain")

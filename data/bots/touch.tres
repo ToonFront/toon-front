@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BotDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bot_difficulty.gd" id="1_difficulty"]
+
+; D21 (feature touch, 2026-11-23): the bots of a public touch room (InputPool.TOUCH_ROOM_TIER), between Normal and Hard.
+; A thumb with the real assist and auto-fire wins 35-50 % of mirrored duels against it at 10 and 15 m (moves suite;
+; agent 7's tuning in PROGRESS.md, session 7). Normal's numbers except the three fields below; reaction, cone,
+; hearing and cover stay Normal's, so the bot contract's bands are Normal's.
+[resource]
+script = ExtResource("1_difficulty")
+display_name = "Touch"
+engagement_range = 25.0
+view_cone_deg = 115.0
+awareness_radius = 9.0
+reaction_time = Vector2(0.36, 0.5)
+; tighter than Normal (0.35), looser than Hard (0.24): the level; it lowers the thumb's share alike at 10 and 15 m
+aim_error_radius = 0.31
+head_aim_chance = 0.25
+burst_rounds = Vector2i(3, 5)
+; longer than Normal (0.3): at 15 m the bot needs more bursts to a kill, so its pauses give the thumb more time
+; at range than up close (lifts 15 m more than 10 m)
+burst_pause = 0.4
+blazing_uses_per_second = 2.4
+cover_use = 0.75
+flank_chance = 0.3
+; turns more often than Normal's 0.8-1.5 s: a thumb tracks a jink worse up close, where the angle moves fastest
+; (lowers 10 m more than 15 m; with the pause it closes Normal's 7-point gap between the two distances)
+strafe_seconds = Vector2(0.5, 0.9)

@@ -1,0 +1,3 @@
+# suites.d: one .list file a feature; see tests/run_all.sh
+# a line: "suite|timeout_s" or "suite|timeout_s|slow". A slow suite runs in the full run and with --only <suite>,
+# never in --quick (use it for a suite that cannot finish in its timeout on a loaded machine).

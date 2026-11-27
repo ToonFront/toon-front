@@ -1,0 +1,2 @@
+# covewall: the Cove's navmesh stays inside its walls (no island past the north, west or east wall; closest-point snaps land inside), about 5 s idle
+cove_wall|600

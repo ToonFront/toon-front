@@ -1,0 +1,259 @@
+[gd_resource type="Resource" script_class="CommanderBank" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/commander_voice/commander_bank.gd" id="1_bank"]
+
+[resource]
+script = ExtResource("1_bank")
+lines = Array[Dictionary]([{
+"commander": "puddifoot",
+"id": "pud_start",
+"moment": "match_start",
+"plain": "Match start. Capture and hold the flags.",
+"slots": [],
+"text": "Commodore Puddifoot, from the flagship bath! By the book, Marines: take the flags!"
+}, {
+"commander": "puddifoot",
+"id": "pud_memory_crew",
+"moment": "memory_crew",
+"plain": "Matches played: {matches}. Last result: {last_result}.",
+"slots": ["matches", "last_result"],
+"text": "Welcome back, crew! That makes {matches} in my log. We {last_result} the last one."
+}, {
+"commander": "puddifoot",
+"id": "pud_memory_rival",
+"moment": "memory_rival",
+"plain": "Enemy report: last match they attacked {last_route} first.",
+"slots": ["last_route"],
+"text": "You again! You came through {last_route} last time. It's in my log, by the book!"
+}, {
+"commander": "puddifoot",
+"id": "pud_attack_1",
+"moment": "plan_attack",
+"plain": "Orders: {order}. Objective {flag}.",
+"slots": ["flag", "order"],
+"text": "All hands to {flag}! Chins up, chests out, by the book!"
+}, {
+"commander": "puddifoot",
+"id": "pud_attack_2",
+"moment": "plan_attack",
+"plain": "Orders: {order}. Objective flag {flag_letter}.",
+"slots": ["flag_letter", "order"],
+"text": "Flag {flag_letter}, Marines! Take it in the name of the Harbour Board!"
+}, {
+"commander": "puddifoot",
+"id": "pud_flank",
+"moment": "plan_flank",
+"plain": "Orders: {order}. Go round to {flag}.",
+"slots": ["flag", "order"],
+"text": "Round the side to {flag}, Marines. Quietly! That means no trumpets!"
+}, {
+"commander": "puddifoot",
+"id": "pud_regroup",
+"moment": "plan_regroup",
+"plain": "Orders: {order}. Then attack {flag}.",
+"slots": ["flag", "order"],
+"text": "Regroup! We march on {flag} together, as the rulebook says."
+}, {
+"commander": "puddifoot",
+"id": "pud_guard",
+"moment": "plan_guard",
+"plain": "Orders: {order}. All {flags_held} flags held.",
+"slots": ["flags_held", "order"],
+"text": "All {flags_held} flags are ours! Guard them, and confiscate any tea as evidence."
+}, {
+"commander": "puddifoot",
+"id": "pud_taken_1",
+"moment": "flag_taken",
+"plain": "{flag} captured.",
+"slots": ["flag"],
+"text": "{flag} is ours! Splendid! Somebody fetch my rubber duck!"
+}, {
+"commander": "puddifoot",
+"id": "pud_taken_2",
+"moment": "flag_taken",
+"plain": "Flag {flag_letter} captured.",
+"slots": ["flag_letter"],
+"text": "Flag {flag_letter} taken, by the book! Ten points to the Harbour Board!"
+}, {
+"commander": "puddifoot",
+"id": "pud_lost_1",
+"moment": "flag_lost",
+"plain": "{flag} lost.",
+"slots": ["flag"],
+"text": "We've lost {flag}! Most irregular! Somebody fill in a form!"
+}, {
+"commander": "puddifoot",
+"id": "pud_lost_2",
+"moment": "flag_lost",
+"plain": "Flag {flag_letter} lost.",
+"slots": ["flag_letter"],
+"text": "Flag {flag_letter} has gone, and my bath has gone cold!"
+}, {
+"commander": "puddifoot",
+"id": "pud_enemy_took",
+"moment": "enemy_took",
+"plain": "The enemy captured {flag}.",
+"slots": ["flag"],
+"text": "The Smugglers have {flag}! Parcels everywhere, no doubt."
+}, {
+"commander": "puddifoot",
+"id": "pud_bleeding",
+"moment": "bleeding",
+"plain": "The enemy holds {enemy_flags} flags. We are losing tickets.",
+"slots": ["enemy_flags"],
+"text": "They hold {enemy_flags} flags and our tickets are draining! Take one back!"
+}, {
+"commander": "puddifoot",
+"id": "pud_pressing",
+"moment": "pressing",
+"plain": "We hold {flags_held} flags. The enemy is losing tickets.",
+"slots": ["flags_held"],
+"text": "We hold {flags_held} flags! Their tickets run off like bathwater!"
+}, {
+"commander": "puddifoot",
+"id": "pud_tickets_low",
+"moment": "tickets_low",
+"plain": "{tickets} tickets left.",
+"slots": ["tickets"],
+"text": "Only {tickets} tickets left! Hold fast, Marines, by the book!"
+}, {
+"commander": "puddifoot",
+"id": "pud_enemy_low",
+"moment": "enemy_tickets_low",
+"plain": "The enemy has {enemy_tickets} tickets left.",
+"slots": ["enemy_tickets"],
+"text": "They're down to {enemy_tickets} tickets! One more push, Marines!"
+}, {
+"commander": "puddifoot",
+"id": "pud_crew_down",
+"moment": "crew_down",
+"plain": "{downed} of our crew are down.",
+"slots": ["downed"],
+"text": "{downed} Marines sent packing! Regroup and dry your hats!"
+}, {
+"commander": "rook",
+"id": "rook_start",
+"moment": "match_start",
+"plain": "Match start. Capture and hold the flags.",
+"slots": [],
+"text": "Aunt Rook here, from the Leaky Kettle. Nothing to declare, dears: take the flags!"
+}, {
+"commander": "rook",
+"id": "rook_memory_crew",
+"moment": "memory_crew",
+"plain": "Matches played: {matches}. Last result: {last_result}.",
+"slots": ["matches", "last_result"],
+"text": "Back again, dears! That's {matches} on the slate, and we {last_result} the last one."
+}, {
+"commander": "rook",
+"id": "rook_memory_rival",
+"moment": "memory_rival",
+"plain": "Enemy report: last match they attacked {last_route} first.",
+"slots": ["last_route"],
+"text": "Back again? You came through {last_route} last time. Aunt Rook remembers."
+}, {
+"commander": "rook",
+"id": "rook_attack_1",
+"moment": "plan_attack",
+"plain": "Orders: {order}. Objective {flag}.",
+"slots": ["flag", "order"],
+"text": "Everyone to {flag}, my dears. Mind the Marines, they bruise easy."
+}, {
+"commander": "rook",
+"id": "rook_attack_2",
+"moment": "plan_attack",
+"plain": "Orders: {order}. Objective flag {flag_letter}.",
+"slots": ["flag_letter", "order"],
+"text": "Flag {flag_letter} next. Lovely spot for a picnic, and a parcel or two."
+}, {
+"commander": "rook",
+"id": "rook_flank",
+"moment": "plan_flank",
+"plain": "Orders: {order}. Go round to {flag}.",
+"slots": ["flag", "order"],
+"text": "Round the back to {flag}, dears. They never look behind the barrels."
+}, {
+"commander": "rook",
+"id": "rook_regroup",
+"moment": "plan_regroup",
+"plain": "Orders: {order}. Then attack {flag}.",
+"slots": ["flag", "order"],
+"text": "Wait for each other, dears, then we pop over to {flag} together."
+}, {
+"commander": "rook",
+"id": "rook_guard",
+"moment": "plan_guard",
+"plain": "Orders: {order}. All {flags_held} flags held.",
+"slots": ["flags_held", "order"],
+"text": "All {flags_held} flags are ours! Feet up, dears, but keep one eye open."
+}, {
+"commander": "rook",
+"id": "rook_taken_1",
+"moment": "flag_taken",
+"plain": "{flag} captured.",
+"slots": ["flag"],
+"text": "{flag} is ours, my dears! Nothing to declare!"
+}, {
+"commander": "rook",
+"id": "rook_taken_2",
+"moment": "flag_taken",
+"plain": "Flag {flag_letter} captured.",
+"slots": ["flag_letter"],
+"text": "Flag {flag_letter} is ours! Pop the kettle on!"
+}, {
+"commander": "rook",
+"id": "rook_lost_1",
+"moment": "flag_lost",
+"plain": "{flag} lost.",
+"slots": ["flag"],
+"text": "They've pinched {flag}! The cheek of it!"
+}, {
+"commander": "rook",
+"id": "rook_lost_2",
+"moment": "flag_lost",
+"plain": "Flag {flag_letter} lost.",
+"slots": ["flag_letter"],
+"text": "Flag {flag_letter} has gone, dears. Chin up, we'll fetch it back."
+}, {
+"commander": "rook",
+"id": "rook_enemy_took",
+"moment": "enemy_took",
+"plain": "The enemy captured {flag}.",
+"slots": ["flag"],
+"text": "The Marines took {flag}. Stamping forms all over it, I expect."
+}, {
+"commander": "rook",
+"id": "rook_bleeding",
+"moment": "bleeding",
+"plain": "The enemy holds {enemy_flags} flags. We are losing tickets.",
+"slots": ["enemy_flags"],
+"text": "They've got {enemy_flags} flags and we're leaking tickets, dears. Fetch one back!"
+}, {
+"commander": "rook",
+"id": "rook_pressing",
+"moment": "pressing",
+"plain": "We hold {flags_held} flags. The enemy is losing tickets.",
+"slots": ["flags_held"],
+"text": "We hold {flags_held} flags, dears. Their tickets drip away nicely."
+}, {
+"commander": "rook",
+"id": "rook_tickets_low",
+"moment": "tickets_low",
+"plain": "{tickets} tickets left.",
+"slots": ["tickets"],
+"text": "Just {tickets} tickets left, my dears. Every Free Trader to a flag!"
+}, {
+"commander": "rook",
+"id": "rook_enemy_low",
+"moment": "enemy_tickets_low",
+"plain": "The enemy has {enemy_tickets} tickets left.",
+"slots": ["enemy_tickets"],
+"text": "The Marines have {enemy_tickets} tickets left. Nearly home, dears!"
+}, {
+"commander": "rook",
+"id": "rook_crew_down",
+"moment": "crew_down",
+"plain": "{downed} of our crew are down.",
+"slots": ["downed"],
+"text": "{downed} of ours sent packing! Back to the Kettle and try again!"
+}])

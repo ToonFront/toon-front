@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="CoveMap" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_spot.gd" id="1_ux1du"]
+[ext_resource type="Script" path="res://scripts/map_flag.gd" id="2_s0s0v"]
+[ext_resource type="Resource" path="res://data/maps/light/noon.tres" id="3_sxouw"]
+[ext_resource type="Script" path="res://scripts/maps/cove_map.gd" id="4_bp6xm"]
+
+[sub_resource type="Resource" id="Resource_8nan1"]
+script = ExtResource("1_ux1du")
+name = &"harbour"
+position = Vector3(-38, 0, -2)
+radius = 18.0
+
+[sub_resource type="Resource" id="Resource_o0g2w"]
+script = ExtResource("1_ux1du")
+name = &"village"
+position = Vector3(38, 0, -2)
+radius = 18.0
+
+[sub_resource type="Resource" id="Resource_gdjup"]
+script = ExtResource("1_ux1du")
+name = &"lighthouse"
+position = Vector3(0, 3.8, 6)
+radius = 16.0
+
+[sub_resource type="Resource" id="Resource_44e54"]
+script = ExtResource("1_ux1du")
+name = &"beach"
+position = Vector3(0, 0, 43)
+radius = 40.0
+
+[sub_resource type="Resource" id="Resource_ypehu"]
+script = ExtResource("1_ux1du")
+name = &"dunes"
+position = Vector3(0, 0, -43)
+radius = 40.0
+
+[sub_resource type="Resource" id="Resource_1jrnd"]
+script = ExtResource("1_ux1du")
+name = &"sea"
+position = Vector3(0, -0.6, 58)
+radius = 70.0
+
+[sub_resource type="Resource" id="Resource_oom06"]
+script = ExtResource("1_ux1du")
+name = &"blue_camp"
+position = Vector3(-70, 0, 0)
+radius = 10.0
+
+[sub_resource type="Resource" id="Resource_xgqev"]
+script = ExtResource("1_ux1du")
+name = &"red_camp"
+position = Vector3(70, 0, 0)
+radius = 10.0
+
+[sub_resource type="Resource" id="Resource_yhtnh"]
+script = ExtResource("2_s0s0v")
+id = &"alpha"
+name = "Pier Outpost"
+short_name = "A"
+position = Vector3(-28, 0, -8)
+radius = 7.5
+
+[sub_resource type="Resource" id="Resource_0efvc"]
+script = ExtResource("2_s0s0v")
+id = &"bravo"
+name = "Lighthouse Hill"
+short_name = "B"
+position = Vector3(0, 3.8, 6)
+radius = 7.5
+
+[sub_resource type="Resource" id="Resource_fq1fc"]
+script = ExtResource("2_s0s0v")
+id = &"charlie"
+name = "Ruined Bastion"
+short_name = "C"
+position = Vector3(28, 0, -8)
+radius = 7.5
+
+[sub_resource type="Resource" id="Resource_gag_crab_west"]
+script = ExtResource("1_ux1du")
+name = &"crab_west"
+position = Vector3(-16, 0, 36)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_crab_east"]
+script = ExtResource("1_ux1du")
+name = &"crab_east"
+position = Vector3(16, 0, 36)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_barrel_west"]
+script = ExtResource("1_ux1du")
+name = &"barrel_west"
+position = Vector3(-46, 0, -10)
+radius = 2.5
+
+[sub_resource type="Resource" id="Resource_gag_barrel_east"]
+script = ExtResource("1_ux1du")
+name = &"barrel_east"
+position = Vector3(46, 0, -10)
+radius = 2.5
+
+[sub_resource type="Resource" id="Resource_gag_awning_west"]
+script = ExtResource("1_ux1du")
+name = &"awning_west"
+position = Vector3(-52.5, 0, -4)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_awning_east"]
+script = ExtResource("1_ux1du")
+name = &"awning_east"
+position = Vector3(52.5, 0, -4)
+radius = 3
+
+[resource]
+script = ExtResource("4_bp6xm")
+id = &"cove"
+display_name = "Smuggler's Cove"
+pitch = "A sunny smugglers' cove: the marine harbour quarter holds flag A, Lighthouse Hill flag B, the smuggler village flag C; a dune lane runs under the north cliff and a beach lane along the sea."
+scene = "res://scenes/environment/map_smugglers_cove.tscn"
+play_half_x = 79.5
+play_north = -48.5
+play_south = 45.5
+mesh_min = Vector2i(-88, -58)
+mesh_max = Vector2i(88, 56)
+triangle_budget = 45000
+sea_level = -0.66
+flags = Array[ExtResource("2_s0s0v")]([SubResource("Resource_yhtnh"), SubResource("Resource_0efvc"), SubResource("Resource_fq1fc")])
+blue_camp = Vector3(-70, 0.05, 0)
+red_camp = Vector3(70, 0.05, 0)
+camp_radius = 6.0
+tickets = 165
+flank_lane_z = 24.0
+commander_think = Vector2(2, 3.7)
+light = ExtResource("3_sxouw")
+ground_params = {}
+ambient_zones = Array[ExtResource("1_ux1du")]([SubResource("Resource_8nan1"), SubResource("Resource_o0g2w"), SubResource("Resource_gdjup"), SubResource("Resource_44e54"), SubResource("Resource_ypehu"), SubResource("Resource_1jrnd"), SubResource("Resource_oom06"), SubResource("Resource_xgqev")])
+gag_spots = Array[ExtResource("1_ux1du")]([SubResource("Resource_gag_crab_west"), SubResource("Resource_gag_crab_east"), SubResource("Resource_gag_barrel_west"), SubResource("Resource_gag_barrel_east"), SubResource("Resource_gag_awning_west"), SubResource("Resource_gag_awning_east")])
+test_spots = Array[Rect2]([Rect2(-31, -29, 70, 6.5), Rect2(13.5, -22.5, 2, 1), Rect2(-20.2, -20.2, 0.4, 0.4), Rect2(27.8, -20.2, 0.4, 0.4), Rect2(13.8, -8.2, 0.4, 0.4), Rect2(23.8, -8.2, 0.4, 0.4), Rect2(25.8, -12.2, 0.4, 0.4), Rect2(17.4, -8.2, 0.4, 0.4), Rect2(-10.2, 26.8, 0.4, 0.4), Rect2(-0.2, 24.8, 0.4, 0.4), Rect2(-20.2, 24.8, 0.4, 0.4), Rect2(-20.2, 21.8, 0.4, 0.4), Rect2(-17.2, 5.8, 0.4, 0.4), Rect2(-46.2, 2.8, 0.4, 0.4), Rect2(-55.2, 9.8, 0.4, 0.4), Rect2(-55.2, 29.8, 0.4, 0.4), Rect2(54.8, 3.8, 0.4, 0.4), Rect2(54.8, 5.8, 0.4, 0.4), Rect2(54.8, 7.8, 0.4, 0.4), Rect2(54.8, 9.8, 0.4, 0.4), Rect2(54.8, 19.8, 0.4, 0.4), Rect2(54.8, 21.8, 0.4, 0.4), Rect2(54.8, 23.8, 0.4, 0.4), Rect2(54.8, 24.8, 0.4, 0.4), Rect2(54.8, 25.8, 0.4, 0.4), Rect2(54.8, 27.8, 0.4, 0.4), Rect2(54.8, 29.8, 0.4, 0.4), Rect2(-60.2, 25.8, 0.4, 0.4), Rect2(59.8, 25.8, 0.4, 0.4), Rect2(62.8, 25.8, 0.4, 0.4), Rect2(-50.2, 7.8, 0.4, 0.4), Rect2(49.8, 7.8, 0.4, 0.4)])
+mirror_exempt_half = Vector2(60, 35)
+sim_targets = {
+"duration_s": Vector2(420, 540),
+"engage_distance_median_m": Vector2(12, 25),
+"headshot_share": Vector2(0.05, 0.2),
+"stuck_events": Vector2(0, 0),
+"winner_blue": Vector2(0.35, 0.65)
+}

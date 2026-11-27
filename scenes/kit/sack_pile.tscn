@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/sack_pile.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_1"]
+size = Vector3(1.74, 0.75, 1.35)
+
+[node name="SackPile" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.375, -0.165)
+shape = SubResource("box_1")

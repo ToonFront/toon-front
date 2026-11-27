@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/stone_bridge.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_deck"]
+size = Vector3(9, 1.0, 5)
+
+[sub_resource type="BoxShape3D" id="box_rail"]
+size = Vector3(9, 0.94, 0.3)
+
+[node name="StoneBridge" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+contact_shadow = false
+metadata/bridge_deck = 1.0
+metadata/bridge_length = 9.0
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Deck" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("box_deck")
+
+[node name="RailNorth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, -2.35)
+shape = SubResource("box_rail")
+
+[node name="RailSouth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 2.35)
+shape = SubResource("box_rail")

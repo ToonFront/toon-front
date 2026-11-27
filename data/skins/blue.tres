@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterSkin" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_skin.gd" id="1_skin"]
+
+[resource]
+script = ExtResource("1_skin")
+model_path = "res://assets/characters/marine/marine.glb"
+model_scale = 1.0
+fit_height_m = 1.8
+repaint_in_team_colours = false
+outline_width_px = 2.0
+albedo_boost = 1.2
+albedo_gamma = 0.72
+shade_fill = 0.25
+head_center = 0.936
+head_radius = 0.083
+body_center = 0.426
+body_size = Vector3(0.27, 0.853, 0.188)
+aim_height = 0.58
+marker_height = 1.13
+weapon_mount = Vector3(0.2, 1.31, -0.23)
+pistol_offset = Vector3(-0.02, -0.15, -0.03)
+bone_prefix = "mixamorig_"
+smg_model_path = "res://assets/weapons/hero/marine_pepperbox.glb"
+pistol_model_path = "res://assets/weapons/hero/marine_pistol.glb"
+weapon_models = {
+&"blunderbuss": "res://assets/weapons/hero/marine_blunderbuss.glb",
+&"keg_mortar": "res://assets/weapons/hero/marine_keg_mortar.glb",
+&"long_rifle": "res://assets/weapons/hero/marine_long_rifle.glb"
+}
+role_bodies = {
+&"boarder": "res://assets/characters/marine/marine_boarder.glb",
+&"lookout": "res://assets/characters/marine/marine_lookout.glb",
+&"sapper": "res://assets/characters/marine/marine_sapper.glb"
+}

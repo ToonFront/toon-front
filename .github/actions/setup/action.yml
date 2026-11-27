@@ -1,0 +1,38 @@
+name: Toon Front test setup
+description: Godot 4.3-stable (pinned, sha256-checked, cached) on the PATH as $GODOT, and the private asset files when a token is given.
+inputs:
+  assets-token:
+    description: ASSETS_TOKEN, read access to the private asset repository. Empty = run without the private files.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Godot from the cache
+      id: godot-cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ~/godot
+        key: godot-4.3-stable-${{ env.GODOT_SHA256 }}
+    - name: Godot download (pinned URL, sha256 of the official release zip)
+      if: steps.godot-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "$GODOT_URL"
+        echo "$GODOT_SHA256  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+        mkdir -p ~/godot && unzip -q "$RUNNER_TEMP/godot.zip" -d ~/godot
+    - name: Godot on the PATH
+      shell: bash
+      run: |
+        echo "GODOT=$HOME/godot/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
+        "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --version
+    - name: Private assets
+      if: inputs.assets-token != ''
+      shell: bash
+      env:
+        ASSETS_TOKEN: ${{ inputs.assets-token }}
+      run: tools/fetch_assets.sh
+    - name: No private assets (the checks that need them print SKIP lines)
+      if: inputs.assets-token == ''
+      shell: bash
+      run: tools/fetch_assets.sh --check || true

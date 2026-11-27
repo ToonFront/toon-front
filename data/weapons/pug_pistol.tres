@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Pug Pistol"
+damage_torso = 20.0
+damage_head = 30.0
+fire_rate = 3.0
+magazine_size = 8
+reload_time = 1.1
+is_automatic = false
+max_range = 120.0
+base_spread_deg = 1.8
+max_spread_deg = 2.8
+bloom_shots = 10.0
+spread_recovery_time = 0.2
+falloff_points = PackedVector2Array(12, 1, 35, 0.6)
+ads_spread_scale = 0.5
+recoil_pitch_deg = 1.1
+recoil_yaw_deg = 0.25
+recoil_max_deg = 3.0
+recoil_recover_deg_per_s = 12.0
+kick_back_m = 0.09
+shot_volume_db = -6.0
+tracer_color = Color(1, 0.93, 0.6, 1)

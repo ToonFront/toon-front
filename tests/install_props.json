@@ -1,0 +1,1586 @@
+{
+ "_doc": "Feature install (2026-11-24): the fixture of the rebaked props, and their install.",
+ "base": "3290c78",
+ "props": {
+  "ammo_store": {
+   "path": "res://assets/props/ammo_store/ammo_store.glb",
+   "source": "build/ammo_store_nc_free/ammo_store.glb",
+   "source_name": "ammo_store",
+   "position_sha256": "ed916a43c2481838c7ac910f4f2bf5c3227e75744a92d3f6a31dc1b2f80e895c",
+   "base_position_sha256": "41444c09c57479896057d61b531b92b377f284b8d303bd296632a006c404f3d4",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.1515,
+    1.3085,
+    3.2909
+   ],
+   "size_from": "assets/props/ammo_store/ammo_store.glb",
+   "new_size": [
+    2.1486,
+    1.3231,
+    3.2831
+   ],
+   "likeness": {
+    "iou": 0.9717,
+    "dE00": 3.6881,
+    "dE00_p95": 12.4902,
+    "ssim": 0.7032
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/ammo_store/prop_ammo_concept_prep.png"
+  },
+  "anchor_pile": {
+   "path": "res://assets/props/anchor_pile/anchor_pile.glb",
+   "source": "build/anchor_pile_nc_free/anchor_pile.glb",
+   "source_name": "anchor_pile",
+   "position_sha256": "9f0c129ad40e99b3f9e48fecfcf713ab03b80760a75663e98535dc1ea5dab2c2",
+   "base_position_sha256": "36a106a19e53abdcc2976fea44fc0dd0bcfe950655929c9b5af020d6de9f9c0c",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.219,
+    1.8865,
+    2.4057
+   ],
+   "size_from": "assets/props/anchor_pile/anchor_pile.glb",
+   "new_size": [
+    2.2015,
+    1.9001,
+    2.3874
+   ],
+   "likeness": {
+    "iou": 0.9791,
+    "dE00": 1.9017,
+    "dE00_p95": 4.6111,
+    "ssim": 0.8668
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/anchor_pile/prop_anchor_concept_prep.png"
+  },
+  "boulders": {
+   "path": "res://assets/props/boulders/boulders.glb",
+   "source": "build/boulders_nc_free/boulders.glb",
+   "source_name": "boulders",
+   "position_sha256": "e0f87d18de8648516ff7375ef6d0fe8fce2406f90d9fa0b3a3c021e9ca8c5323",
+   "base_position_sha256": "9970dda9b6bf884fbc09b1394ea0829db5d6edb6ca75045e72de7dd5de8b1d66",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    4.5212,
+    2.206,
+    4.4036
+   ],
+   "size_from": "assets/props/boulders/boulders.glb",
+   "new_size": [
+    4.532,
+    2.2062,
+    4.4353
+   ],
+   "likeness": {
+    "iou": 0.9849,
+    "dE00": 1.466,
+    "dE00_p95": 4.7455,
+    "ssim": 0.9061
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/boulders/prop_boulders_concept_prep.png"
+  },
+  "bushes": {
+   "path": "res://assets/props/bushes/bushes.glb",
+   "source": "build/bushes_nc_free/clean_dark.glb",
+   "source_name": "bushes",
+   "position_sha256": "2312839814ae470d4ec0e86060598da55fada676f0a63745da06a6bb698fd89d",
+   "base_position_sha256": "3f8975f1518b92328d216f69b3174f8df155c5486fc3ba34735bf86d1c51be98",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.4752,
+    1.494,
+    2.5045
+   ],
+   "size_from": "assets/props/bushes/bushes.glb",
+   "new_size": [
+    2.4704,
+    1.5126,
+    2.4658
+   ],
+   "likeness": {
+    "iou": 0.9544,
+    "dE00": 6.1607,
+    "ssim": 0.7424
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/bushes/prop_bushes2_concept_prep.png"
+  },
+  "campfire": {
+   "path": "res://assets/props/campfire/campfire.glb",
+   "source": "build/campfire_nc_free/campfire.glb",
+   "source_name": "campfire",
+   "position_sha256": "1d07ae856d4b1d47d1acbc6f20680e1c355617a312d04ff6a673324e5803733a",
+   "base_position_sha256": "33cbcca29ea77b36fae585ab8364705445a4b71c7930a5e85edabd85644929fa",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.8103,
+    1.6051,
+    2.0387
+   ],
+   "size_from": "assets/props/campfire/campfire.glb",
+   "new_size": [
+    2.1988,
+    1.6,
+    2.0327
+   ],
+   "likeness": {
+    "iou": 0.8748,
+    "dE00": 3.0225,
+    "dE00_p95": 12.0497,
+    "ssim": 0.7119
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/campfire/prop_campfire_concept_prep.png"
+  },
+  "cannon": {
+   "path": "res://assets/props/cannon/cannon.glb",
+   "source": "build/cannon_nc_free/cannon.glb",
+   "source_name": "cannon",
+   "position_sha256": "e5a0cbe94d696738287fc659856eedae2b33db79d9bcd731bc7d65a0c2d6559d",
+   "base_position_sha256": "9e88e4b640641409af84bc769c483b16142683c7bd27292a101e55a0ac06589e",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.2555,
+    1.251,
+    2.1563
+   ],
+   "size_from": "assets/props/cannon/cannon.glb",
+   "new_size": [
+    1.2471,
+    1.2514,
+    2.1523
+   ],
+   "likeness": {
+    "iou": 0.9826,
+    "dE00": 3.9382,
+    "dE00_p95": 9.2205,
+    "ssim": 0.8437
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/cannon/cannon_prep.png"
+  },
+  "crab": {
+   "path": "res://assets/props/crab/crab.glb",
+   "source": "build/crab_nc_free/crab.glb",
+   "source_name": "crab",
+   "position_sha256": "09580b4269bf6239e6f588155019f3cdd0ca1dbe1325b6c4d01bcbabae8d9df4",
+   "base_position_sha256": "bef96c99221e219861002e9e8ed0a6efe8815264981449dc9cd6d83fcde315ec",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    0.4835,
+    0.303,
+    0.4242
+   ],
+   "size_from": "assets/props/crab/crab.glb",
+   "new_size": [
+    0.4617,
+    0.2999,
+    0.4718
+   ],
+   "likeness": {
+    "iou": 0.7812,
+    "dE00": 12.2277,
+    "dE00_p95": 24.8335,
+    "ssim": 0.7201
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/crab/prop_crab_concept_prep.png"
+  },
+  "cargo_crane": {
+   "path": "res://assets/props/cargo_crane/cargo_crane.glb",
+   "source": "build/cargo_crane_nc_free/cargo_crane.glb",
+   "source_name": "cargo_crane",
+   "position_sha256": "c63652e138994de35bdc52a4d3ee1cbcf3ed051649feabb4667a498a19e0b8af",
+   "base_position_sha256": "ac44fbb4872ef259b4b90d699957e439ee6e771facaf45ead5ec24ba92e22d10",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.8986,
+    3.9019,
+    4.0498
+   ],
+   "size_from": "assets/props/cargo_crane/cargo_crane.glb",
+   "new_size": [
+    2.8434,
+    3.8113,
+    3.9536
+   ],
+   "likeness": {
+    "iou": 0.9006,
+    "dE00": 3.1015,
+    "dE00_p95": 9.5158,
+    "ssim": 0.5674
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/cargo_crane/prop_crane_concept_prep.png"
+  },
+  "driftwood": {
+   "path": "res://assets/props/driftwood/driftwood.glb",
+   "source": "build/driftwood_nc_free/driftwood.glb",
+   "source_name": "driftwood",
+   "position_sha256": "7aaac1933c3fa801b21955a1a0157de3e799d3cdf177fac6123d9ed21f967baf",
+   "base_position_sha256": "d00ad118382482950ea719b0bd0f53485ca24c7d9d37d0b7a2c10ed93ca8ef9d",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    3.7764,
+    1.5042,
+    3.6709
+   ],
+   "size_from": "assets/props/driftwood/driftwood.glb",
+   "new_size": [
+    3.7759,
+    1.5141,
+    3.69
+   ],
+   "likeness": {
+    "iou": 0.9631,
+    "dE00": 2.9394,
+    "dE00_p95": 9.6674,
+    "ssim": 0.7278
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/driftwood/prop_driftwood_concept_prep.png"
+  },
+  "field_tent": {
+   "path": "res://assets/props/field_tent/field_tent.glb",
+   "source": "build/field_tent_nc_free/field_tent.glb",
+   "source_name": "field_tent",
+   "position_sha256": "a41c8cb463a4b868b158d927e7d3014ee76dc9114a5a490b801dfcfaefeda288",
+   "base_position_sha256": "37ea90f758ab195927c59b6793bc9af2defbf2d53d43c78791099d7246e4b168",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    4.5222,
+    2.7935,
+    3.1967
+   ],
+   "size_from": "assets/props/field_tent/field_tent.glb",
+   "new_size": [
+    4.5234,
+    2.827,
+    3.2034
+   ],
+   "likeness": {
+    "iou": 0.9528,
+    "dE00": 3.0066,
+    "dE00_p95": 13.6717,
+    "ssim": 0.7833
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/field_tent/prop_tent_concept_prep.png"
+  },
+  "fish": {
+   "path": "res://assets/props/fish/fish.glb",
+   "source": "build/fish_nc_free/fish.glb",
+   "source_name": "fish",
+   "position_sha256": "19b6a30a87449ea2e792efbfda0fc64016f0ed26a3ce28ca63fa0e25f121a826",
+   "base_position_sha256": "b1a5e9db777c02ac6dde209f09c78794dfb15dbc84a5726b9e2a82f0d8dae663",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    0.24,
+    0.3993,
+    0.6485
+   ],
+   "size_from": "assets/props/fish/fish.glb",
+   "new_size": [
+    0.1962,
+    0.4019,
+    0.6457
+   ],
+   "likeness": {
+    "iou": 0.8745,
+    "dE00": 20.9387,
+    "dE00_p95": 42.9297,
+    "ssim": 0.5659
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/fish/prop_fish_concept_prep.png"
+  },
+  "fish_cart": {
+   "path": "res://assets/props/fish_cart/fish_cart.glb",
+   "source": "build/fish_cart_nc_free/fish_cart.glb",
+   "source_name": "fish_cart",
+   "position_sha256": "0f56af8f6989873f0a95ae1f38c10184544f3580a5f1b5a1538110f49e3128c8",
+   "base_position_sha256": "70c02d8cee880c563641509ba051421aa571e147fb5de31d59078fc0ed721bd9",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.8136,
+    1.4047,
+    3.0346
+   ],
+   "size_from": "assets/props/fish_cart/fish_cart.glb",
+   "new_size": [
+    1.8097,
+    1.4125,
+    3.0315
+   ],
+   "likeness": {
+    "iou": 0.9854,
+    "dE00": 1.859,
+    "dE00_p95": 5.0871,
+    "ssim": 0.9007
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/fish_cart/prop_fishcart_concept_prep.png"
+  },
+  "fountain": {
+   "path": "res://assets/props/fountain/fountain.glb",
+   "source": "build/fountain_nc_free/fountain.glb",
+   "source_name": "fountain",
+   "position_sha256": "3057ee7e2fb8611fea46ea0b52b0cf1e040fdd5c94c623aa10ede4e33a5bda8e",
+   "base_position_sha256": "cf15e0f2e376cd2548a80d32d945479af986453b4ad328c85e3d45a343105f69",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    3.7904,
+    2.6141,
+    3.7938
+   ],
+   "size_from": "assets/props/fountain/fountain.glb",
+   "new_size": [
+    3.7845,
+    2.612,
+    3.7854
+   ],
+   "likeness": {
+    "iou": 0.988,
+    "dE00": 1.7291,
+    "dE00_p95": 5.7821,
+    "ssim": 0.9618
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/fountain/prop_fountain_concept_prep.png"
+  },
+  "gull_fly": {
+   "path": "res://assets/props/gull_fly/gull_fly.glb",
+   "source": "build/gull_fly_nc_free/seed1/gull_fly_recolour.glb",
+   "source_name": "gull_fly",
+   "position_sha256": "a20ebed1d998269d86fd20e49c4e95ed97f7e9b68cb5da6b47af9fc7bea4a7de",
+   "base_position_sha256": "70e4a8ffac2dc07e84b617bd93875083078748bdcfc838c227713d2d63b68d5f",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    0.7988,
+    0.3027,
+    0.4721
+   ],
+   "size_from": "assets/props/gull_fly/gull_fly.glb",
+   "new_size": [
+    0.7988,
+    0.303,
+    0.4854
+   ],
+   "likeness": {
+    "iou": 0.9021,
+    "dE00": 7.681,
+    "ssim": 0.654
+   },
+   "result": "FAIL",
+   "seed": 1,
+   "source_image": "build/gull_fly/prop_gullfly_concept_prep.png"
+  },
+  "lobster_traps": {
+   "path": "res://assets/props/lobster_traps/lobster_traps.glb",
+   "source": "build/lobster_traps_nc_free/lobster_traps.glb",
+   "source_name": "lobster_traps",
+   "position_sha256": "3cfa6b5949a6f95dc4bda8ec6f9c84b67e804e590490d3e5e07ba39e51f5eca7",
+   "base_position_sha256": "bd0138e43829f8ec05a98ac4a8ca1ef9d7934e407d923283ea5064981924620d",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.5254,
+    1.5052,
+    2.5829
+   ],
+   "size_from": "assets/props/lobster_traps/lobster_traps.glb",
+   "new_size": [
+    1.5369,
+    1.5264,
+    2.5858
+   ],
+   "likeness": {
+    "iou": 0.9712,
+    "dE00": 2.6029,
+    "dE00_p95": 7.8541,
+    "ssim": 0.7717
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/lobster_traps/prop_traps_concept_prep.png"
+  },
+  "loot_pile": {
+   "path": "res://assets/props/loot_pile/loot_pile.glb",
+   "source": "build/loot_pile_nc_free/loot_pile.glb",
+   "source_name": "loot_pile",
+   "position_sha256": "65aacaf4834e3af05b7032548ebd3e98dd04adb72bf672451d4aa308e5250353",
+   "base_position_sha256": "317a183f272d85a0266f9737818799a16c9fbf338ec40122c8fa4692a4a3dd8a",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.2178,
+    1.3096,
+    1.811
+   ],
+   "size_from": "assets/props/loot_pile/loot_pile.glb",
+   "new_size": [
+    2.2089,
+    1.2957,
+    1.822
+   ],
+   "likeness": {
+    "iou": 0.9833,
+    "dE00": 2.7771,
+    "dE00_p95": 9.1994,
+    "ssim": 0.8258
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/loot_pile/prop_loot_concept_prep.png"
+  },
+  "market_stall": {
+   "path": "res://assets/props/market_stall/market_stall.glb",
+   "source": "build/market_stall_nc_free/market_stall.glb",
+   "source_name": "market_stall",
+   "position_sha256": "a682ec03e958da7d31f6df33af0a9a657848a68aa02832907013e45049ad641b",
+   "base_position_sha256": "7ac89e509902db2105ad1d20214fdc60c4a5edd915ed9b4ff1da34ad78d5617f",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.7743,
+    2.7957,
+    2.6071
+   ],
+   "size_from": "assets/props/market_stall/market_stall.glb",
+   "new_size": [
+    1.7937,
+    2.795,
+    2.6198
+   ],
+   "likeness": {
+    "iou": 0.9667,
+    "dE00": 3.8391,
+    "dE00_p95": 13.2186,
+    "ssim": 0.6987
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/market_stall/prop_stall_concept_prep.png"
+  },
+  "palm": {
+   "path": "res://assets/props/palm/palm.glb",
+   "source": "build/palm_nc_free/clean_dark.glb",
+   "source_name": "palm",
+   "position_sha256": "5361e2ce8b414f85e2b417a5f263ad1a3077c2356c891d1c87de91c834ad144a",
+   "base_position_sha256": "0e7ff37987005cf2f2c193b4fa268b8eeb26bf7ddaacb1f0af2683da269abdc0",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    3.7482,
+    6.0102,
+    4.1817
+   ],
+   "size_from": "assets/props/palm/palm.glb",
+   "new_size": [
+    3.7499,
+    5.9999,
+    4.1794
+   ],
+   "likeness": {
+    "iou": 0.9393,
+    "dE00": 6.3779,
+    "ssim": 0.6235
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/palm/palm_prep.png"
+  },
+  "palm_pair": {
+   "path": "res://assets/props/palm_pair/palm_pair.glb",
+   "source": "build/palm_pair_nc_free/palm_pair.glb",
+   "source_name": "palm_pair",
+   "position_sha256": "42a72471f4da06d881f1c6f64c2984d9d1241a6f20939bc83a05b1f41c14c1d1",
+   "base_position_sha256": "a8ae7ee3939d37f8efd6212290eb131ff23eb6363ad0b20bee738c663cd89b07",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    6.5755,
+    5.0092,
+    3.5888
+   ],
+   "size_from": "assets/props/palm_pair/palm_pair.glb",
+   "new_size": [
+    6.5458,
+    5.0186,
+    3.5646
+   ],
+   "likeness": {
+    "iou": 0.9715,
+    "dE00": 1.3845,
+    "dE00_p95": 4.5733,
+    "ssim": 0.9139
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/palm_pair/prop_palms_concept_prep.png"
+  },
+  "rock_arch": {
+   "path": "res://assets/props/rock_arch/rock_arch.glb",
+   "source": "build/rock_arch_nc_free/rock_arch.glb",
+   "source_name": "rock_arch",
+   "position_sha256": "b4b488c4b1ea326ba7af992024f90f475ac6a1228e366a05805819cdc9d4f654",
+   "base_position_sha256": "bbca787045a801248ac343b9ee63ece956054b61a4e14287316e9a2118e857a6",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    6.566,
+    4.5191,
+    2.7846
+   ],
+   "size_from": "assets/props/rock_arch/rock_arch.glb",
+   "new_size": [
+    6.626,
+    4.262,
+    2.8184
+   ],
+   "likeness": {
+    "iou": 0.9671,
+    "dE00": 1.6934,
+    "dE00_p95": 4.3721,
+    "ssim": 0.8453
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/rock_arch/prop_arch_concept_prep.png"
+  },
+  "rocks": {
+   "path": "res://assets/props/rocks/rocks.glb",
+   "source": "build/rocks_nc_free/rocks.glb",
+   "source_name": "rocks",
+   "position_sha256": "1d264e41f504c9ab187ffe6a6c5ebf5c2b6bff32fa0588bf41c59ad1c9d88682",
+   "base_position_sha256": "dd8824f9254516554244e7b40c0be6ca261403acea5b06c382f9581ac12cb978",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.7712,
+    2.6091,
+    2.7188
+   ],
+   "size_from": "assets/props/rocks/rocks.glb",
+   "new_size": [
+    2.7758,
+    2.612,
+    2.7282
+   ],
+   "likeness": {
+    "iou": 0.99,
+    "dE00": 0.8253,
+    "dE00_p95": 2.0986,
+    "ssim": 0.9669
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/rocks/rocks_prep.png"
+  },
+  "rowboat": {
+   "path": "res://assets/props/rowboat/rowboat.glb",
+   "source": "build/rowboat_nc_free/rowboat.glb",
+   "source_name": "rowboat",
+   "position_sha256": "8717bb5b396d38730b724480ab9270bf86bf0df8d3de8988e774ccb42bb64482",
+   "base_position_sha256": "fcf2243bb516509711ee13d594519b99b2c4f164feeb2257f6f6479d1238b76d",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.7946,
+    1.0005,
+    3.2826
+   ],
+   "size_from": "assets/props/rowboat/rowboat.glb",
+   "new_size": [
+    1.8086,
+    1.0005,
+    3.2914
+   ],
+   "likeness": {
+    "iou": 0.9868,
+    "dE00": 1.4101,
+    "dE00_p95": 3.8802,
+    "ssim": 0.9407
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/rowboat2/rowboat2_prep.png"
+  },
+  "ruins": {
+   "path": "res://assets/props/ruins/ruins.glb",
+   "source": "build/ruins_nc_free/ruins.glb",
+   "source_name": "ruins",
+   "position_sha256": "ed840f19f7eb7f081e51036f4294cb4da67381670bcfd20fd979f7cb6204307c",
+   "base_position_sha256": "c2fd09097e0b00556c9682f941e6054975cb95587f1fccc18b03dc6bfad561f9",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    3.1502,
+    3.5038,
+    3.7523
+   ],
+   "size_from": "assets/props/ruins/ruins.glb",
+   "new_size": [
+    3.1724,
+    3.5079,
+    3.7318
+   ],
+   "likeness": {
+    "iou": 0.991,
+    "dE00": 1.6705,
+    "dE00_p95": 4.2717,
+    "ssim": 0.9253
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/ruins/prop_ruins_concept_prep.png"
+  },
+  "rum_wagon": {
+   "path": "res://assets/props/rum_wagon/rum_wagon.glb",
+   "source": "build/rum_wagon_nc_free/rum_wagon.glb",
+   "source_name": "rum_wagon",
+   "position_sha256": "416005e06ae72241c754372c139c0816cab43db31154af1c26eee732ef9b7161",
+   "base_position_sha256": "866d24c506815a7dbf1322d09d0dddb1e43060165b238b5efd50b34b54efd1d1",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.8286,
+    2.0092,
+    3.8264
+   ],
+   "size_from": "assets/props/rum_wagon/rum_wagon.glb",
+   "new_size": [
+    1.8522,
+    2.0082,
+    3.8309
+   ],
+   "likeness": {
+    "iou": 0.983,
+    "dE00": 2.3722,
+    "dE00_p95": 6.6346,
+    "ssim": 0.8281
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/rum_wagon/prop_wagon_concept_prep.png"
+  },
+  "sandbags": {
+   "path": "res://assets/props/sandbags/sandbags.glb",
+   "source": "build/sandbags_nc_free/sandbags.glb",
+   "source_name": "sandbags",
+   "position_sha256": "3165ed045bd26c49b3e023f5d7598cc59df0a1824505ccc6ded3dcc045595f77",
+   "base_position_sha256": "33ab5ca85d6479a34fed83f2df131fcff9c4d30d698367c51ab3df4bdc22933d",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    4.8559,
+    1.2156,
+    2.9073
+   ],
+   "size_from": "assets/props/sandbags/sandbags.glb",
+   "new_size": [
+    4.9166,
+    1.2702,
+    3.0546
+   ],
+   "likeness": {
+    "iou": 0.9398,
+    "dE00": 6.6894,
+    "dE00_p95": 16.9997,
+    "ssim": 0.5053
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/sandbags/prop_sandbags3_concept_prep.png"
+  },
+  "skull_rock": {
+   "path": "res://assets/props/skull_rock/skull_rock.glb",
+   "source": "build/skull_rock_nc_free/skull_rock.glb",
+   "source_name": "skull_rock",
+   "position_sha256": "f8d3285d02558908d9fff02e0819538f82e77151bd3b045c4bf90a90980bf1e0",
+   "base_position_sha256": "5c739a080d4f46884422938355497d451e0aca89adfb2158346484773c16e5e2",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    6.954,
+    6.0082,
+    6.6717
+   ],
+   "size_from": "assets/props/skull_rock/skull_rock.glb",
+   "new_size": [
+    6.9208,
+    6.0176,
+    6.6725
+   ],
+   "likeness": {
+    "iou": 0.9912,
+    "dE00": 1.6511,
+    "dE00_p95": 4.1569,
+    "ssim": 0.9428
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/skull_rock/prop_skull_concept_prep.png"
+  },
+  "sloop": {
+   "path": "res://assets/props/sloop/sloop.glb",
+   "source": "build/sloop_nc_free/sloop.glb",
+   "source_name": "sloop",
+   "position_sha256": "ca22ab082f3548823dc83fa3dbd0405dcc5363b932c0466b6146af043cbacc61",
+   "base_position_sha256": "89c2cb672c2018d72826b75dd5c87acd8dd17c57a091f472f9e913b58cb9c0e8",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.9402,
+    4.5146,
+    6.4513
+   ],
+   "size_from": "assets/props/sloop/sloop.glb",
+   "new_size": [
+    2.9443,
+    4.5044,
+    6.4358
+   ],
+   "likeness": {
+    "iou": 0.9911,
+    "dE00": 1.5065,
+    "dE00_p95": 3.7908,
+    "ssim": 0.9459
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/sloop/prop_sloop_concept_prep.png"
+  },
+  "smuggler_ship": {
+   "path": "res://assets/props/smuggler_ship/smuggler_ship.glb",
+   "source": "build/smuggler_ship_nc_free/smuggler_ship.glb",
+   "source_name": "smuggler_ship",
+   "position_sha256": "d0acb213ef7feb6329458f00ee419ec52e2ce1771d0fbc257c591092730b689e",
+   "base_position_sha256": "0e282890254db1a1268844670de4dc01719769895cef9df2dd7506b5320e3ef2",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    13.6562,
+    9.0085,
+    7.0552
+   ],
+   "size_from": "assets/props/smuggler_ship/smuggler_ship.glb",
+   "new_size": [
+    13.5993,
+    9.0892,
+    7.1138
+   ],
+   "likeness": {
+    "iou": 0.9685,
+    "dE00": 3.5295,
+    "dE00_p95": 12.3681,
+    "ssim": 0.6512
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/smuggler_ship/prop_ship_concept_prep.png"
+  },
+  "statue": {
+   "path": "res://assets/props/statue/statue.glb",
+   "source": "build/statue_nc_free/statue.glb",
+   "source_name": "statue",
+   "position_sha256": "6183eee52f9ee9a9ef820fc6a95ff09e9459821917426a7d291fb84a040fc8ee",
+   "base_position_sha256": "591bfb2999ac6822d9b6b519e105ad31cba9a61c2d35931c86d1e37169ad2cc6",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.8905,
+    3.2087,
+    1.2961
+   ],
+   "size_from": "assets/props/statue/statue.glb",
+   "new_size": [
+    1.8804,
+    3.2004,
+    1.2982
+   ],
+   "likeness": {
+    "iou": 0.9874,
+    "dE00": 1.0799,
+    "dE00_p95": 2.6075,
+    "ssim": 0.9575
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/statue/prop_statue_concept_prep.png"
+  },
+  "watchtower": {
+   "path": "res://assets/props/watchtower/watchtower.glb",
+   "source": "build/watchtower_nc_free/watchtower.glb",
+   "source_name": "watchtower",
+   "position_sha256": "85f9624770d2cb766d9b13fdcece6159af26e5351a73a2eb95e57c5a4a365887",
+   "base_position_sha256": "32963270779dc5a92663edb370a1d52c89880e0692515af7bdc3b03c994de3ca",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    3.8586,
+    6.5284,
+    3.9419
+   ],
+   "size_from": "assets/props/watchtower/watchtower.glb",
+   "new_size": [
+    3.8672,
+    6.4913,
+    3.9905
+   ],
+   "likeness": {
+    "iou": 0.9665,
+    "dE00": 1.7112,
+    "dE00_p95": 4.4732,
+    "ssim": 0.842
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/watchtower/prop_tower_concept_prep.png"
+  },
+  "well": {
+   "path": "res://assets/props/well/well.glb",
+   "source": "build/well_nc_free/well.glb",
+   "source_name": "well",
+   "position_sha256": "f4a94ab59d95f78388a4b7c819bef56f401f06c5c5514cbec97d83757d0cca0d",
+   "base_position_sha256": "7765e326a54f672921026af9d0206c1dd8b91b313cbb55821dcb1e0bc01fffd5",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    1.9153,
+    2.6043,
+    2.0958
+   ],
+   "size_from": "assets/props/well/well.glb",
+   "new_size": [
+    1.9305,
+    2.5938,
+    2.0905
+   ],
+   "likeness": {
+    "iou": 0.9728,
+    "dE00": 3.1627,
+    "dE00_p95": 10.5459,
+    "ssim": 0.7549
+   },
+   "result": "FAIL",
+   "seed": 0,
+   "source_image": "build/well/prop_well_concept_prep.png"
+  },
+  "wreck": {
+   "path": "res://assets/props/wreck/wreck.glb",
+   "source": "build/wreck_nc_free/wreck.glb",
+   "source_name": "wreck",
+   "position_sha256": "2bed8b8c2f9743da183c4ebf38389ad3369e941d04571ab2f764a4a31c3d9c4b",
+   "base_position_sha256": "41a2db653a733bd41764b6146d8994cc56b79b201f325c18f1f163863b9cb644",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    2.4481,
+    2.6199,
+    3.5775
+   ],
+   "size_from": "assets/props/wreck/wreck.glb",
+   "new_size": [
+    2.4386,
+    2.6221,
+    3.5666
+   ],
+   "likeness": {
+    "iou": 0.9878,
+    "dE00": 1.791,
+    "dE00_p95": 4.0732,
+    "ssim": 0.9009
+   },
+   "result": "PASS",
+   "seed": 0,
+   "source_image": "build/wreck/prop_wreck_concept_prep.png"
+  },
+  "gull": {
+   "path": "res://assets/props/gull/gull.glb",
+   "source": "build/gull_nc_free/clean.glb",
+   "source_name": "gull",
+   "position_sha256": "c86fb99764443dc04aaa9a38cae8d56dd51deb900c7d7ddaa26c77ac5afbbf76",
+   "base_position_sha256": "938d49eb2f0b0a01b2334e34328074e43d70dddf8a0433a8364f420288ab926c",
+   "nodes": [
+    [
+     "body",
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "size": [
+    0.3217,
+    0.4501,
+    0.6935
+   ],
+   "size_from": "assets/props/gull/gull.glb",
+   "new_size": [
+    0.3235,
+    0.4521,
+    0.6952
+   ],
+   "likeness": {
+    "iou": 0.984,
+    "dE00": 1.33,
+    "ssim": 0.903
+   },
+   "result": "PASS (the gull proof mesh vs the shipped gull)",
+   "source_image": "build/gull (the gull proof mesh, build/gull_nc_free/modal_run2.log)",
+   "seed": null
+  }
+ }
+}

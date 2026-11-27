@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PerkTable" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/perks/perk_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/perks/perk_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/perks/quick_hands.tres" id="3_qh"]
+[ext_resource type="Resource" path="res://data/perks/field_dressing.tres" id="4_fd"]
+[ext_resource type="Resource" path="res://data/perks/heave_ho.tres" id="5_hh"]
+[ext_resource type="Resource" path="res://data/perks/mess_kit.tres" id="6_mk"]
+[ext_resource type="Resource" path="res://data/perks/iron_dressing.tres" id="7_id"]
+[ext_resource type="Resource" path="res://data/perks/fresh_powder.tres" id="8_fp"]
+
+[resource]
+script = ExtResource("1_table")
+perks = Array[ExtResource("2_def")]([ExtResource("3_qh"), ExtResource("4_fd"), ExtResource("5_hh"), ExtResource("6_mk"), ExtResource("7_id"), ExtResource("8_fp")])
+bot_order = {
+"default": ["quick_hands", "heave_ho", "field_dressing", "fresh_powder", "mess_kit", "iron_dressing"]
+}

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="RoleDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/roles/role_def.gd" id="1_role"]
+[ext_resource type="Script" path="res://scripts/roles/kit_ability.gd" id="2_kit"]
+
+[sub_resource type="Resource" id="Kit_gadget"]
+script = ExtResource("2_kit")
+id = &"shoulder_barge"
+display_name = "Shoulder Barge"
+icon_text = "BRG"
+hint = "a 6 m dash; the first foe hit is knocked back"
+cooldown = 12.0
+charge = 0.0
+
+[sub_resource type="Resource" id="Kit_moment"]
+script = ExtResource("2_kit")
+id = &"boarding_party"
+display_name = "Boarding Party"
+icon_text = "BP"
+hint = "8 s: you and mates near you capture 2x and move faster"
+cooldown = 0.0
+charge = 240.0
+
+[resource]
+script = ExtResource("1_role")
+id = &"boarder"
+display_name = "Boarder"
+job = "First over the rail; takes flags"
+tool_name = "Grapnel"
+tool_hint = "up a ledge or over a wall"
+tool_cooldown = 12.0
+passive = "Captures flags faster"
+weapon_family = PackedStringArray("blunderbuss", "scattergun", "twin_pistols")
+prop_marine = "res://assets/roles/boarder_marine.glb"
+prop_smuggler = "res://assets/roles/boarder_smuggler.glb"
+order_kinds = PackedInt32Array(2, 6)
+capture_scale = 1.25
+commander_target = &"raid_flag"
+tool_clip = &"grapnel"
+gadget = SubResource("Kit_gadget")
+moment = SubResource("Kit_moment")

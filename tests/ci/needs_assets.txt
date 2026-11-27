@@ -1,0 +1,22 @@
+# The suites a run without the private asset files (data/private_assets.txt) cannot pass: tests/ci/plan.py --no-assets
+# leaves them out (a fork's pull request has no ASSETS_TOKEN). One suite a line. Measured: they pass in the private
+# tree and fail or skip in the public export (quick, 2026-11-26); each red there names robot.tres or
+# assets/models/character.glb, the fallback skin, which has no Mixamo skeleton, clips or role bodies.
+acting
+aim_pitch
+arms_models
+cart
+charm_packing
+clips
+clips2
+combat_feel
+crouch
+deaths
+flinch_footsteps
+hero_arms
+install
+net_unit
+ownview_marine
+ownview_smuggler
+roles
+slapstick

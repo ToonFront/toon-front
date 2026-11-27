@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BotDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bot_difficulty.gd" id="1_difficulty"]
+
+[resource]
+script = ExtResource("1_difficulty")
+display_name = "Hard"
+engagement_range = 28.0
+view_cone_deg = 120.0
+awareness_radius = 12.0
+reaction_time = Vector2(0.3, 0.4)
+aim_error_radius = 0.24
+head_aim_chance = 0.4
+burst_rounds = Vector2i(4, 6)
+burst_pause = 0.22
+blazing_uses_per_second = 4.0
+cover_use = 0.95
+flank_chance = 0.45

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="RoleDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/roles/role_def.gd" id="1_role"]
+[ext_resource type="Script" path="res://scripts/roles/kit_ability.gd" id="2_kit"]
+
+[sub_resource type="Resource" id="Kit_gadget"]
+script = ExtResource("2_kit")
+id = &"signal_bell"
+display_name = "Signal Bell"
+icon_text = "BEL"
+hint = "a bell on the ground; a foe near it rings it and is spotted"
+cooldown = 20.0
+charge = 0.0
+
+[sub_resource type="Resource" id="Kit_moment"]
+script = ExtResource("2_kit")
+id = &"flare"
+display_name = "Flare"
+icon_text = "FLR"
+hint = "fired along the crosshair: foes where it lands are spotted"
+cooldown = 0.0
+charge = 240.0
+
+[resource]
+script = ExtResource("1_role")
+id = &"lookout"
+display_name = "Lookout"
+job = "Sees them first"
+tool_name = "Spyglass"
+tool_hint = "spots enemies for the team"
+tool_cooldown = 14.0
+passive = "Spots last longer"
+weapon_family = PackedStringArray("rifle")
+prop_marine = "res://assets/roles/lookout_marine.glb"
+prop_smuggler = "res://assets/roles/lookout_smuggler.glb"
+order_kinds = PackedInt32Array(3)
+spot_seconds = 8.0
+commander_target = &"intercept_plan"
+tool_clip = &"spyglass"
+gadget = SubResource("Kit_gadget")
+moment = SubResource("Kit_moment")

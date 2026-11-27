@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_stats.gd" id="1_stats"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arms_blunderbuss.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/arms/arms_blunderbuss.wav" id="3_shot"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Blunderbuss"
+damage_torso = 9.0
+damage_head = 9.0
+fire_rate = 1.17647
+magazine_size = 4
+reload_time = 0.45
+is_automatic = false
+max_range = 40.0
+base_spread_deg = 0.0
+max_spread_deg = 0.0
+pellets = 8
+pellet_cone_deg = 6.0
+falloff_points = PackedVector2Array(6, 1, 14, 0.3, 20, 0)
+reload_one_by_one = true
+recoil_pitch_deg = 2.6
+recoil_yaw_deg = 0.4
+recoil_max_deg = 4.0
+recoil_recover_deg_per_s = 10.0
+kick_back_m = 0.14
+shot_volume_db = -4.0
+model_scene = ExtResource("2_model")
+shot_sound = ExtResource("3_shot")

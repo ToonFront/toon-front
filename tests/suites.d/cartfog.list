@@ -1,0 +1,2 @@
+# feature cartfog: the cart against a wall (scrape keeps speed, head-on stops, a corner pins): suite|timeout_s
+cart_scrape|300

@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/props/palm/palm.glb" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="cyl_foot"]
+height = 0.9
+radius = 0.52
+
+[sub_resource type="CylinderShape3D" id="cyl_trunk"]
+height = 3.0
+radius = 0.4
+
+[node name="Palm" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+paint = 0.25
+texture_soften = 0.45
+texture_saturation = 0.82
+palette_glow = 0.0
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0.28)
+
+[node name="Foot" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("cyl_foot")
+
+[node name="Trunk" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.5, -0.04)
+shape = SubResource("cyl_trunk")

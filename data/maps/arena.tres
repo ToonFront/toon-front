@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="ArenaMap" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_spot.gd" id="1_spot"]
+[ext_resource type="Resource" path="res://data/maps/light/noon.tres" id="3_noon"]
+[ext_resource type="Script" path="res://scripts/maps/arena_map.gd" id="4_map"]
+
+[sub_resource type="Resource" id="Zone_hollow"]
+script = ExtResource("1_spot")
+name = &"hollow"
+position = Vector3(0, 0, 0)
+radius = 20.0
+
+[sub_resource type="Resource" id="Zone_beach"]
+script = ExtResource("1_spot")
+name = &"beach"
+position = Vector3(0, 0, 20)
+radius = 12.0
+
+[sub_resource type="Resource" id="Zone_sea"]
+script = ExtResource("1_spot")
+name = &"sea"
+position = Vector3(0, -0.6, 40)
+radius = 40.0
+
+[sub_resource type="Resource" id="Zone_blue_camp"]
+script = ExtResource("1_spot")
+name = &"blue_camp"
+position = Vector3(-17, 0, 0)
+radius = 7.0
+
+[sub_resource type="Resource" id="Zone_red_camp"]
+script = ExtResource("1_spot")
+name = &"red_camp"
+position = Vector3(17, 0, 0)
+radius = 7.0
+
+[resource]
+script = ExtResource("4_map")
+modes = Array[StringName]([&"tdm", &"koth"])
+hill_spots = Array[Vector3]([Vector3(0, 0, 0), Vector3(0, 0, -13), Vector3(0, 0, 13)])
+mode_tickets = {
+&"koth": 101
+}
+id = &"arena"
+display_name = "Wreckers' Hollow"
+pitch = "The Arena: a sandy hollow under the cliffs, open to the sea, with a Marine guard post at the west end and the smugglers' landing at the east; team deathmatch, or king of the hill on a hill that walks the middle line."
+scene = "res://scenes/environment/map_arena.tscn"
+play_half_x = 23.0
+play_north = -22.0
+play_south = 22.0
+mesh_min = Vector2i(-33, -32)
+mesh_max = Vector2i(33, 36)
+triangle_budget = 10000
+sea_level = -0.6
+blue_camp = Vector3(-17, 0.05, 0)
+red_camp = Vector3(17, 0.05, 0)
+camp_radius = 6.0
+tickets = 77
+flank_lane_z = 12.0
+commander_think = Vector2(2, 4)
+light = ExtResource("3_noon")
+ground_params = {
+"flag_a": Vector2(0, -13),
+"flag_b": Vector2(0, 0),
+"flag_c": Vector2(0, 13),
+"north_lane_z": -13.0,
+"rim_sand": Vector2(200, 201),
+"sand_to_turf": Vector2(200, 201),
+"turf_to_earth": Vector2(300, 301)
+}
+ground_casts_shadows = false
+ambient_zones = Array[ExtResource("1_spot")]([SubResource("Zone_hollow"), SubResource("Zone_beach"), SubResource("Zone_sea"), SubResource("Zone_blue_camp"), SubResource("Zone_red_camp")])
+test_spots = Array[Rect2]([Rect2(-22.4, -4, 10.4, 8), Rect2(12, -4, 10.4, 8), Rect2(-0.2, -0.2, 0.4, 0.4), Rect2(-0.2, -13.2, 0.4, 0.4), Rect2(-0.2, 12.8, 0.4, 0.4)])
+mirror_exempt_half = Vector2(0, 0)
+sim_targets = {
+"duration_s": Vector2(180, 300),
+"engage_distance_median_m": Vector2(5, 16),
+"headshot_share": Vector2(0.05, 0.2),
+"stuck_events": Vector2(0, 0),
+"winner_blue": Vector2(0.35, 0.65)
+}

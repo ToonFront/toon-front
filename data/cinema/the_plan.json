@@ -1,0 +1,682 @@
+{
+ "title": "The Plan",
+ "logline": "Captain Richter's plan is simple. His crew is not.",
+ "map": "res://scenes/environment/map_smugglers_cove.tscn",
+ "characters": "res://data/cinema/characters.json",
+ "fps": 30,
+ "scenes": [
+  {
+   "id": "briefing",
+   "location": "the smugglers' village, east of flag C: the market stall, the campfire",
+   "origin": [49.0, -1.0],
+   "ambience": {"sound": "res://assets/audio/ambience/amb_village.ogg", "gain_db": -16},
+   "props": [{"id": "board", "kind": "chalk_board", "at": [-1.3, 0.4], "yaw_deg": 90}],
+   "actors": [
+    {
+     "id": "richter",
+     "character": "richter",
+     "at": [-0.65, 1.75],
+     "face": [1.3, 0.5],
+     "clips": [
+      {"t": 0.0, "clip": "stand"},
+      {"t": 0.0, "clip": "point_left", "layer": "upper", "from": 0.5, "blend": 0.0},
+      {"t": 1.95, "clip": "point_left", "layer": "upper", "blend": 0.3},
+      {"t": 3.7, "clip": "point_left", "layer": "upper", "blend": 0.3},
+      {"t": 5.45, "clip": "pointing", "layer": "upper", "blend": 0.3},
+      {"t": 7.5, "clip": "hands_on_hips", "layer": "upper", "blend": 0.3}
+     ]
+    },
+    {
+     "id": "kane",
+     "character": "kane",
+     "at": [1.15, -0.85],
+     "face": [-1.3, 0.4],
+     "clips": [
+      {"t": 0.0, "clip": "stand", "from": 0.7},
+      {"t": 0.0, "clip": "arms_crossed", "layer": "upper", "from": 0.8, "blend": 0.0},
+      {"t": 2.6, "clip": "nod", "layer": "head", "blend": 0.1}
+     ]
+    },
+    {
+     "id": "graves",
+     "character": "graves",
+     "at": [1.6, 0.55],
+     "face": [-1.3, 0.4],
+     "clips": [
+      {"t": 0.0, "clip": "stand", "from": 2.1},
+      {"t": 0.0, "clip": "hands_on_hips", "layer": "upper", "from": 0.8, "blend": 0.0},
+      {"t": 4.3, "clip": "nod", "layer": "head", "blend": 0.1, "speed": 0.7}
+     ]
+    },
+    {
+     "id": "pip",
+     "character": "pip",
+     "at": [1.15, 1.95],
+     "face": [-0.65, 1.75],
+     "clips": [
+      {"t": 0.0, "clip": "stand", "from": 1.3},
+      {"t": 0.0, "clip": "look_around", "layer": "upper", "until": 7.7},
+      {"t": 8.35, "clip": "pinch", "layer": "upper", "blend": 0.2}
+     ]
+    }
+   ],
+   "dialogue": [
+    {"t": 0.5, "speaker": "richter", "text": "Simple."},
+    {"t": 2.2, "speaker": "richter", "text": "Kane takes the cliff path."},
+    {"t": 3.9, "speaker": "richter", "text": "Graves takes the beach."},
+    {"t": 5.9, "speaker": "richter", "text": "Nobody touches the lighthouse."},
+    {"t": 8.5, "speaker": "pip", "text": "Not even a little bit?"}
+   ],
+   "sfx": [
+    {"t": 0.62, "sound": "synth:chalk_tap", "gain_db": -8},
+    {"t": 2.65, "sound": "synth:chalk_tap", "gain_db": -12},
+    {"t": 4.4, "sound": "synth:chalk_tap", "gain_db": -12}
+   ]
+  },
+  {
+   "id": "cliff",
+   "location": "the north lane under the cliff wall, west of the fountain",
+   "origin": [-7.5, -44.0],
+   "ambience": {"sound": "res://assets/audio/ambience/amb_hill.ogg", "gain_db": -15},
+   "actors": [
+    {
+     "id": "kane",
+     "character": "kane",
+     "face": 90,
+     "blocking": [
+      {"t": 0.0, "at": [2.16, 0.0]},
+      {"t": 2.8, "at": [0.29, 0.0]},
+      {"t": 2.98, "at": [0.29, 0.0]},
+      {"t": 3.27, "at": [0.56, 0.0], "ease": "inout"},
+      {"t": 5.0, "at": [0.56, 0.0]},
+      {"t": 7.0, "at": [1.3, 0.0], "ease": "in"}
+     ],
+     "facing": [{"t": 2.9, "face": 270, "turn": 0.36}],
+     "clips": [
+      {"t": 0.0, "clip": "sneak", "speed": -1.0, "match": "path", "from": 0.0},
+      {"t": 2.8, "clip": "surprised", "blend": 0.1, "feet": "free"},
+      {"t": 3.62, "clip": "stand", "blend": 0.15},
+      {"t": 3.62, "clip": "freeze", "layer": "upper", "blend": 0.05},
+      {"t": 4.2, "clip": "nope", "layer": "head", "blend": 0.1},
+      {"t": 5.0, "clip": "sneak", "speed": -1.0, "match": "path", "blend": 0.35, "from": 0.3}
+     ]
+    },
+    {
+     "id": "dawson",
+     "character": "dawson",
+     "face": 270,
+     "blocking": [
+      {"t": 0.0, "at": [-2.16, 0.0]},
+      {"t": 2.8, "at": [-0.29, 0.0]},
+      {"t": 2.98, "at": [-0.29, 0.0]},
+      {"t": 3.27, "at": [-0.56, 0.0], "ease": "inout"},
+      {"t": 5.0, "at": [-0.56, 0.0]},
+      {"t": 7.0, "at": [-1.3, 0.0], "ease": "in"}
+     ],
+     "facing": [{"t": 2.9, "face": 90, "turn": 0.36}],
+     "clips": [
+      {"t": 0.0, "clip": "sneak", "speed": -1.0, "match": "path", "from": 0.6},
+      {"t": 2.8, "clip": "surprised", "blend": 0.1, "feet": "free"},
+      {"t": 3.62, "clip": "stand", "blend": 0.15},
+      {"t": 3.62, "clip": "freeze", "layer": "upper", "blend": 0.05},
+      {"t": 4.2, "clip": "nope", "layer": "head", "blend": 0.1},
+      {"t": 5.0, "clip": "sneak", "speed": -1.0, "match": "path", "blend": 0.35, "from": 0.3}
+     ]
+    }
+   ],
+   "dialogue": [
+    {"t": 4.3, "speaker": "kane", "text": "Nope.", "fx": "whisper", "subtitle": "Nope."},
+    {"t": 4.32, "speaker": "dawson", "text": "Nope.", "fx": "whisper", "subtitle": ""}
+   ],
+   "sfx": [
+    {"t": 0.0, "steps": {"to": 2.7, "every": 0.5, "sound": "res://assets/audio/steps/step_sand_%d.wav", "count": 4}, "gain_db": -20},
+    {"t": 2.8, "sound": "synth:bump", "gain_db": -6},
+    {"t": 3.6, "sound": "synth:gull", "gain_db": -24},
+    {"t": 5.0, "steps": {"to": 7.0, "every": 0.62, "sound": "res://assets/audio/steps/step_sand_%d.wav", "count": 4}, "gain_db": -22}
+   ],
+   "props": [
+    {"id": "fence1", "kind": "scene", "path": "res://scenes/kit/fence.tscn", "at": [-3.1, -1.5], "yaw_deg": 0},
+    {"id": "fence2", "kind": "scene", "path": "res://scenes/kit/fence.tscn", "at": [0.0, -1.5], "yaw_deg": 0},
+    {"id": "fence3", "kind": "scene", "path": "res://scenes/kit/fence.tscn", "at": [3.1, -1.5], "yaw_deg": 0},
+    {"id": "bush", "kind": "scene", "path": "res://scenes/hero_props/bushes.tscn", "at": [-2.6, -2.3], "yaw_deg": 0},
+    {"id": "rock1", "kind": "scene", "path": "res://scenes/props/rock.tscn", "at": [2.75, 1.5], "yaw_deg": 30, "scale": 0.2},
+    {"id": "rock2", "kind": "scene", "path": "res://scenes/props/rock.tscn", "at": [-1.75, 1.25], "yaw_deg": 110, "scale": 0.16}
+   ]
+  },
+  {
+   "id": "beach",
+   "location": "the south beach between the palms, the sea behind",
+   "origin": [8.5, 44.6],
+   "ambience": {"sound": "res://assets/audio/sea_loop.wav", "gain_db": -14},
+   "actors": [
+    {
+     "id": "graves",
+     "character": "graves",
+     "at": [0.0, 0.2],
+     "face": 165,
+     "clips": [
+      {"t": 0.0, "clip": "stand"},
+      {"t": 0.0, "clip": "hands_on_hips", "layer": "upper", "from": 0.8, "blend": 0.0},
+      {"t": 1.62, "clip": "flinch", "layer": "upper", "blend": 0.06},
+      {"t": 3.05, "clip": "flinch", "layer": "upper", "blend": 0.06},
+      {"t": 3.35, "clip": "head_shake", "layer": "upper", "blend": 0.1},
+      {"t": 4.55, "clip": "flinch", "layer": "upper", "blend": 0.06, "until": 4.75},
+      {"t": 4.7, "clip": "disappointed", "blend": 0.3}
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "gull1",
+     "kind": "gull",
+     "scale": 0.9,
+     "curve": false,
+     "face_path": true,
+     "keys": [
+      {"t": 0.0, "at": [-2.33, 7.5, -8.49], "model": "fly", "flap": 0.55},
+      {"t": 0.87, "at": [-0.39, 3.3, -1.25], "model": "fly"},
+      {"t": 1.2, "at": [-0.06, 2.75, -0.01], "model": "fly", "flap": 1.0, "yaw_deg": 15.0},
+      {"t": 1.42, "at": [-0.01, 2.83, 0.15], "model": "fly", "yaw_deg": 15.0},
+      {"t": 1.62, "at": [0.0, 2.0, 0.2], "model": "stand", "ease": "in", "yaw_deg": 15.0}
+     ],
+     "attach": {"t": 1.62, "actor": "graves", "bone": "Head", "offset": [0.0, 0.17, 0.0], "yaw_deg": 180.0}
+    },
+    {
+     "id": "gull2",
+     "kind": "gull",
+     "scale": 0.9,
+     "curve": false,
+     "face_path": true,
+     "keys": [
+      {"t": 1.7, "at": [4.1, 6.72, -7.96], "model": "fly", "flap": 0.55},
+      {"t": 2.3, "at": [0.93, 2.97, -1.16], "model": "fly"},
+      {"t": 2.63, "at": [0.39, 2.42, 0.0], "model": "fly", "flap": 1.0, "yaw_deg": -25.0},
+      {"t": 2.85, "at": [0.32, 2.5, 0.15], "model": "fly", "yaw_deg": -25.0},
+      {"t": 3.05, "at": [0.3, 1.72, 0.2], "model": "stand", "ease": "in", "yaw_deg": -25.0}
+     ],
+     "attach": {"t": 3.05, "actor": "graves", "bone": "LeftShoulder", "offset": [0.0, 0.1, 0.0], "yaw_deg": 140.0}
+    },
+    {
+     "id": "gull3",
+     "kind": "gull",
+     "scale": 0.9,
+     "curve": false,
+     "face_path": true,
+     "keys": [
+      {"t": 3.0, "at": [-7.96, 6.72, -6.23], "model": "fly", "flap": 0.55},
+      {"t": 3.8, "at": [-1.45, 2.97, -0.76], "model": "fly"},
+      {"t": 4.13, "at": [-0.47, 2.42, 0.06], "model": "fly", "flap": 1.0, "yaw_deg": 50.0},
+      {"t": 4.35, "at": [-0.34, 2.5, 0.17], "model": "fly", "yaw_deg": 50.0},
+      {"t": 4.55, "at": [-0.3, 1.72, 0.2], "model": "stand", "ease": "in", "yaw_deg": 50.0}
+     ],
+     "attach": {"t": 4.55, "actor": "graves", "bone": "RightShoulder", "offset": [0.0, 0.1, 0.0], "yaw_deg": 215.0}
+    }
+   ],
+   "dialogue": [{"t": 3.45, "speaker": "graves", "text": "Don't."}],
+   "sfx": [
+    {"t": 1.15, "sound": "synth:flap", "gain_db": -12},
+    {"t": 1.64, "sound": "synth:gull", "gain_db": -9},
+    {"t": 2.55, "sound": "synth:flap", "gain_db": -14},
+    {"t": 3.07, "sound": "synth:gull", "gain_db": -11},
+    {"t": 4.05, "sound": "synth:flap", "gain_db": -14},
+    {"t": 4.57, "sound": "synth:gull", "gain_db": -9}
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "location": "Lighthouse Hill: a ladder up the west side of the tower, the gallery 18 m up",
+   "origin": [0.0, 10.5],
+   "ambience": {"sound": "res://assets/audio/ambience/amb_hill.ogg", "gain_db": -12},
+   "props": [
+    {"id": "ladder", "kind": "ladder", "length": 14.4, "at": [-3.95, 0.0], "yaw_deg": 270, "tilt_deg": [-3.36, 0, 0]},
+    {"id": "rail", "kind": "rail_ring", "radius": 2.98, "height": 0.9, "gap_deg": 22, "at": [0.0, 0.0], "y": 18.075, "yaw_deg": 180}
+   ],
+   "actors": [
+    {
+     "id": "pip",
+     "character": "pip",
+     "face": 90,
+     "blocking": [{"t": 0.0, "at": [-3.75, 0.0], "y": 12.6}, {"t": 2.2, "at": [-3.68, 0.0], "y": 13.9}, {"t": 2.21, "at": [-2.23, 1.07], "y": 18.075}],
+     "facing": [{"t": 2.21, "face": [-9.0, 9.0], "turn": 0.0}],
+     "clips": [
+      {"t": 0.0, "clip": "climb_ladder", "match": "path", "feet": "free"},
+      {"t": 2.21, "clip": "stand", "blend": 0.0},
+      {"t": 2.21, "clip": "wave", "layer": "upper", "blend": 0.0, "until": 4.95, "blend_out": 0.3},
+      {"t": 4.95, "clip": "look_down", "layer": "head", "blend": 0.3},
+      {"t": 5.0, "clip": "look_down", "layer": "upper", "blend": 0.35}
+     ]
+    }
+   ],
+   "dialogue": [
+    {"t": 2.65, "speaker": "pip", "text": "Captain! You can see everything from up here!", "fx": "shout"},
+    {"t": 5.5, "speaker": "pip", "text": "...Oh.", "say": "Oh."}
+   ],
+   "sfx": [{"t": 0.3, "sound": "synth:creak", "gain_db": -16}, {"t": 1.3, "sound": "synth:creak", "gain_db": -18}]
+  },
+  {
+   "id": "flag",
+   "location": "flag B on top of Lighthouse Hill, the tower behind it",
+   "origin": [0.0, 6.0],
+   "ambience": {"sound": "res://assets/audio/ambience/amb_hill.ogg", "gain_db": -13},
+   "flags": [
+    {
+     "point": "bravo",
+     "yaw_deg": 90,
+     "keys": [
+      {"t": 0.0, "owner": "blue", "progress": 2},
+      {"t": 0.25, "progress": 2},
+      {"t": 2.5, "progress": 64, "ease": "inout"},
+      {"t": 3.39, "progress": 64},
+      {"t": 3.4, "progress": 100, "ease": "linear"}
+     ]
+    }
+   ],
+   "props": [
+    {"id": "ladder", "kind": "ladder", "length": 14.4, "at": [-3.95, 4.5], "yaw_deg": 270, "tilt_deg": [-3.36, 0, 0]},
+    {"id": "rail", "kind": "rail_ring", "radius": 2.98, "height": 0.9, "gap_deg": 22, "at": [0.0, 4.5], "y": 18.075, "yaw_deg": 180},
+    {"id": "rope", "kind": "line", "at": [0.0, 0.9, -0.97], "to": [0.0, 7.5, 0.97], "radius": 0.012}
+   ],
+   "actors": [
+    {
+     "id": "dawson",
+     "character": "dawson",
+     "at": [0.0, -1.3],
+     "face": [0.0, 0.0],
+     "clips": [
+      {"t": 0.0, "clip": "stand"},
+      {"t": 0.0, "clip": "haul", "layer": "upper", "blend": 0.0, "until": 2.45, "blend_out": 0.25},
+      {"t": 2.95, "clip": "cheer_fist", "layer": "upper", "blend": 0.22}
+     ]
+    },
+    {
+     "id": "miller",
+     "character": "miller",
+     "at": [-0.15, -2.35],
+     "face": [0.0, 0.0],
+     "clips": [
+      {"t": 0.0, "clip": "stand", "from": 0.9},
+      {"t": 0.15, "clip": "salute", "layer": "upper", "blend": 0.25},
+      {"t": 2.6, "clip": "cheer", "layer": "upper", "blend": 0.2, "speed": 0.92}
+     ]
+    },
+    {
+     "id": "hayes",
+     "character": "hayes",
+     "at": [0.95, -1.9],
+     "face": [0.0, 0.0],
+     "clips": [
+      {"t": 0.0, "clip": "stand", "from": 1.7},
+      {"t": 0.42, "clip": "salute", "layer": "upper", "blend": 0.3},
+      {"t": 2.82, "clip": "cheer_low", "layer": "upper", "blend": 0.18, "from": 0.2}
+     ]
+    },
+    {
+     "id": "pip",
+     "character": "pip",
+     "at": [-1.99, 2.54],
+     "y": 18.075,
+     "face": [-13.0, -7.3],
+     "clips": [{"t": 0.0, "clip": "stand"}, {"t": 0.0, "clip": "wave", "layer": "upper", "from": 0.3, "speed": 0.8}]
+    }
+   ],
+   "dialogue": [{"t": 1.7, "speaker": "dawson", "text": "Flag's up, lads.", "sub_y": {"vertical": 0.47, "landscape": 0.42}}],
+   "sfx": [{"t": 2.5, "sound": "res://assets/audio/capture.wav", "gain_db": -6}],
+   "sun": {"elevation": 44, "bearing": 275},
+   "hide": ["NavigationRegion3D/Cover/HilltopWallWest"]
+  },
+  {
+   "id": "ending",
+   "location": "the village again, the board, Richter alone",
+   "origin": [49.0, -1.0],
+   "ambience": {"sound": "res://assets/audio/ambience/amb_village.ogg", "gain_db": -18},
+   "props": [
+    {"id": "board", "kind": "chalk_board", "at": [-1.3, 0.4], "yaw_deg": 90},
+    {
+     "id": "gull",
+     "kind": "gull",
+     "scale": 0.9,
+     "curve": false,
+     "face_path": true,
+     "keys": [
+      {"t": 0.0, "at": [3.2, 4.2, 3.2], "model": "fly", "flap": 0.55},
+      {"t": 0.42, "at": [-0.6, 2.75, 1.0], "model": "fly"},
+      {"t": 0.62, "at": [-1.3, 2.55, 0.52], "model": "fly", "flap": 1.0, "yaw_deg": 250},
+      {"t": 0.72, "at": [-1.4, 2.6, 0.46], "model": "fly", "yaw_deg": 250},
+      {"t": 0.9, "at": [-1.42, 1.88, 0.45], "model": "stand", "ease": "in", "yaw_deg": 10}
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "richter",
+     "character": "richter",
+     "at": [-0.65, 1.75],
+     "face": [1.3, 0.5],
+     "clips": [
+      {"t": 0.0, "clip": "stand", "from": 0.5},
+      {"t": 0.0, "clip": "hands_on_hips", "layer": "upper", "from": 0.8, "blend": 0.0, "until": 2.25, "blend_out": 0.3},
+      {"t": 0.85, "clip": "glance_left", "layer": "head", "blend": 0.12, "until": 1.6, "blend_out": 0.3},
+      {"t": 2.4, "clip": "sigh", "blend": 0.3}
+     ]
+    }
+   ],
+   "dialogue": [{"t": 1.85, "speaker": "richter", "text": "...Mostly simple.", "say": "Mostly simple."}],
+   "sfx": [{"t": 0.55, "sound": "synth:flap", "gain_db": -14}, {"t": 0.92, "sound": "synth:gull", "gain_db": -12}]
+  },
+  {
+   "id": "card",
+   "location": "the cove from the sea, for the end card",
+   "origin": [0.0, 0.0],
+   "ambience": {"sound": "res://assets/audio/sea_loop.wav", "gain_db": -16}
+  }
+ ],
+ "shots": [
+  {
+   "id": "1a",
+   "scene": "briefing",
+   "duration": 2.0,
+   "still": 0.45,
+   "beat": "The hook: Captain Richter raps the chalk map. 'Simple.'",
+   "camera": {
+    "type": "dolly",
+    "from": [2.3, 1.5, 3.5],
+    "to": [2.0, 1.5, 3.3],
+    "look": [-0.95, 1.3, 1.15],
+    "fov": 36,
+    "vertical": {"from": [1.6, 1.5, 3.0], "to": [1.42, 1.5, 2.86], "look": [-0.95, 1.25, 1.2], "fov": 44}
+   },
+   "frame": {"vertical": {"richter": 0.45}, "cover": {"vertical": {"pip": 0.15, "kane": 0.15, "graves": 0.15}}}
+  },
+  {
+   "id": "1b",
+   "scene": "briefing",
+   "duration": 3.6,
+   "still": 0.65,
+   "beat": "The plan on the board, over the captain's shoulder: two routes.",
+   "camera": {
+    "type": "dolly",
+    "from": [2.4, 2.2, -0.25],
+    "to": [2.05, 2.12, -0.12],
+    "look": [-1.3, 1.28, 0.5],
+    "fov": 30,
+    "dof": {"focus": [-1.3, 1.32, 0.4], "near": 1.4, "far": 4.0, "amount": 0.12},
+    "vertical": {"from": [1.3, 1.8, 0.8], "to": [1.1, 1.75, 0.85], "look": [-1.3, 1.3, 0.9], "fov": 52}
+   },
+   "frame": {"cover": {"vertical": {"pip": 0.15, "kane": 0.15, "graves": 0.15}}}
+  },
+  {
+   "id": "1c",
+   "scene": "briefing",
+   "duration": 2.5,
+   "still": 0.55,
+   "beat": "The rule, on the crew's faces: nobody touches the lighthouse.",
+   "camera": {
+    "type": "dolly",
+    "from": [-1.7, 1.9, 4.3],
+    "to": [-1.5, 1.85, 4.0],
+    "look": [1.5, 1.35, 0.4],
+    "fov": 40,
+    "vertical": {"from": [-2.5, 1.9, 3.1], "to": [-2.2, 1.85, 2.8], "fov": 50, "look": [1.35, 1.3, 0.55]}
+   }
+  },
+  {
+   "id": "1d",
+   "scene": "briefing",
+   "duration": 1.9,
+   "still": 0.45,
+   "beat": "The recruit, Pip, asks the wrong question.",
+   "camera": {
+    "type": "static",
+    "pos": [-0.25, 1.45, 3.5],
+    "look": {"actor": "pip", "at": "chest", "offset": [0.0, 0.12, 0.0]},
+    "fov": 34,
+    "shake": 0.25,
+    "vertical": {"fov": 40}
+   }
+  },
+  {
+   "id": "2a",
+   "scene": "cliff",
+   "duration": 3.4,
+   "still": 0.8,
+   "beat": "Kane sneaks the cliff path backwards; so does a marine, the other way.",
+   "camera": {
+    "type": "dolly",
+    "from": [1.6, 0.6, 3.9],
+    "to": [0.9, 0.6, 3.6],
+    "look": [0.9, 1.0, 0.0],
+    "look_to": [0.0, 1.0, 0.0],
+    "fov": 40,
+    "dof": {"focus": [0.0, 1.0, 0.0], "near": 0.9, "far": 2.5, "amount": 0.07},
+    "vertical": {"from": [1.5, 0.55, 2.5], "to": [0.15, 0.55, 2.3], "look": [1.5, 1.05, 0.0], "look_to": [-0.1, 1.05, 0.0], "fov": 44}
+   },
+   "frame": {"vertical": {"kane": 0.45, "dawson": 0.45}, "from": 0.6}
+  },
+  {
+   "id": "2b",
+   "scene": "cliff",
+   "duration": 1.6,
+   "still": 0.55,
+   "beat": "Face to face. Nobody moves.",
+   "camera": {"type": "static", "pos": [0.0, 1.3, 3.6], "look": [0.0, 1.25, 0.0], "fov": 30, "shake": 0.15, "vertical": {"fov": 32, "pos": [0.0, 1.3, 3.4]}}
+  },
+  {
+   "id": "2c",
+   "scene": "cliff",
+   "duration": 2.0,
+   "still": 0.35,
+   "beat": "Both back off, very slowly.",
+   "camera": {
+    "type": "dolly",
+    "from": [-0.5, 0.6, 3.5],
+    "to": [-0.7, 0.6, 3.9],
+    "look": [0.0, 1.0, 0.0],
+    "fov": 40,
+    "dof": {"focus": [0.0, 1.0, 0.0], "near": 0.9, "far": 2.5, "amount": 0.07},
+    "vertical": {"from": [-0.25, 0.55, 2.3], "to": [-0.3, 0.55, 2.45], "look": [0.0, 1.05, 0.0], "fov": 44}
+   },
+   "frame": {"vertical": {"kane": 0.45, "dawson": 0.45}}
+  },
+  {
+   "id": "3a",
+   "scene": "beach",
+   "duration": 2.0,
+   "still": 0.72,
+   "beat": "Graves holds the beach, hands on hips. A gull comes in behind him, flares and drops on his head.",
+   "camera": {
+    "type": "dolly",
+    "from": [-5.2, 0.9, 1.9],
+    "to": [-4.6, 0.9, 1.7],
+    "look": [0.0, 1.55, 0.2],
+    "fov": 40,
+    "vertical": {"from": [-3.5, 0.8, 0.7], "to": [-3.1, 0.8, 0.6], "look": [0.0, 1.75, 0.2], "fov": 40}
+   },
+   "frame": {"vertical": {"graves": 0.42}}
+  },
+  {
+   "id": "3b",
+   "scene": "beach",
+   "duration": 2.4,
+   "still": 0.62,
+   "beat": "One gull on the head, one on the shoulder. Graves: 'Don't.'",
+   "camera": {
+    "type": "static",
+    "pos": [1.9, 1.75, 3.6],
+    "look": {"actor": "graves", "at": "head", "offset": [0.0, -0.15, 0.0]},
+    "fov": 30,
+    "vertical": {"fov": 30}
+   }
+  },
+  {
+   "id": "3c",
+   "scene": "beach",
+   "duration": 1.4,
+   "still": 0.6,
+   "beat": "It lands anyway.",
+   "camera": {
+    "type": "dolly",
+    "from": [4.4, 2.0, 5.6],
+    "to": [4.0, 1.9, 5.0],
+    "look": [0.0, 1.4, 0.0],
+    "fov": 36,
+    "vertical": {"from": [2.5, 1.5, 3.5], "to": [2.25, 1.45, 3.15], "look": [0.0, 1.3, 0.2], "fov": 40}
+   }
+  },
+  {
+   "id": "4a",
+   "scene": "lighthouse",
+   "duration": 1.8,
+   "still": 0.6,
+   "beat": "Pip climbs the one thing nobody was to touch.",
+   "camera": {
+    "type": "dolly",
+    "from": [-4.9, 8.5, -3.3],
+    "to": [-4.7, 9.3, -3.1],
+    "look": {"actor": "pip", "at": "chest", "offset": [0.25, 0.1, 0.0]},
+    "fov": 36,
+    "shake": 0.2,
+    "vertical": {"from": [-4.8, 8.5, -2.6], "to": [-4.65, 9.3, -2.45], "fov": 38}
+   },
+   "frame": {"vertical": {"pip": 0.35}}
+  },
+  {
+   "id": "4b",
+   "scene": "lighthouse",
+   "at": 2.4,
+   "duration": 3.75,
+   "still": 0.35,
+   "beat": "On top, from below against the sky: 'You can see everything from up here!' He looks down. '...Oh.'",
+   "camera": {
+    "type": "dolly",
+    "from": [-3.3, 13.6, 9.9],
+    "to": [-2.9, 13.4, 9.4],
+    "look": {"actor": "pip", "at": "chest", "offset": [0.7, 0.35, 0.0]},
+    "fov": 28,
+    "vertical": {"fov": 19, "look": {"actor": "pip", "at": "chest", "offset": [0.25, 0.45, 0.0]}}
+   },
+   "frame": {"vertical": {"pip": 0.2}}
+  },
+  {
+   "id": "5a",
+   "scene": "flag",
+   "duration": 3.4,
+   "still": 0.45,
+   "beat": "Meanwhile, under the lighthouse: Sergeant Dawson hauls the marines' flag up. His men salute, then cheer.",
+   "frame": {"vertical": {"dawson": 0.3}},
+   "camera": {
+    "type": "dolly",
+    "from": [-5.6, 0.7, -1.5],
+    "to": [-6.4, 0.7, -1.6],
+    "look": [0.0, 2.0, -1.3],
+    "look_to": [0.0, 3.1, -1.1],
+    "fov": 48,
+    "vertical": {"from": [-4.7, 0.6, -1.4], "to": [-5.3, 0.6, -1.5], "look": [0.0, 1.75, -1.25], "look_to": [0.0, 2.9, -1.15], "fov": 36}
+   }
+  },
+  {
+   "id": "5b",
+   "scene": "flag",
+   "duration": 2.6,
+   "still": 0.9,
+   "beat": "The whole picture: their flag on the hill - and, up the tower, Pip still waving from the one place nobody was to touch.",
+   "camera": {
+    "type": "dolly",
+    "from": [-17.5, 1.5, -7.2],
+    "to": [-17.5, 1.5, -7.2],
+    "look": [0.0, 4.5, 0.5],
+    "look_to": {"actor": "pip", "at": "chest", "offset": [0.25, -0.8, 0.0]},
+    "fov": 50,
+    "fov_to": 6.0,
+    "move": [0.12, 0.48],
+    "ease": "inout",
+    "vertical": {
+     "from": [-12.0, 1.8, -7.3],
+     "to": [-12.0, 1.8, -7.3],
+     "look": [0.0, 4.2, -0.5],
+     "look_to": {"actor": "pip", "at": "chest", "offset": [0.0, -0.1, 0.0]},
+     "fov": 44,
+     "fov_to": 4.2,
+     "move": [0.12, 0.48],
+     "zoom": [0.42, 0.88],
+     "zoom_ease": "inout"
+    },
+    "zoom": [0.3, 0.86],
+    "zoom_ease": "out"
+   },
+   "frame": {"vertical": {"pip": 0.3}, "landscape": {"pip": 0.3}, "from": 0.75}
+  },
+  {
+   "id": "5c",
+   "scene": "ending",
+   "duration": 3.6,
+   "still": 0.6,
+   "beat": "Richter, alone at the board. A gull lands on the plan. '...Mostly simple.' He sags.",
+   "camera": {
+    "type": "dolly",
+    "from": [2.0, 1.55, -0.7],
+    "to": [1.6, 1.55, -0.45],
+    "look": {"actor": "richter", "at": "chest", "offset": [-0.25, 0.15, 0.0]},
+    "fov": 36,
+    "vertical": {"fov": 46}
+   }
+  },
+  {
+   "id": "6",
+   "scene": "card",
+   "duration": 2.6,
+   "still": 0.5,
+   "end_card": true,
+   "beat": "End card over the cove: Toon Front, free in your browser.",
+   "camera": {"type": "dolly", "from": [46.0, 26.0, 78.0], "to": [38.0, 22.0, 68.0], "look": [4.0, 2.0, 2.0], "fov": 46, "vertical": {"fov": 46}}
+  }
+ ],
+ "music": {
+  "bpm": 116,
+  "key": "D",
+  "cues": [
+   {"shot": "1a", "kind": "plot"},
+   {"shot": "2a", "kind": "sneak"},
+   {"shot": "2a", "offset": 2.8, "kind": "stop"},
+   {"shot": "2c", "kind": "sneak_soft"},
+   {"shot": "3a", "kind": "plot"},
+   {"shot": "3c", "offset": 0.1, "kind": "sad"},
+   {"shot": "4a", "kind": "climb"},
+   {"shot": "4b", "offset": 2.6, "kind": "stop"},
+   {"shot": "5a", "kind": "fanfare"},
+   {"shot": "5c", "kind": "stop"},
+   {"shot": "6", "kind": "button"}
+  ]
+ },
+ "end_card": {"title": "TOON FRONT", "lines": ["Free in your browser", "toonfront.ai-ag.dk"]},
+ "mixamo_wanted": {
+  "tap": "Pointing (short)",
+  "point_left": "Pointing",
+  "talking": "Talking",
+  "nod": "Head Nod Yes",
+  "look_around": "Looking Around",
+  "sneak": "Sneak Walk (in place)",
+  "surprised": "Surprised / Jump",
+  "freeze": "Hands Up",
+  "nope": "Shaking Head No",
+  "flinch": "Reaction",
+  "head_shake": "Shaking Head No",
+  "disappointed": "Disappointed",
+  "climb_ladder": "Climbing Ladder",
+  "wave": "Waving",
+  "salute": "Salute",
+  "cheer": "Cheering",
+  "glance_left": "Look Over Shoulder",
+  "stand": "Breathing Idle",
+  "hands_on_hips": "Standing (hands on hips)",
+  "arms_crossed": "Standing Arms Crossed",
+  "pinch": "Talking (small gesture)",
+  "haul": "Pulling A Rope",
+  "pointing": "Pointing Forward",
+  "slump": "Disappointed / Defeated",
+  "walk_relaxed": "Walking (in place)",
+  "cheer_fist": "Fist Pump",
+  "cheer_low": "Cheering (small)",
+  "look_down": "Looking Down",
+  "sigh": "Defeated Idle (sigh)"
+ }
+}

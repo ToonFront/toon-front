@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/base_character.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="3_rig"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_camera_collision"]
+radius = 0.2
+
+[node name="Player" instance=ExtResource("1_base")]
+script = ExtResource("2_player")
+
+[node name="CameraPivot" type="Node3D" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+script = ExtResource("3_rig")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0, 0)
+shape = SubResource("SphereShape3D_camera_collision")
+spring_length = 3.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" index="0"]
+current = true
+fov = 75.0
+near = 0.08
+far = 900.0
+
+[node name="AudioListener3D" type="AudioListener3D" parent="." index="6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true

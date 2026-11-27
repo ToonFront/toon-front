@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PerkDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/perks/perk_def.gd" id="1_perk"]
+
+[resource]
+script = ExtResource("1_perk")
+id = &"heave_ho"
+display_name = "Heave-Ho"
+blurb = "Take flags 10 % faster"
+tier = 2
+capture_rate_scale = 1.1

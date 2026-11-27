@@ -1,0 +1,989 @@
+[gd_scene load_steps=73 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_root.gd" id="1_root"]
+[ext_resource type="Resource" path="res://data/maps/fog_harbour.tres" id="2_def"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="3_terrain"]
+[ext_resource type="Script" path="res://scripts/wildlife.gd" id="4_wildlife"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="5_ground"]
+[ext_resource type="Shader" path="res://shaders/sea.gdshader" id="6_sea"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="7_toon"]
+[ext_resource type="PackedScene" path="res://scenes/environment/district_hall.tscn" id="s0_district_hall"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/ammo_store.tscn" id="s1_ammo_store"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/anchor_pile.tscn" id="s2_anchor_pile"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/boulders.tscn" id="s3_boulders"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/bushes.tscn" id="s4_bushes"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/campfire.tscn" id="s5_campfire"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/cannon.tscn" id="s6_cannon"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/driftwood.tscn" id="s7_driftwood"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/field_tent.tscn" id="s8_field_tent"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/fish_cart.tscn" id="s9_fish_cart"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/lobster_traps.tscn" id="s10_lobster_traps"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/loot_pile.tscn" id="s11_loot_pile"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/rocks.tscn" id="s12_rocks"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/rowboat.tscn" id="s13_rowboat"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/sandbags.tscn" id="s14_sandbags"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/sloop.tscn" id="s15_sloop"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/smuggler_ship.tscn" id="s16_smuggler_ship"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/statue.tscn" id="s17_statue"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/well.tscn" id="s18_well"]
+[ext_resource type="PackedScene" path="res://scenes/hero_props/wreck.tscn" id="s19_wreck"]
+[ext_resource type="PackedScene" path="res://scenes/kit/barrel.tscn" id="s20_barrel"]
+[ext_resource type="PackedScene" path="res://scenes/kit/bastion_breach.tscn" id="s21_bastion_breach"]
+[ext_resource type="PackedScene" path="res://scenes/kit/bastion_tower.tscn" id="s22_bastion_tower"]
+[ext_resource type="PackedScene" path="res://scenes/kit/bell_tower.tscn" id="s23_bell_tower"]
+[ext_resource type="PackedScene" path="res://scenes/kit/cargo_wall.tscn" id="s24_cargo_wall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/crate.tscn" id="s25_crate"]
+[ext_resource type="PackedScene" path="res://scenes/kit/drawbridge.tscn" id="s26_drawbridge"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fence.tscn" id="s27_fence"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fish_barrow.tscn" id="s28_fish_barrow"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fish_crates.tscn" id="s29_fish_crates"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fish_hall.tscn" id="s30_fish_hall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fish_shop.tscn" id="s31_fish_shop"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fish_stall.tscn" id="s32_fish_stall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/flag_pole_blue.tscn" id="s33_flag_pole_blue"]
+[ext_resource type="PackedScene" path="res://scenes/kit/flag_pole_red.tscn" id="s34_flag_pole_red"]
+[ext_resource type="PackedScene" path="res://scenes/kit/fort_wall.tscn" id="s35_fort_wall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/gate_rack.tscn" id="s36_gate_rack"]
+[ext_resource type="PackedScene" path="res://scenes/kit/gate_span.tscn" id="s37_gate_span"]
+[ext_resource type="PackedScene" path="res://scenes/kit/gate_tower.tscn" id="s38_gate_tower"]
+[ext_resource type="PackedScene" path="res://scenes/kit/hut.tscn" id="s39_hut"]
+[ext_resource type="PackedScene" path="res://scenes/kit/lamp_post.tscn" id="s40_lamp_post"]
+[ext_resource type="PackedScene" path="res://scenes/kit/low_wall.tscn" id="s41_low_wall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/market_roof.tscn" id="s42_market_roof"]
+[ext_resource type="PackedScene" path="res://scenes/kit/net_shed.tscn" id="s43_net_shed"]
+[ext_resource type="PackedScene" path="res://scenes/kit/pier_section.tscn" id="s44_pier_section"]
+[ext_resource type="PackedScene" path="res://scenes/kit/quay_edge.tscn" id="s45_quay_edge"]
+[ext_resource type="PackedScene" path="res://scenes/kit/river_wall.tscn" id="s46_river_wall"]
+[ext_resource type="PackedScene" path="res://scenes/kit/sack_pile.tscn" id="s47_sack_pile"]
+[ext_resource type="PackedScene" path="res://scenes/kit/stall_blue.tscn" id="s48_stall_blue"]
+[ext_resource type="PackedScene" path="res://scenes/kit/stone_bridge.tscn" id="s49_stone_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/kit/warehouse.tscn" id="s50_warehouse"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_map"]
+agent_height = 2.0
+agent_radius = 0.75
+geometry_parsed_geometry_type = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_max_climb = 0.5
+agent_max_slope = 45.0
+region_min_size = 12.0
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+noise_type = 1
+seed = 3
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_detail"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("FastNoiseLite_detail")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
+shader = ExtResource("5_ground")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_detail")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
+shader = ExtResource("6_sea")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_detail")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sea"]
+material = SubResource("ShaderMaterial_sea")
+size = Vector2(2400, 2400)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cliff"]
+shader = ExtResource("7_toon")
+shader_parameter/albedo = Color(0.44, 0.34, 0.28, 1)
+shader_parameter/stripe_period = 3.2
+shader_parameter/stripe_axis = Vector3(0, 1, 0)
+shader_parameter/stripe_dark = 0.16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_green"]
+shader = ExtResource("7_toon")
+shader_parameter/albedo = Color(0.4, 0.58, 0.3, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cliff"]
+material = SubResource("ShaderMaterial_cliff")
+top_radius = 0.72
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 9
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cliff_top"]
+material = SubResource("ShaderMaterial_green")
+top_radius = 0.6
+bottom_radius = 0.74
+height = 1.0
+radial_segments = 9
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stack"]
+material = SubResource("ShaderMaterial_cliff")
+top_radius = 0.42
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+rings = 2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
+size = Vector3(153, 12, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
+size = Vector3(1, 12, 90)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bedrock"]
+size = Vector3(170, 1, 114)
+
+[node name="MapFogHarbour" type="Node3D"]
+script = ExtResource("1_root")
+def = ExtResource("2_def")
+tuft_from = PackedVector2Array(-37, -20, 37, -20, -13, -24, 13, -24, -4, -26, -37, 17, 37, 17)
+tuft_to = PackedVector2Array(-37, 3, 37, 3, -13, -4, 13, -4, 4, -26, -37, 24, 37, 24)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_map")
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D"]
+collision_mask = 0
+script = ExtResource("3_terrain")
+material = SubResource("ShaderMaterial_ground")
+
+[node name="Cover" type="Node3D" parent="NavigationRegion3D"]
+
+[node name="TownWall1West" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, -16.5)
+
+[node name="TownWall1East" parent="NavigationRegion3D/Cover" instance=ExtResource("s46_river_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, -16.5)
+
+[node name="TownWall2West" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, -8.5)
+
+[node name="TownWall2East" parent="NavigationRegion3D/Cover" instance=ExtResource("s46_river_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, -8.5)
+
+[node name="TownWall3West" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, -0.5)
+
+[node name="TownWall3East" parent="NavigationRegion3D/Cover" instance=ExtResource("s46_river_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, -0.5)
+
+[node name="TownWall4West" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, 20.5)
+
+[node name="TownWall4East" parent="NavigationRegion3D/Cover" instance=ExtResource("s46_river_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, 20.5)
+
+[node name="GateTowerNorthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -38, 0, 5.5)
+
+[node name="GateTowerNorthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s31_fish_shop")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, 5.5)
+
+[node name="GateTowerSouthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -38, 0, 14.5)
+
+[node name="GateTowerSouthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s31_fish_shop")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, 14.5)
+
+[node name="GateSpanWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s37_gate_span")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, 0, 10)
+
+[node name="GateSpanEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s42_market_roof")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, 10)
+
+[node name="BridgeWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s26_drawbridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, 10)
+
+[node name="BridgeEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s49_stone_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 10)
+
+[node name="MooredBoatWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 0, 2.5)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(1.8, 1, 3.3)
+
+[node name="MooredBoatEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, 2.5)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(1.8, 1, 3.3)
+
+[node name="GuardhouseWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s22_bastion_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -2)
+
+[node name="GuardhouseEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s50_warehouse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -2)
+
+[node name="GateStoreWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s22_bastion_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27, 0, 22)
+
+[node name="GateStoreEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s30_fish_hall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27, 0, 22)
+
+[node name="GateSandbagsWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s14_sandbags")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -24.5, 0, 12.5)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(4.6, 1.15, 2.6)
+
+[node name="GateSandbagsEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s29_fish_crates")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 24.5, 0, 12.5)
+collider_from = 3
+given_box = Vector3(4.6, 1.15, 2.6)
+
+[node name="GateCannonWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s6_cannon")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -31.5, 0, 15.5)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(1.8, 1.4, 3)
+
+[node name="GateCannonEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s9_fish_cart")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31.5, 0, 15.5)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(1.8, 1.4, 3)
+
+[node name="GateStoresWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s1_ammo_store")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 5)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(2, 1.7, 3.6)
+
+[node name="GateStoresEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s28_fish_barrow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 5)
+collider_from = 3
+given_box = Vector3(2, 1.7, 3.6)
+
+[node name="GateFlagPoleWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s33_flag_pole_blue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 0, 6.5)
+draw_distance = 70
+
+[node name="GateFlagPoleEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s34_flag_pole_red")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, 6.5)
+draw_distance = 70
+
+[node name="GateRackNorthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s36_gate_rack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33.5, 0, 4.2)
+collider_from = 3
+given_box = Vector3(3, 2.3, 2)
+
+[node name="GateRackNorthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s32_fish_stall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 33.5, 0, 4.2)
+collider_from = 3
+draw_distance = 60
+given_box = Vector3(3, 2.3, 2)
+
+[node name="GateLampAWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.95, 0, 0.5)
+draw_distance = 60
+
+[node name="GateLampAEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.95, 0, 0.5)
+draw_distance = 60
+
+[node name="GateLampBWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 0, 18)
+draw_distance = 60
+
+[node name="GateLampBEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, 18)
+draw_distance = 60
+
+[node name="GateStallWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s36_gate_rack")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.5, 0, 17.95)
+collider_from = 3
+given_box = Vector3(3, 2.3, 2)
+
+[node name="GateStallEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s32_fish_stall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 0, 17.95)
+collider_from = 3
+draw_distance = 60
+given_box = Vector3(3, 2.3, 2)
+
+[node name="YardTowerWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, -27)
+
+[node name="YardTowerEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 0, -27)
+
+[node name="YardWallWestAWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, -21)
+
+[node name="YardWallWestAEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 0, -21)
+
+[node name="YardWallWestBWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14, 0, -7)
+
+[node name="YardWallWestBEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 0, -7)
+
+[node name="YardWallSouthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -3)
+
+[node name="YardWallSouthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, -3)
+
+[node name="YardLowWallWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s41_low_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.5, 0, -9.5)
+draw_distance = 70
+
+[node name="YardLowWallEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s41_low_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.5, 0, -9.5)
+draw_distance = 70
+
+[node name="YardWellWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s18_well")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -16.5)
+collider_from = 3
+draw_distance = 60
+given_box = Vector3(1.9, 1.6, 2.1)
+
+[node name="YardWellEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s10_lobster_traps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -16.5)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(1.9, 1.6, 2.1)
+
+[node name="YardCrateWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -25.3)
+draw_distance = 55
+
+[node name="YardCrateEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -25.3)
+draw_distance = 55
+
+[node name="YardSacksWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -20.5)
+draw_distance = 50
+
+[node name="YardSacksEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -20.5)
+draw_distance = 50
+
+[node name="YardLampWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, -17.5)
+draw_distance = 60
+
+[node name="YardLampEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, -17.5)
+draw_distance = 60
+
+[node name="YardCannonWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s6_cannon")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.7, 0, -8)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(1.8, 1.4, 3)
+
+[node name="YardCannonEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s2_anchor_pile")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.7, 0, -8)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(1.8, 1.4, 3)
+
+[node name="BarracksWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s0_district_hall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26, 0, -15)
+
+[node name="BarracksEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s0_district_hall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 0, -15)
+
+[node name="StreetHouseNorthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s39_hut")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 4)
+
+[node name="StreetHouseNorthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s39_hut")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 4)
+
+[node name="StreetHouseSouthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s39_hut")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, 0, 16)
+
+[node name="StreetHouseSouthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s39_hut")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15, 0, 16)
+
+[node name="QuayHouseWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.5, 0, 25)
+
+[node name="QuayHouseEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s31_fish_shop")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.5, 0, 25)
+
+[node name="QuayHouseEastWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7, 0, 26.5)
+
+[node name="QuayHouseEastEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s31_fish_shop")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7, 0, 26.5)
+
+[node name="ArmouryWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -31, 0, -17)
+
+[node name="ArmouryEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s31_fish_shop")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 31, 0, -17)
+
+[node name="StreetCrateWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -9, 0, 5.2)
+draw_distance = 55
+
+[node name="StreetCrateEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 9, 0, 5.2)
+draw_distance = 55
+
+[node name="StreetBarrelWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 6)
+draw_distance = 45
+
+[node name="StreetBarrelEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, 6)
+draw_distance = 45
+
+[node name="StreetLampWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 10)
+draw_distance = 60
+
+[node name="StreetLampEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 10)
+draw_distance = 60
+
+[node name="PlazaStallWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s48_stall_blue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -1.2)
+collider_from = 3
+draw_distance = 60
+given_box = Vector3(3, 2.3, 2)
+
+[node name="PlazaStallEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s32_fish_stall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -1.2)
+collider_from = 3
+draw_distance = 60
+given_box = Vector3(3, 2.3, 2)
+
+[node name="BarracksCrateWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -10.6)
+draw_distance = 55
+
+[node name="BarracksCrateEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -10.6)
+draw_distance = 55
+
+[node name="BarracksSacksWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -20.5)
+draw_distance = 50
+
+[node name="BarracksSacksEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -20.5)
+draw_distance = 50
+
+[node name="AlleyBarrelWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 0, -12)
+draw_distance = 45
+
+[node name="AlleyBarrelEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 0, -12)
+draw_distance = 45
+
+[node name="NorthShedWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, -37)
+
+[node name="NorthShedEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -37)
+
+[node name="BatteryBouldersWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s3_boulders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -33)
+collider_from = 3
+draw_distance = 65
+given_box = Vector3(3.8, 1.9, 3.6)
+
+[node name="BatteryBouldersEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s3_boulders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -33)
+collider_from = 3
+draw_distance = 65
+given_box = Vector3(3.8, 1.9, 3.6)
+
+[node name="BatteryBreachBWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s21_bastion_breach")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.5, 0, -36)
+
+[node name="BatteryBreachBEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.5, 0, -36)
+
+[node name="BatterySacksWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -6, 0, -33)
+draw_distance = 50
+
+[node name="BatterySacksEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 6, 0, -33)
+draw_distance = 50
+
+[node name="BatteryBreachWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s21_bastion_breach")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -40.5)
+
+[node name="BatteryBreachEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -40.5)
+
+[node name="Quay1West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay1East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay2West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay2East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay3West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay3East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay4West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay4East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay5West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay5East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay6West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay6East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay7West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay7East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay8West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay8East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay9West" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 43.85)
+draw_distance = 60
+
+[node name="Quay9East" parent="NavigationRegion3D/Cover" instance=ExtResource("s45_quay_edge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 43.85)
+draw_distance = 60
+
+[node name="QuayCargoWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21, 0, 33.5)
+
+[node name="QuayCargoEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21, 0, 33.5)
+
+[node name="BoatShedWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -31, 0, 37)
+
+[node name="BoatShedEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31, 0, 37)
+
+[node name="QuayCrateAWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -17.5, 0, 38.5)
+draw_distance = 55
+
+[node name="QuayCrateAEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 17.5, 0, 38.5)
+draw_distance = 55
+
+[node name="QuayBarrelWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 39.4)
+draw_distance = 45
+
+[node name="QuayBarrelEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 39.4)
+draw_distance = 45
+
+[node name="QuayBoatWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, -8, 0, 39.5)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(1.8, 1, 3.3)
+
+[node name="QuayBoatEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, 8, 0, 39.5)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(1.8, 1, 3.3)
+
+[node name="QuayTrapsWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s10_lobster_traps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0, 40.8)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(2, 1.6, 2.5)
+
+[node name="QuayTrapsEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s10_lobster_traps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 40.8)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(2, 1.6, 2.5)
+
+[node name="QuayLampWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0, 30.5)
+draw_distance = 60
+
+[node name="QuayLampEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 30.5)
+draw_distance = 60
+
+[node name="QuaySacksWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, -11.5, 0, 32.5)
+draw_distance = 50
+
+[node name="QuaySacksEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s47_sack_pile")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 11.5, 0, 32.5)
+draw_distance = 50
+
+[node name="CampTentWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s8_field_tent")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -68.5, 0, -9)
+collider_from = 3
+given_box = Vector3(4.2, 2.6, 3)
+
+[node name="CampTentEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s8_field_tent")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 68.5, 0, -9)
+collider_from = 3
+given_box = Vector3(4.2, 2.6, 3)
+
+[node name="CampFlagPoleWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s33_flag_pole_blue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -6.5)
+draw_distance = 70
+
+[node name="CampFlagPoleEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s34_flag_pole_red")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -6.5)
+draw_distance = 70
+
+[node name="CampFireWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s5_campfire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, 0, 8.5)
+collider_from = 3
+draw_distance = 45
+given_box = Vector3(1.6, 0.8, 1.8)
+
+[node name="CampFireEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s5_campfire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 0, 8.5)
+collider_from = 3
+draw_distance = 45
+given_box = Vector3(1.6, 0.8, 1.8)
+
+[node name="CampCrateWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -59.5, 0, 7.5)
+draw_distance = 55
+
+[node name="CampCrateEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, 59.5, 0, 7.5)
+draw_distance = 55
+
+[node name="CampBarrelWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, 0, 9)
+draw_distance = 45
+
+[node name="CampBarrelEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, 9)
+draw_distance = 45
+
+[node name="CampLootWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s11_loot_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71, 0, 8.5)
+collider_from = 3
+draw_distance = 45
+given_box = Vector3(2, 1.3, 1.7)
+
+[node name="CampLootEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s11_loot_pile")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71, 0, 8.5)
+collider_from = 3
+draw_distance = 45
+given_box = Vector3(2, 1.3, 1.7)
+
+[node name="CampLampWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, -6.5)
+draw_distance = 60
+
+[node name="CampLampEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, -6.5)
+draw_distance = 60
+
+[node name="BridgeLampAWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.6, 0, 4.8)
+draw_distance = 60
+
+[node name="BridgeLampAEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.6, 0, 4.8)
+draw_distance = 60
+
+[node name="BridgeLampBWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.6, 0, 15.2)
+draw_distance = 60
+
+[node name="BridgeLampBEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s40_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.6, 0, 15.2)
+draw_distance = 60
+
+[node name="BridgeSandbagsWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s14_sandbags")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -53.5, 0, 3)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(4.6, 1.15, 2.6)
+
+[node name="BridgeSandbagsEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s14_sandbags")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 53.5, 0, 3)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(4.6, 1.15, 2.6)
+
+[node name="BankShedWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -58.5, 0, 19)
+
+[node name="BankShedEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58.5, 0, 19)
+
+[node name="BankPalisadeWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s21_bastion_breach")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -57, 0, -13)
+
+[node name="BankPalisadeEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 57, 0, -13)
+
+[node name="BankCargoWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 32)
+
+[node name="BankCargoEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s24_cargo_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 32)
+
+[node name="FerryHutWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -61, 0, -27)
+
+[node name="FerryHutEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s43_net_shed")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 61, 0, -27)
+
+[node name="FerryFenceWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s27_fence")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -54, 0, -22)
+draw_distance = 60
+
+[node name="FerryFenceEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s27_fence")]
+transform = Transform3D(0.17365, 0, -0.98481, 0, 1, 0, 0.98481, 0, 0.17365, 54, 0, -22)
+draw_distance = 60
+
+[node name="BankBouldersWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s3_boulders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57, 0, -38)
+collider_from = 3
+draw_distance = 65
+given_box = Vector3(3.8, 1.9, 3.6)
+
+[node name="BankBouldersEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s3_boulders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57, 0, -38)
+collider_from = 3
+draw_distance = 65
+given_box = Vector3(3.8, 1.9, 3.6)
+
+[node name="BankBushesWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s4_bushes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, -37)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(2.2, 1.4, 2.2)
+
+[node name="BankBushesEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s4_bushes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -37)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(2.2, 1.4, 2.2)
+
+[node name="BankCrateWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.90631, 0, 0.42262, 0, 1, 0, -0.42262, 0, 0.90631, -56, 0, 27)
+draw_distance = 55
+
+[node name="BankCrateEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s25_crate")]
+transform = Transform3D(0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, 0.90631, 56, 0, 27)
+draw_distance = 55
+
+[node name="BankBoatWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -53.5, 0, 36)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(1.8, 1, 3.3)
+
+[node name="BankBoatEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 53.5, 0, 36)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(1.8, 1, 3.3)
+
+[node name="BankDriftwoodWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s7_driftwood")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -65, 0, 38.5)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(3, 0.9, 1.4)
+
+[node name="BankDriftwoodEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s7_driftwood")]
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, 65, 0, 38.5)
+collider_from = 3
+draw_distance = 50
+given_box = Vector3(3, 0.9, 1.4)
+
+[node name="BankBushesSouthWest" parent="NavigationRegion3D/Cover" instance=ExtResource("s4_bushes")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -68, 0, 24)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(2.2, 1.4, 2.2)
+
+[node name="BankBushesSouthEast" parent="NavigationRegion3D/Cover" instance=ExtResource("s4_bushes")]
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, 68, 0, 24)
+collider_from = 3
+draw_distance = 55
+given_box = Vector3(2.2, 1.4, 2.2)
+
+[node name="BellTower" parent="NavigationRegion3D/Cover" instance=ExtResource("s23_bell_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+
+[node name="YardWallNorthMiddle" parent="NavigationRegion3D/Cover" instance=ExtResource("s35_fort_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+
+[node name="NorthBeacon" parent="NavigationRegion3D/Cover" instance=ExtResource("s38_gate_tower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -38)
+
+[node name="HarbourOffice" parent="NavigationRegion3D/Cover" instance=ExtResource("s31_fish_shop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 34)
+
+[node name="MarketHall" parent="NavigationRegion3D/Cover" instance=ExtResource("s50_warehouse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="QuayStatue" parent="NavigationRegion3D/Cover" instance=ExtResource("s17_statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+collider_from = 3
+given_box = Vector3(1.9, 3.2, 1.4)
+
+[node name="Boundary" type="Node3D" parent="."]
+
+[node name="WallNorth" type="StaticBody3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -44.5)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary/WallNorth"]
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="WallSouth" type="StaticBody3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 44.5)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary/WallSouth"]
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="WallWest" type="StaticBody3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.5, 6, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary/WallWest"]
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="WallEast" type="StaticBody3D" parent="Boundary"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.5, 6, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary/WallEast"]
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="Bases" type="Node3D" parent="."]
+
+[node name="Flags" type="Node3D" parent="."]
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="HarbourPier1" parent="Dressing" instance=ExtResource("s44_pier_section")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, 46.2)
+
+[node name="HarbourPier2" parent="Dressing" instance=ExtResource("s44_pier_section")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, 50.2)
+
+[node name="HarbourPier3" parent="Dressing" instance=ExtResource("s44_pier_section")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, 54.2)
+
+[node name="HarbourSloop" parent="Dressing" instance=ExtResource("s15_sloop")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -27, -0.8, 52)
+
+[node name="HarbourShip" parent="Dressing" instance=ExtResource("s16_smuggler_ship")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 22, -0.7, 56)
+
+[node name="HarbourBoat" parent="Dressing" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 8, -0.7, 47.5)
+
+[node name="NorthBoat" parent="Dressing" instance=ExtResource("s13_rowboat")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -30, -0.7, -48.5)
+
+[node name="NorthWreck" parent="Dressing" instance=ExtResource("s19_wreck")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 16, -0.5, -52)
+
+[node name="NorthRocks" parent="Dressing" instance=ExtResource("s12_rocks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -1.3, -50)
+
+[node name="Wildlife" type="Node3D" parent="."]
+script = ExtResource("4_wildlife")
+gull_circles = PackedVector3Array(0, 14, -20, -20, 0, 50, 25, 0, 52)
+gull_perches = PackedVector3Array(-20, 0.1, 48, -20, 0.1, 55, -14, 0, 41.5, 10, 0, 41.5, -26, 0, 41.5)
+beach_half_x = 36
+beach_z = Vector2(40.5, 43)
+hen_yard = Rect2(-12, -25, 8, 3)
+fish_water = Rect2(-40, 47, 80, 10)
+parrot_perch = Vector3(40, 6.7, 14.5)
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Sea" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("PlaneMesh_sea")
+cast_shadow = 0
+
+[node name="StackNorth" type="Node3D" parent="Scenery"]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -60, -0.4, -105)
+
+[node name="Rock" type="MeshInstance3D" parent="Scenery/StackNorth"]
+transform = Transform3D(11, 0, 0, 0, 18, 0, 0, 0, 9, 0, 9, 0)
+mesh = SubResource("CylinderMesh_stack")
+
+[node name="Top" type="MeshInstance3D" parent="Scenery/StackNorth"]
+transform = Transform3D(4.84, 0, 0, 0, 0.8, 0, 0, 0, 3.96, 0, 18.3, 0)
+mesh = SubResource("CylinderMesh_cliff_top")
+
+[node name="StackSouth" type="Node3D" parent="Scenery"]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 70, -0.4, 110)
+
+[node name="Rock" type="MeshInstance3D" parent="Scenery/StackSouth"]
+transform = Transform3D(9, 0, 0, 0, 14, 0, 0, 0, 8, 0, 7, 0)
+mesh = SubResource("CylinderMesh_stack")
+
+[node name="Top" type="MeshInstance3D" parent="Scenery/StackSouth"]
+transform = Transform3D(3.96, 0, 0, 0, 0.8, 0, 0, 0, 3.52, 0, 14.3, 0)
+mesh = SubResource("CylinderMesh_cliff_top")
+
+[node name="Bedrock" type="Node3D" parent="."]
+
+[node name="Slab" type="StaticBody3D" parent="Bedrock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.6, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bedrock/Slab"]
+shape = SubResource("BoxShape3D_bedrock")

@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="LighthouseMap" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_spot.gd" id="1_spot"]
+[ext_resource type="Script" path="res://scripts/map_flag.gd" id="2_flag"]
+[ext_resource type="Resource" path="res://data/maps/light/dusk.tres" id="3_dusk"]
+[ext_resource type="Script" path="res://scripts/maps/lighthouse_map.gd" id="4_map"]
+
+[sub_resource type="Resource" id="Zone_bastion"]
+script = ExtResource("1_spot")
+name = &"bastion"
+position = Vector3(-27, 0, 16)
+radius = 16.0
+
+[sub_resource type="Resource" id="Zone_wharf"]
+script = ExtResource("1_spot")
+name = &"wharf"
+position = Vector3(27, 0, 16)
+radius = 16.0
+
+[sub_resource type="Resource" id="Zone_lighthouse"]
+script = ExtResource("1_spot")
+name = &"lighthouse"
+position = Vector3(0, 5, -16)
+radius = 14.0
+
+[sub_resource type="Resource" id="Zone_heath"]
+script = ExtResource("1_spot")
+name = &"heath"
+position = Vector3(0, 0, -40)
+radius = 40.0
+
+[sub_resource type="Resource" id="Zone_shore"]
+script = ExtResource("1_spot")
+name = &"shore"
+position = Vector3(0, 0, 40)
+radius = 45.0
+
+[sub_resource type="Resource" id="Zone_sea"]
+script = ExtResource("1_spot")
+name = &"sea"
+position = Vector3(0, -0.6, 52)
+radius = 90.0
+
+[sub_resource type="Resource" id="Zone_blue_camp"]
+script = ExtResource("1_spot")
+name = &"blue_camp"
+position = Vector3(-62, 1, 4)
+radius = 9.0
+
+[sub_resource type="Resource" id="Zone_red_camp"]
+script = ExtResource("1_spot")
+name = &"red_camp"
+position = Vector3(62, 1, 4)
+radius = 9.0
+
+[sub_resource type="Resource" id="Flag_alpha"]
+script = ExtResource("2_flag")
+id = &"alpha"
+name = "Marine Bastion"
+short_name = "A"
+position = Vector3(-25, 0, 18)
+set_piece = Vector3(-30, 3, 12.05)
+radius = 7.5
+
+[sub_resource type="Resource" id="Flag_bravo"]
+script = ExtResource("2_flag")
+id = &"bravo"
+name = "Lighthouse Yard"
+short_name = "B"
+position = Vector3(0, 5, -10)
+set_piece = Vector3(0, 9, -17.9)
+radius = 7.5
+
+[sub_resource type="Resource" id="Flag_charlie"]
+script = ExtResource("2_flag")
+id = &"charlie"
+name = "Smugglers' Wharf"
+short_name = "C"
+position = Vector3(25, 0, 18)
+set_piece = Vector3(30, 3, 12.05)
+radius = 7.5
+
+[resource]
+script = ExtResource("4_map")
+id = &"lighthouse"
+display_name = "Lighthouse Point"
+pitch = "A rocky headland at dusk, sea on every side: a ruined marine bastion holds flag A, the lighthouse and its keeper's yard hold flag B on the high ground, a smugglers' warehouse wharf holds flag C. Smaller than the Cove, for faster fights."
+scene = "res://scenes/environment/map_lighthouse_point.tscn"
+play_half_x = 75.0
+play_north = -45.0
+play_south = 42.0
+mesh_min = Vector2i(-83, -53)
+mesh_max = Vector2i(83, 50)
+triangle_budget = 40000
+sea_level = -0.6
+headland = true
+flags = Array[ExtResource("2_flag")]([SubResource("Flag_alpha"), SubResource("Flag_bravo"), SubResource("Flag_charlie")])
+blue_camp = Vector3(-62, 1.05, 4)
+red_camp = Vector3(62, 1.05, 4)
+camp_radius = 6.0
+tickets = 150
+flank_lane_z = 30.0
+commander_think = Vector2(2.5, 3.5)
+light = ExtResource("3_dusk")
+ground_params = {
+"apron_radius": 7.5,
+"north_lane_z": -40.0,
+"rim_sand": Vector2(37, 41),
+"sand_to_turf": Vector2(-63, -58),
+"turf_to_earth": Vector2(14, 19)
+}
+ambient_zones = Array[ExtResource("1_spot")]([SubResource("Zone_bastion"), SubResource("Zone_wharf"), SubResource("Zone_lighthouse"), SubResource("Zone_heath"), SubResource("Zone_shore"), SubResource("Zone_sea"), SubResource("Zone_blue_camp"), SubResource("Zone_red_camp")])
+test_spots = Array[Rect2]([Rect2(-68, 0, 9, 8), Rect2(59, 0, 9, 8), Rect2(-25.2, 17.8, 0.4, 0.4), Rect2(24.8, 17.8, 0.4, 0.4), Rect2(-0.2, -10.2, 0.4, 0.4)])
+mirror_exempt_half = Vector2(0, 0)
+sim_targets = {
+"duration_s": Vector2(360, 540),
+"engage_distance_median_m": Vector2(10, 22),
+"headshot_share": Vector2(0.05, 0.2),
+"stuck_events": Vector2(0, 0),
+"winner_blue": Vector2(0.35, 0.65)
+}

@@ -1,0 +1,200 @@
+{
+  "about": "The cast of the Toon Front shorts. The same sheet drives the in-game AI commander (Richter's entry). The bots of the game carry the same names (scripts/game_manager.gd); Pip, the recruit, exists only in the shorts. Faces do not move (they are painted on the model): a character acts with the body, the build, the timing and the voice. build = [width, height, depth] against the skin's 1.80 m. voice = Google Chirp 3 HD through the Google Cloud Text-to-Speech API; rate is its speakingRate.",
+  "characters": [
+    {
+      "id": "richter",
+      "name": "Captain Richter",
+      "team": "smugglers",
+      "skin": "smuggler",
+      "build": [
+        1.06,
+        1.04,
+        1.06
+      ],
+      "tint": "#f2e4e0",
+      "attach": [
+        {
+          "kind": "captain_hat",
+          "bone": "Head",
+          "offset": [
+            0.0,
+            0.165,
+            -0.01
+          ],
+          "tilt_deg": [
+            -8.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "personality": "The captain of the Smugglers and the calmest man on the coast. Richter has never met a plan he could not reduce to three sentences, and he has never met a plan that survived the first of them. He does not panic, does not shout and does not admit surprise; when things go wrong he simply lowers his expectations to meet them, out loud, and carries on. Underneath the deadpan he is fond of his crew, which is the only reason any of them are still employed.",
+      "speech_style": "Short declarative sentences, often one word. Understatement instead of anger. Long pauses before the punchline, never after it. Never swears, never repeats an order, never says 'please'. Calls the crew by surname, the recruit 'Pip' or 'the boy'.",
+      "sample_lines": [
+        "Simple.",
+        "Nobody touches the lighthouse.",
+        "...Mostly simple.",
+        "That was not the plan. That was a different, worse plan.",
+        "Hold the flag. If you cannot hold the flag, stand near the flag and look confident."
+      ],
+      "voice": {
+        "name": "en-GB-Chirp3-HD-Algenib",
+        "rate": 0.94,
+        "why": "gravelly, low (median pitch 122 Hz), the dry British captain"
+      }
+    },
+    {
+      "id": "kane",
+      "name": "Kane",
+      "team": "smugglers",
+      "skin": "smuggler",
+      "build": [
+        0.82,
+        1.08,
+        0.85
+      ],
+      "personality": "The crew's scout: lanky, quick and convinced he is invisible. Kane has sneaked into every outpost on the coast and been seen at all of them. He is brave right up to the moment he meets someone, then extremely reasonable. He respects anyone who backs off as politely as he does.",
+      "speech_style": "Whispers, even when nobody is near. Clipped words, a lot of 'nope' and 'right'. Asks permission from people who are pointing guns at him.",
+      "sample_lines": [
+        "Nope.",
+        "Right. I was never here.",
+        "Cliff path's clear. Mostly. There's a marine. He's leaving. So am I.",
+        "Shh. Did you hear that? That was me.",
+        "After you. No, really. After you."
+      ],
+      "voice": {
+        "name": "en-GB-Chirp3-HD-Fenrir",
+        "rate": 1.0,
+        "why": "soft, dark (spectral centroid 1.1 kHz): reads as a whisper"
+      },
+      "tint": "#e4ecf4"
+    },
+    {
+      "id": "graves",
+      "name": "Graves",
+      "team": "smugglers",
+      "skin": "smuggler",
+      "build": [
+        1.3,
+        1.07,
+        1.26
+      ],
+      "tint": "#d9d2cc",
+      "personality": "The muscle. Graves is the biggest smuggler on the coast and carries himself with the wounded dignity of a man the universe keeps testing. He takes every humiliation without a word, then one word. Animals love him; he does not love them back.",
+      "speech_style": "One word, two at most, very low and very slow. Never explains. A sigh counts as a sentence.",
+      "sample_lines": [
+        "Don't.",
+        "Typical.",
+        "I am standing very still.",
+        "Beach. Fine.",
+        "Get. Off."
+      ],
+      "voice": {
+        "name": "en-GB-Chirp3-HD-Iapetus",
+        "rate": 0.9,
+        "why": "the lowest voice of the cast (median pitch 89 Hz): the big man"
+      }
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "team": "smugglers",
+      "skin": "smuggler",
+      "build": [
+        0.96,
+        0.82,
+        0.96
+      ],
+      "tint": "#fff4e8",
+      "personality": "The new recruit, three days into the job and delighted by all of it. Pip takes every order literally and every warning as a suggestion. He is not disobedient; he just finds the one thing he was told not to touch and wants to know why. He is always waving.",
+      "speech_style": "Bright, quick, a question in every other line. Calls Richter 'Captain' every time. Shouts from far away as if the distance were not there.",
+      "sample_lines": [
+        "Not even a little bit?",
+        "Captain! You can see everything from up here!",
+        "Which one's the lighthouse?",
+        "I didn't touch it, Captain. I climbed it. That's different.",
+        "Is it my turn to hold the flag? Can I hold the flag?"
+      ],
+      "voice": {
+        "name": "en-GB-Chirp3-HD-Puck",
+        "rate": 1.08,
+        "why": "the brightest voice of the cast (median pitch 168 Hz): young and eager"
+      }
+    },
+    {
+      "id": "dawson",
+      "name": "Sergeant Dawson",
+      "team": "marines",
+      "skin": "marine",
+      "build": [
+        1.04,
+        1.02,
+        1.04
+      ],
+      "personality": "The Marines' sergeant: by the book, unhurried, quietly competent. Dawson wins by turning up where the smugglers said nobody would. He has no grudge against the Smugglers; he just likes a flag where it belongs, which is wherever he is standing.",
+      "speech_style": "American, level, professional radio voice. Short reports, 'lads', 'copy that'. Never gloats out loud; lets the flag do it.",
+      "sample_lines": [
+        "Nope.",
+        "Flag's up, lads.",
+        "Copy that. Hill's ours.",
+        "Smugglers on the cliff path. One of them. Very polite.",
+        "Nobody touches the lighthouse? Noted."
+      ],
+      "voice": {
+        "name": "en-US-Chirp3-HD-Orus",
+        "rate": 1.0,
+        "why": "firm American (median pitch 146 Hz): the marines are the only US voices"
+      }
+    },
+    {
+      "id": "miller",
+      "name": "Miller",
+      "team": "marines",
+      "skin": "marine",
+      "build": [
+        0.98,
+        0.99,
+        0.98
+      ],
+      "personality": "A Marine private who cheers for everything: a flag, a sandwich, a cloud. Dawson's right hand and loudest fan.",
+      "speech_style": "Short American cheers, one exclamation at a time.",
+      "sample_lines": [
+        "Hoo-rah!",
+        "Flag's up!",
+        "Did you see that, Sarge?",
+        "Best hill on the coast!",
+        "Smugglers! Polite ones!"
+      ],
+      "voice": {
+        "name": "en-US-Chirp3-HD-Alnilam",
+        "rate": 1.05,
+        "why": "bright American, set apart from Dawson"
+      }
+    },
+    {
+      "id": "hayes",
+      "name": "Hayes",
+      "team": "marines",
+      "skin": "marine",
+      "build": [
+        1.02,
+        1.01,
+        1.0
+      ],
+      "personality": "A Marine corporal who salutes first and asks later. Takes the flag very seriously.",
+      "speech_style": "Clipped American, 'sir' at the end of everything.",
+      "sample_lines": [
+        "Sir.",
+        "Flag secured, sir.",
+        "Lighthouse has a smuggler on it, sir.",
+        "He's waving, sir.",
+        "Should I wave back, sir?"
+      ],
+      "voice": {
+        "name": "en-US-Chirp3-HD-Iapetus",
+        "rate": 1.0,
+        "why": "low American"
+      }
+    }
+  ]
+}

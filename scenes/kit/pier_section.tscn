@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/pier_section.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_1"]
+size = Vector3(4, 0.3, 3)
+
+[sub_resource type="BoxShape3D" id="box_2"]
+size = Vector3(0.32, 3.2, 0.32)
+
+[sub_resource type="BoxShape3D" id="box_3"]
+size = Vector3(0.32, 3.2, 0.32)
+
+[sub_resource type="BoxShape3D" id="box_4"]
+size = Vector3(0.32, 3.2, 0.32)
+
+[sub_resource type="BoxShape3D" id="box_5"]
+size = Vector3(0.32, 3.2, 0.32)
+
+[node name="PierSection" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+contact_shadow = false
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Deck" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("box_1")
+
+[node name="Post1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, -1, -1.38)
+shape = SubResource("box_2")
+
+[node name="Post2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -1, -1.38)
+shape = SubResource("box_3")
+
+[node name="Post3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, -1, 1.38)
+shape = SubResource("box_4")
+
+[node name="Post4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, -1, 1.38)
+shape = SubResource("box_5")

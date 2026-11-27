@@ -1,0 +1,45 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/kit/gate_rack.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="box_1"]
+size = Vector3(3, 1.22, 1.2)
+
+[sub_resource type="BoxShape3D" id="box_2"]
+size = Vector3(0.14, 2, 0.14)
+
+[sub_resource type="BoxShape3D" id="box_3"]
+size = Vector3(0.14, 2, 0.14)
+
+[sub_resource type="BoxShape3D" id="box_4"]
+size = Vector3(0.14, 2.3, 0.14)
+
+[sub_resource type="BoxShape3D" id="box_5"]
+size = Vector3(0.14, 2.3, 0.14)
+
+[node name="GateRack" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Counter" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.61, 0.4)
+shape = SubResource("box_1")
+
+[node name="PostFrontLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1, 0.9)
+shape = SubResource("box_2")
+
+[node name="PostFrontRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1, 0.9)
+shape = SubResource("box_3")
+
+[node name="PostBackLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.15, -0.9)
+shape = SubResource("box_4")
+
+[node name="PostBackRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.15, -0.9)
+shape = SubResource("box_5")

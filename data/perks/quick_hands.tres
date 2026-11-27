@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PerkDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/perks/perk_def.gd" id="1_perk"]
+
+[resource]
+script = ExtResource("1_perk")
+id = &"quick_hands"
+display_name = "Quick Hands"
+blurb = "Reload 10 % faster"
+tier = 2
+reload_time_scale = 0.9

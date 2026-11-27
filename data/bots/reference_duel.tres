@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BotDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bot_difficulty.gd" id="1_difficulty"]
+
+; A frozen test instrument, not a tier: the Normal sheet as it stood on 2026-11-22, before the bot contract
+; (GAME_DESIGN 9.1) changed the tiers. tests/suites/balance.gd aims and duels with it, so its time-to-kill and duel
+; numbers move only when the weapons (or the brain's own logic) change, never when a tier is tuned.
+; Every field is written out: a changed default in bot_difficulty.gd does not reach it. The game never hands it out.
+
+[resource]
+script = ExtResource("1_difficulty")
+display_name = "Reference duel"
+engagement_range = 25.0
+view_cone_deg = 170.0
+awareness_radius = 9.0
+alert_seconds = 4.0
+reaction_time = Vector2(0.18, 0.32)
+aim_error_radius = 0.35
+head_aim_chance = 0.25
+burst_rounds = Vector2i(3, 5)
+burst_pause = 0.3
+blazing_uses_per_second = 2.4
+travel_speed_scale = 0.9
+retreat_speed_scale = 0.85
+combat_speed_scale = 0.6
+turn_rate_travel = 8.0
+turn_rate_combat = 10.0
+preferred_range = Vector2(8, 15)
+strafe_seconds = Vector2(0.8, 1.5)
+retreat_below_hp = 30.0
+rejoin_above_hp = 65.0
+cover_use = 0.75
+cover_search_radius = 10.0
+flank_chance = 0.3
+hold_seconds = 3.0

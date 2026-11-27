@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(10, 4.5, 6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_plain"]
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.86, 0.8, 0.68, 1)
+shader_parameter/shade_fill = 0.2
+shader_parameter/paint = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+material = SubResource("ShaderMaterial_plain")
+size = Vector3(10, 4.5, 6)
+
+[node name="PlaceholderBuilding" type="StaticBody3D" groups=["placeholder"]]
+collision_mask = 0
+script = ExtResource("1_piece")
+footprint = PackedVector2Array(-5.1, -3.1, 5.1, -3.1, 5.1, 3.1, -5.1, 3.1)
+footprint_height = 5.0
+palette_glow = 0.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+mesh = SubResource("BoxMesh_body")

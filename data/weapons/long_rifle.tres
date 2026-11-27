@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_stats.gd" id="1_stats"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arms_long_rifle.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/arms/arms_long_rifle.wav" id="3_shot"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Long Rifle"
+damage_torso = 55.0
+damage_head = 75.0
+fire_rate = 0.90909
+magazine_size = 5
+reload_time = 2.2
+is_automatic = false
+max_range = 120.0
+base_spread_deg = 3.0
+max_spread_deg = 6.0
+bloom_shots = 2.0
+spread_recovery_time = 1.0
+first_shot_pause_s = 60.0
+zoom = 2.5
+aim_time_s = 0.35
+steady_when_crouched = true
+ads_spread_scale = 0.08
+recoil_pitch_deg = 2.2
+recoil_yaw_deg = 0.3
+recoil_max_deg = 4.0
+recoil_recover_deg_per_s = 8.0
+kick_back_m = 0.12
+shot_volume_db = -4.0
+model_scene = ExtResource("2_model")
+shot_sound = ExtResource("3_shot")

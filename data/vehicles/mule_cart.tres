@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CartTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/cart_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+max_speed = 11.0
+reverse_speed = 4.0
+accel_low = 9.0
+accel_high = 3.0
+reverse_accel = 6.0
+brake = 18.0
+coast = 3.0
+min_radius = 4.5
+lateral_grip = 13.0
+gravity = 14.7
+floor_max_angle_deg = 32.0
+tilt_omega = 10.0
+wheel_sag = 0.35
+respawn_seconds = 30.0
+wreck_seconds = 4.0
+abandon_seconds = 45.0

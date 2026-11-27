@@ -1,0 +1,115 @@
+{
+ "_what": "build_acting.py's record of acting.glb: per clip the seconds kept, the frames of the download kept, the seam a loop needed (deg, eased in over its last third) and the turn applied",
+ "clips": {
+  "climb_ladder": {
+   "seconds": 0.7667,
+   "loop": true,
+   "seam_deg": 0.34,
+   "frames": [
+    1,
+    24
+   ],
+   "turn_deg": 180.0
+  },
+  "disappointed": {
+   "seconds": 4.2,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    127
+   ],
+   "turn_deg": 0.0
+  },
+  "flinch": {
+   "seconds": 3.0333,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    5,
+    96
+   ],
+   "turn_deg": 0.0
+  },
+  "look_around": {
+   "seconds": 6.2667,
+   "loop": true,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    189
+   ],
+   "turn_deg": 0.0
+  },
+  "look_down": {
+   "seconds": 0.6333,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    20
+   ],
+   "turn_deg": 0.0
+  },
+  "nod": {
+   "seconds": 1.6333,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    50
+   ],
+   "turn_deg": 0.0
+  },
+  "nope": {
+   "seconds": 1.8,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    55
+   ],
+   "turn_deg": 0.0
+  },
+  "point_left": {
+   "seconds": 1.8667,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    10,
+    66
+   ],
+   "turn_deg": 0.0
+  },
+  "salute": {
+   "seconds": 2.8333,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    86
+   ],
+   "turn_deg": 0.0
+  },
+  "surprised": {
+   "seconds": 2.2667,
+   "loop": false,
+   "seam_deg": 0.0,
+   "frames": [
+    16,
+    84
+   ],
+   "turn_deg": 0.0
+  },
+  "wave": {
+   "seconds": 0.5333,
+   "loop": true,
+   "seam_deg": 0.0,
+   "frames": [
+    1,
+    17
+   ],
+   "turn_deg": 0.0
+  }
+ }
+}

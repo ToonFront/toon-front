@@ -1,0 +1,8 @@
+gradio_client
+huggingface_hub
+pillow
+numpy
+xatlas
+trimesh
+scipy
+scikit-image

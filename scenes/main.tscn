@@ -1,0 +1,26 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/game_manager.gd" id="2_gm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_screen.tscn" id="5_game_over"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
+[ext_resource type="Script" path="res://scripts/combat_fx.gd" id="7_fx"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="8_touch"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("2_gm")
+
+[node name="CombatFX" type="Node3D" parent="."]
+script = ExtResource("7_fx")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="GameOverScreen" parent="." instance=ExtResource("5_game_over")]
+
+[node name="TouchControls" parent="." instance=ExtResource("8_touch")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]

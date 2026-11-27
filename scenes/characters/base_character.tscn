@@ -1,0 +1,70 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/base_character.gd" id="1_base"]
+[ext_resource type="Script" path="res://scripts/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/hit_box.gd" id="3_hitbox"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="4_visual"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/peashooter_smg.tscn" id="5_smg"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pug_pistol.tscn" id="6_pistol"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+resource_local_to_scene = true
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torso"]
+resource_local_to_scene = true
+size = Vector3(0.65, 0.8, 0.4)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_head"]
+resource_local_to_scene = true
+radius = 0.28
+
+[node name="BaseCharacter" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_base")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+
+[node name="CharacterModel" type="Node3D" parent="."]
+script = ExtResource("4_visual")
+
+[node name="HitBoxes" type="Node3D" parent="."]
+
+[node name="TorsoHitBox" type="Area3D" parent="HitBoxes" node_paths=PackedStringArray("health_component", "character")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("3_hitbox")
+health_component = NodePath("../../HealthComponent")
+character = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBoxes/TorsoHitBox"]
+shape = SubResource("BoxShape3D_torso")
+
+[node name="HeadHitBox" type="Area3D" parent="HitBoxes" node_paths=PackedStringArray("health_component", "character")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("3_hitbox")
+is_headshot = true
+health_component = NodePath("../../HealthComponent")
+character = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBoxes/HeadHitBox"]
+shape = SubResource("SphereShape3D_head")
+
+[node name="WeaponHolder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.75, -0.75)
+
+[node name="Carry" type="Node3D" parent="WeaponHolder"]
+
+[node name="PeashooterSMG" parent="WeaponHolder/Carry" instance=ExtResource("5_smg")]
+
+[node name="PugPistol" parent="WeaponHolder/Carry" instance=ExtResource("6_pistol")]

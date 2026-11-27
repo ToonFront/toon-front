@@ -1,0 +1,15 @@
+# The asset files kept in the private asset repository, not in this one. They hold the Mixamo skeleton or Mixamo
+# animation clips: Adobe's terms allow those inside a game, not as loose files in a public repository.
+# tools/fetch_assets.sh puts them in place (it needs read access to that repository).
+# Without them the game still plays: every unit wears the robot fallback skin (data/skins/robot.tres), the story
+# shorts use the procedural gestures only, and the tests that need these files print a SKIP line that names them.
+# One file a line, in the sha256sum format ("<sha256>  <path>", the path relative to the project root):
+# tools/fetch_assets.sh checks every file against it. scripts/private_assets.gd reads the paths.
+6a61dbf7f7646a0351d1ad7d286ec24301c4b2324631ccbbf295e2172e85f7a8  assets/characters/marine/marine.glb
+b363a328b7a484923a705b7944d9ba0e4472f361d22f9868f5e5d00b9594c882  assets/characters/marine/marine_boarder.glb
+05a8188a5a155ce2721b2ee64767acb60113bf2712a4feb792df27797afc5619  assets/characters/marine/marine_lookout.glb
+d4579b2fb8d75bbd4fbac3e921e7c2265b446041d05221862ffe1c271ee7837e  assets/characters/marine/marine_sapper.glb
+8bdac5514b6aef3dc557146d473c218b9d1551bb739ceedc7991c660a046f091  assets/characters/smuggler/smuggler.glb
+db83ec4df56bd60462ad9df5f858218bf06c176b0db80e1c4ef35a3f1174b6be  assets/characters/smuggler/smuggler_boarder.glb
+4ae425dcf5930bcec95a96498f14b436d4ee9d7ff6329ddb56b130e81dea7ea6  assets/characters/smuggler/smuggler_lookout.glb
+578adb9617c7893a25800536c6a96015b41549e7f4c3f80b37e3dbd079ce53fb  assets/cinema/acting/acting.glb

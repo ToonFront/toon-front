@@ -1,0 +1,11 @@
+# the mule cart (M13, feature cart): suite|timeout_s[|slow]
+# cart_upright_N: the upright fuzz, one rotation map a job (cart_upright.gd runs them all; not registered).
+# cart: the unit checks (about 30 s idle); cart_upright: the upright fuzz (about 6 min idle, 2,518 s for Cove alone at
+# load 24 under nice 10: slow, the full run on a quiet machine only); cart_sim: 12 bot matches one at a time
+# (1,156 s with every slot taken; 2,486 s at load; plus 12 short runs without carts since intfix4); cart_net: a real server and client, alone (-j 1)
+cart|600
+cart_upright_0|5400|slow
+cart_upright_1|5400|slow
+cart_upright_2|5400|slow
+cart_sim|4200
+cart_net|200

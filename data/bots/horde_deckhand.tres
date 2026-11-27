@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SiegeHorde" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/siege/siege_horde.gd" id="1_horde"]
+[ext_resource type="Resource" path="res://data/bots/easy.tres" id="2_base"]
+
+; The Deckhand horde sheet: the plain wave enemies of Harbour Siege (scripts/siege/siege_horde.gd; design note 5).
+; Carriers and the boss wave wear easy.tres as it is. Lanchester probe: PROGRESS.md, "Lanchester table".
+[resource]
+script = ExtResource("1_horde")
+; the tier's full enemy sheet; the horde keeps its senses, movement and tactics
+base = ExtResource("2_base")
+; 0.45 of the role's health, floored at SiegeHorde.MIN_HEALTH 50 (design note 6: D20's 80 binds roles, a horde enemy
+; is no role): 56, 50, 50, 50 by role, about 52 on average against 104 for a full soldier. A rifle shot drops one.
+hp_scale = 0.45
+; +0.5 s to the first shot of a fight (easy 0.53-0.78 s -> 1.03-1.28 s): the crew gets the first shot, the fight reads as heroes against fodder
+reaction_add = 0.5
+; 1.3 m of aim noise (easy: 0.55): about 30 % of the easy sheet's damage a second at 12 m (the probe's hit model)
+aim_error_radius = 1.3
+; 5 up at once (4 crew): probe ratio 1.77 (a third of the field carriers) to 2.5 (a fifth); was 1.41-1.83 at the 80 floor
+alive_cap = 5

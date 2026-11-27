@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="VoiceAudio" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/commander_voice/voice_audio.gd" id="1_voices"]
+
+[resource]
+script = ExtResource("1_voices")
+service = "Google Cloud Text-to-Speech, Chirp 3 HD (generated placeholder until the D8 real voices)"
+speakers = {
+"announcer": {
+"rate": 1.0,
+"voice": "en-GB-Chirp3-HD-Schedar"
+},
+"puddifoot": {
+"rate": 1.0,
+"voice": "en-GB-Chirp3-HD-Algenib"
+},
+"rook": {
+"rate": 1.0,
+"voice": "en-GB-Chirp3-HD-Sulafat"
+}
+}

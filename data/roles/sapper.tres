@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="RoleDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/roles/role_def.gd" id="1_role"]
+[ext_resource type="Script" path="res://scripts/roles/kit_ability.gd" id="2_kit"]
+
+[sub_resource type="Resource" id="Kit_gadget"]
+script = ExtResource("2_kit")
+id = &"keg_mine"
+display_name = "Keg Mine"
+icon_text = "KEG"
+hint = "a mine at your feet; a foe who steps on it is launched"
+cooldown = 18.0
+charge = 0.0
+
+[sub_resource type="Resource" id="Kit_moment"]
+script = ExtResource("2_kit")
+id = &"blazing_barrel"
+display_name = "Blazing Barrel"
+icon_text = "BAR"
+hint = "a burning barrel rolled down the lane: foes burn and fly aside"
+cooldown = 0.0
+charge = 240.0
+
+[resource]
+script = ExtResource("1_role")
+id = &"sapper"
+display_name = "Sapper"
+job = "Digs in, blows things up"
+tool_name = "Sandbags"
+tool_hint = "a short cover wall"
+tool_cooldown = 18.0
+passive = "Less blast damage"
+weapon_family = PackedStringArray("mortar", "keg_mine", "carbine")
+prop_marine = "res://assets/roles/sapper_marine.glb"
+prop_smuggler = "res://assets/roles/sapper_smuggler.glb"
+order_kinds = PackedInt32Array(1, 5)
+blast_damage_scale = 0.5
+commander_target = &"blow_route"
+tool_clip = &"sandbag"
+tool_clip_speed = 1.5
+gadget = SubResource("Kit_gadget")
+moment = SubResource("Kit_moment")

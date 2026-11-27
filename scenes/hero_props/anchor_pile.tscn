@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/props/anchor_pile/anchor_pile.glb" id="2_model"]
+
+[node name="AnchorPile" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+paint = 0.25
+texture_soften = 0.35
+texture_saturation = 0.9
+texture_gamma = 0.8
+tint = Color(1.1, 1.06, 1.0, 1)
+palette_glow = 0.0
+collider_from = 2
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

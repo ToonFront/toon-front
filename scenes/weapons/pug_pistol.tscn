@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/pug_pistol.gd" id="1_pistol"]
+[ext_resource type="PackedScene" path="res://assets/models/blaster.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/blaster.ogg" id="3_shoot_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/weapon_change.ogg" id="4_reload_sfx"]
+[ext_resource type="Resource" path="res://data/weapons/pug_pistol.tres" id="5_stats"]
+[ext_resource type="Script" path="res://scripts/weapon_fx.gd" id="6_fx"]
+
+[node name="PugPistol" type="Node3D"]
+script = ExtResource("1_pistol")
+stats = ExtResource("5_stats")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0, 0, 0)
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -0.26)
+
+[node name="Hold" type="Node3D" parent="."]
+
+[node name="RightGrip" type="Marker3D" parent="Hold"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.03, 0.06, 0.02)
+
+[node name="LeftGrip" type="Marker3D" parent="Hold"]
+transform = Transform3D(-0.707107, -0.707107, 0, 0.707107, -0.707107, 0, 0, 0, 1, 0, 0.025, 0.02)
+
+[node name="FX" type="Node3D" parent="."]
+script = ExtResource("6_fx")
+
+[node name="ShootAudio" type="AudioStreamPlayer3D" parent="FX"]
+stream = ExtResource("3_shoot_sfx")
+attenuation_model = 0
+unit_size = 9.0
+max_distance = 50.0
+max_polyphony = 2
+bus = &"Weapons"
+
+[node name="ReloadAudio" type="AudioStreamPlayer3D" parent="FX"]
+stream = ExtResource("4_reload_sfx")
+unit_size = 4.0
+max_distance = 15.0
+bus = &"World"

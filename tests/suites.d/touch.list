@@ -1,0 +1,2 @@
+# feature touch: auto-fire on touch (GAME_DESIGN 7.5, D21): a setting, on by default, touch only; fires on the chest box
+touch_autofire|300

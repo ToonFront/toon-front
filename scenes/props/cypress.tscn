@@ -1,0 +1,59 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_toon"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tree"]
+height = 6.0
+radius = 0.55
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trunk"]
+shader = ExtResource("1_toon")
+shader_parameter/albedo = Color(0.45, 0.32, 0.22, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+material = SubResource("ShaderMaterial_trunk")
+top_radius = 0.16
+bottom_radius = 0.22
+height = 1.4
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_leaf"]
+shader = ExtResource("1_toon")
+shader_parameter/albedo = Color(0.2, 0.42, 0.26, 1)
+shader_parameter/ground_shade = 0.25
+shader_parameter/ground_shade_height = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_leaf"]
+material = SubResource("ShaderMaterial_leaf")
+top_radius = 0.06
+bottom_radius = 0.95
+height = 6.2
+radial_segments = 8
+rings = 2
+
+[sub_resource type="SphereMesh" id="SphereMesh_skirt"]
+material = SubResource("ShaderMaterial_leaf")
+radius = 0.98
+height = 1.5
+radial_segments = 8
+rings = 4
+
+[node name="Cypress" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("CylinderShape3D_tree")
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Leaves" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("CylinderMesh_leaf")
+
+[node name="Skirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("SphereMesh_skirt")

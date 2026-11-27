@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EndVoteSet" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/stats/vote_question.gd" id="1_0n57r"]
+[ext_resource type="Script" path="res://scripts/stats/end_vote_set.gd" id="2_4qd4g"]
+
+[sub_resource type="Resource" id="Resource_ylvqt"]
+script = ExtResource("1_0n57r")
+id = "fun"
+event = "fun_vote"
+property = "score"
+numeric = true
+prompt = "How fun was that match?"
+every_nth = 3
+option_ids = PackedStringArray("1", "2", "3", "4", "5")
+option_labels = PackedStringArray("1", "2", "3", "4", "5")
+option_needs = PackedStringArray("", "", "", "", "")
+
+[sub_resource type="Resource" id="Resource_52fru"]
+script = ExtResource("1_0n57r")
+id = "best_thing"
+event = "best_thing_vote"
+property = "choice"
+numeric = false
+prompt = "Best thing this match?"
+every_nth = 1
+option_ids = PackedStringArray("commander", "fight", "crew", "nothing")
+option_labels = PackedStringArray("The Commander", "A fight", "My crew", "Nothing")
+option_needs = PackedStringArray("commander_speaks", "", "", "")
+
+[resource]
+script = ExtResource("2_4qd4g")
+questions = Array[ExtResource("1_0n57r")]([SubResource("Resource_ylvqt"), SubResource("Resource_52fru")])

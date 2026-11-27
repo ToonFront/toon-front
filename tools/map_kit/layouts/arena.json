@@ -1,0 +1,408 @@
+{
+  "comment": "Wreckers' Hollow, the Arena (46 x 44 m) for the Quick modes. The west half is authored here; build_scene.py mirrors it. Camps (-17, 0) and (17, 0); their formation rectangles x 12..22.4, z -4..4 (both ways round, for the camp-swap sims) stay clear. The hill's spots stand on the middle line at z 0, -13 and 13; a spawn wall at x +-10 shields each camp. Cliffs on three sides, the beach and the sea in the south.",
+  "scene": "scenes/environment/map_arena.tscn",
+  "def": "res://data/maps/arena.tres",
+  "root_name": "MapArena",
+  "west": [
+    {
+      "name": "SpawnWall",
+      "scene": "kit/fort_wall",
+      "at": [
+        -10,
+        0
+      ],
+      "yaw": 90,
+      "east_scene": "kit/river_wall",
+      "comment": "the spawn shield: no camp sees the other (quick_modes); the camp's exits are north and south of it"
+    },
+    {
+      "name": "CampFlag",
+      "scene": "kit/flag_pole_blue",
+      "at": [
+        -14,
+        -6
+      ],
+      "yaw": 0,
+      "east_scene": "kit/flag_pole_red"
+    },
+    {
+      "name": "CampCrate",
+      "scene": "kit/crate",
+      "at": [
+        -22.25,
+        -6.2
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "CampBarrel",
+      "scene": "kit/barrel",
+      "at": [
+        -22.5,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "CampStall",
+      "scene": "kit/stall_blue",
+      "at": [
+        -22,
+        10
+      ],
+      "yaw": 90,
+      "east_scene": "kit/stall_red",
+      "props": {
+        "collider_from": 3,
+        "given_box": [
+          3.0,
+          2.3,
+          2.0
+        ]
+      },
+      "comment": "one solid box flush with the wall: no slot to wedge in"
+    },
+    {
+      "name": "NorthTower",
+      "scene": "kit/gate_tower",
+      "at": [
+        -9.5,
+        -16
+      ],
+      "yaw": 0,
+      "east_scene": "kit/fish_shop",
+      "comment": "the north hill's set piece: a guard tower (west), a fish shop (east)"
+    },
+    {
+      "name": "NorthHut",
+      "scene": "kit/hut",
+      "at": [
+        -19.93,
+        -19.43
+      ],
+      "yaw": 0,
+      "comment": "flush with the north and west walls: no corner slot"
+    },
+    {
+      "name": "NorthLowWall",
+      "scene": "kit/low_wall",
+      "at": [
+        -3.5,
+        -13
+      ],
+      "yaw": 90
+    },
+    {
+      "name": "NorthCrate",
+      "scene": "kit/crate",
+      "at": [
+        -5,
+        -19
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "NorthSacks",
+      "scene": "kit/sack_pile",
+      "at": [
+        -14,
+        -10
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "NorthGun",
+      "scene": "hero/cannon",
+      "at": [
+        -16,
+        -13
+      ],
+      "yaw": 0,
+      "east_scene": "hero/fish_cart",
+      "props": {
+        "given_box": [
+          1.8,
+          1.4,
+          3.0
+        ]
+      }
+    },
+    {
+      "name": "NorthLamp",
+      "scene": "kit/lamp_post",
+      "at": [
+        -7,
+        -9.5
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "CentreLowWall",
+      "scene": "kit/low_wall",
+      "at": [
+        -3.5,
+        0
+      ],
+      "yaw": 90
+    },
+    {
+      "name": "CentreCrateN",
+      "scene": "kit/crate",
+      "at": [
+        -6,
+        -3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "CentreCrateS",
+      "scene": "kit/crate",
+      "at": [
+        -6,
+        3.5
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "SouthShed",
+      "scene": "kit/net_shed",
+      "at": [
+        -10.5,
+        16.5
+      ],
+      "yaw": 0,
+      "comment": "the south hill's set piece"
+    },
+    {
+      "name": "SouthLowWall",
+      "scene": "kit/low_wall",
+      "at": [
+        -3.5,
+        13
+      ],
+      "yaw": 90
+    },
+    {
+      "name": "SouthCover",
+      "scene": "hero/sandbags",
+      "at": [
+        -4.5,
+        17
+      ],
+      "yaw": 0,
+      "east_scene": "kit/fish_crates",
+      "props": {
+        "collider_from": 3,
+        "given_box": [
+          4.9,
+          1.2,
+          2.9
+        ]
+      }
+    },
+    {
+      "name": "SouthSacks",
+      "scene": "kit/sack_pile",
+      "at": [
+        -14,
+        10
+      ],
+      "yaw": 0
+    },
+    {
+      "name": "SouthGear",
+      "scene": "hero/anchor_pile",
+      "at": [
+        -17.5,
+        15
+      ],
+      "yaw": 0,
+      "east_scene": "hero/lobster_traps",
+      "props": {
+        "given_box": [
+          2.3,
+          1.9,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "SouthLamp",
+      "scene": "kit/lamp_post",
+      "at": [
+        -7,
+        9.5
+      ],
+      "yaw": 0
+    }
+  ],
+  "middle": [],
+  "dressing": [
+    {
+      "name": "Wreck",
+      "scene": "hero/wreck",
+      "at": [
+        11,
+        27
+      ],
+      "y": -0.9,
+      "yaw": 35
+    },
+    {
+      "name": "MarineBoat",
+      "scene": "hero/rowboat",
+      "at": [
+        -13,
+        25.5
+      ],
+      "y": -0.9,
+      "yaw": 80
+    },
+    {
+      "name": "SmugglerSloop",
+      "scene": "hero/sloop",
+      "at": [
+        24,
+        36
+      ],
+      "y": -1.0,
+      "yaw": -15
+    }
+  ],
+  "scenery": [
+    [
+      "StackSW",
+      -38,
+      58,
+      10,
+      9,
+      16,
+      8,
+      "stack"
+    ],
+    [
+      "StackSE",
+      33,
+      66,
+      40,
+      7,
+      13,
+      6,
+      "stack"
+    ],
+    [
+      "IsleS",
+      -5,
+      115,
+      0,
+      45,
+      9,
+      22
+    ]
+  ],
+  "wildlife": {
+    "gull_circles": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        -22,
+        0,
+        42
+      ],
+      [
+        26,
+        0,
+        48
+      ]
+    ],
+    "gull_perches": [
+      [
+        -28,
+        0,
+        -10
+      ],
+      [
+        28,
+        0,
+        8
+      ],
+      [
+        -10,
+        0,
+        -27
+      ],
+      [
+        12,
+        0,
+        -27
+      ],
+      [
+        -6,
+        0.1,
+        21.5
+      ]
+    ],
+    "beach_half_x": 20,
+    "beach_z": [
+      19.5,
+      23.5
+    ],
+    "hen_yard": [
+      -31,
+      -16,
+      4,
+      8
+    ],
+    "parrot_perch": [
+      -7,
+      3.3,
+      -9.5
+    ],
+    "fish_water": [
+      -20,
+      27,
+      40,
+      9
+    ]
+  },
+  "tufts": [
+    [
+      -22.5,
+      -21.5,
+      22.5,
+      -21.5
+    ],
+    [
+      -22.5,
+      -21,
+      -22.5,
+      17
+    ],
+    [
+      22.5,
+      -21,
+      22.5,
+      17
+    ]
+  ],
+  "draw_distance": {
+    "kit/crate": 40,
+    "kit/barrel": 35,
+    "kit/sack_pile": 40,
+    "kit/lamp_post": 45,
+    "hero/anchor_pile": 45,
+    "hero/lobster_traps": 45,
+    "hero/cannon": 45,
+    "hero/fish_cart": 45,
+    "hero/sandbags": 45,
+    "kit/fish_crates": 45,
+    "kit/stall_blue": 50,
+    "kit/stall_red": 50,
+    "kit/flag_pole_blue": 60,
+    "kit/flag_pole_red": 60,
+    "kit/low_wall": 50
+  }
+}

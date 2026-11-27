@@ -1,0 +1,3 @@
+Written, directed and rendered by Claude in the game's own engine: a shot list in JSON drives Godot 4.3 frame by frame, with no hand animation and no video model.
+The acting is code: 29 gestures posed bone by bone on the game's skeleton, with feet planted by IK, and a checker measures every frame for floating feet, arms through bodies and actors too small on a phone.
+The voices are Google Chirp 3 HD and the music is synthesised from code. One command builds both cuts: 1080x1920 and 1920x1080, subtitles in the safe zone, mastered to -14 LUFS.

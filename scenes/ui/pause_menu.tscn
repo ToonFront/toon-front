@@ -1,0 +1,130 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_pause")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -210.0
+offset_right = 230.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Panel/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Root/Panel/Rows"]
+layout_mode = 2
+text = "Resume"
+
+[node name="Sensitivity" type="HBoxContainer" parent="Root/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Root/Panel/Rows/Sensitivity"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Mouse sensitivity"
+
+[node name="Slider" type="HSlider" parent="Root/Panel/Rows/Sensitivity"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.25
+max_value = 3.0
+step = 0.05
+value = 1.0
+
+[node name="Value" type="Label" parent="Root/Panel/Rows/Sensitivity"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "1.00x"
+horizontal_alignment = 2
+
+[node name="Volume" type="HBoxContainer" parent="Root/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Root/Panel/Rows/Volume"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Volume"
+
+[node name="Slider" type="HSlider" parent="Root/Panel/Rows/Volume"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="Value" type="Label" parent="Root/Panel/Rows/Volume"]
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+text = "80 %"
+horizontal_alignment = 2
+
+[node name="Difficulty" type="HBoxContainer" parent="Root/Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Root/Panel/Rows/Difficulty"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Enemy bots"
+
+[node name="Option" type="OptionButton" parent="Root/Panel/Rows/Difficulty"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RestartButton" type="Button" parent="Root/Panel/Rows"]
+layout_mode = 2
+text = "Restart match"
+
+[node name="QuitButton" type="Button" parent="Root/Panel/Rows"]
+layout_mode = 2
+text = "Quit to desktop"
+
+[node name="Hint" type="Label" parent="Root/Panel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "WASD move   Mouse aim   LMB fire   RMB sights   Space jump
+R reload   1 / 2 weapons   E bandage   Q blazing barrel   Tab scores"
+horizontal_alignment = 1

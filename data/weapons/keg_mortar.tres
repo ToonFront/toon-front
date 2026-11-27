@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_stats.gd" id="1_stats"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arms_keg_mortar.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/arms/arms_keg_launch.wav" id="3_shot"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Keg Mortar"
+damage_torso = 55.0
+damage_head = 55.0
+fire_rate = 0.625
+magazine_size = 3
+reload_time = 2.5
+is_automatic = false
+max_range = 35.0
+base_spread_deg = 0.6
+max_spread_deg = 1.2
+bloom_shots = 3.0
+lobbed = true
+min_range = 8.0
+flight_s = Vector2(1, 1.4)
+blast_radius = 3.5
+blast_edge_damage = 15.0
+recoil_pitch_deg = 1.6
+recoil_yaw_deg = 0.2
+recoil_max_deg = 3.0
+recoil_recover_deg_per_s = 8.0
+kick_back_m = 0.16
+shot_volume_db = -4.0
+model_scene = ExtResource("2_model")
+shot_sound = ExtResource("3_shot")

@@ -1,0 +1,46 @@
+class_name HealthComponent
+extends Node
+
+signal health_changed(current_hp: float, max_hp: float)
+signal damage_taken(amount: float, is_headshot: bool, attacker: Node)
+signal died(killer: Node)
+
+@export var max_hp: float = 100.0
+var current_hp: float = 100.0
+var is_dead: bool = false
+var owner_character: Node = null
+# Where the latest hit landed (Vector3.INF when the damage has no point, e.g. a burn tick). It is set just before
+# damage_taken fires, so a damage_taken handler reads it synchronously; the signal's own arguments stay unchanged.
+var last_hit_position: Vector3 = Vector3.INF
+## Whether the latest hit was a headshot (read by the kill feed when that hit was the last one)
+var last_hit_headshot: bool = false
+
+func _ready() -> void:
+	current_hp = max_hp
+	owner_character = get_parent()
+
+func take_damage(amount: float, is_headshot: bool, attacker: Node = null, hit_position: Vector3 = Vector3.INF) -> void:
+	# A zero or negative amount must never heal (or announce a hit)
+	if is_dead or amount <= 0.0:
+		return
+	
+	last_hit_position = hit_position
+	last_hit_headshot = is_headshot
+	current_hp = max(0.0, current_hp - amount)
+	damage_taken.emit(amount, is_headshot, attacker)
+	health_changed.emit(current_hp, max_hp)
+	
+	if current_hp <= 0.0:
+		is_dead = true
+		died.emit(attacker)
+
+func heal(amount: float) -> void:
+	if is_dead or amount <= 0.0:
+		return
+	current_hp = min(max_hp, current_hp + amount)
+	health_changed.emit(current_hp, max_hp)
+
+func reset() -> void:
+	is_dead = false
+	current_hp = max_hp
+	health_changed.emit(current_hp, max_hp)

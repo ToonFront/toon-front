@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_toon"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(3, 1.1, 0.7)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stone"]
+shader = ExtResource("1_toon")
+shader_parameter/albedo = Color(0.78, 0.72, 0.6, 1)
+shader_parameter/stripe_period = 0.36
+shader_parameter/stripe_axis = Vector3(0, 1, 0)
+shader_parameter/stripe_dark = 0.14
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = SubResource("ShaderMaterial_stone")
+size = Vector3(3, 1.1, 0.7)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cap"]
+shader = ExtResource("1_toon")
+shader_parameter/albedo = Color(0.88, 0.83, 0.72, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cap"]
+material = SubResource("ShaderMaterial_cap")
+size = Vector3(3.14, 0.14, 0.84)
+
+[node name="LowWall" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("BoxMesh_cap")

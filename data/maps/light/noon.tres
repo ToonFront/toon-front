@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="MapLight" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_light.gd" id="1_light"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_cloud"]
+noise_type = 3
+seed = 11
+frequency = 0.011
+fractal_octaves = 5
+fractal_gain = 0.55
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0.56, 0.66, 0.86)
+colors = PackedColorArray(0, 0, 0, 1, 0.3, 0.3, 0.3, 1, 0.8, 0.8, 0.78, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cloud"]
+width = 1024
+height = 512
+seamless = true
+color_ramp = SubResource("Gradient_cloud")
+noise = SubResource("FastNoiseLite_cloud")
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cove"]
+sky_top_color = Color(0.15, 0.41, 0.82, 1)
+sky_horizon_color = Color(0.66, 0.82, 0.93, 1)
+sky_curve = 0.12
+sky_cover = SubResource("NoiseTexture2D_cloud")
+sky_cover_modulate = Color(1, 1, 1, 0.7)
+ground_bottom_color = Color(0.1, 0.36, 0.56, 1)
+ground_horizon_color = Color(0.66, 0.82, 0.93, 1)
+ground_curve = 0.04
+sun_angle_max = 26.0
+sun_curve = 0.1
+
+[sub_resource type="Sky" id="Sky_cove"]
+sky_material = SubResource("ProceduralSkyMaterial_cove")
+
+[sub_resource type="Environment" id="Environment_cove"]
+background_mode = 2
+sky = SubResource("Sky_cove")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.0
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_strength = 0.9
+glow_bloom = 0.0
+glow_blend_mode = 0
+glow_hdr_threshold = 2.0
+fog_enabled = true
+fog_light_color = Color(0.7, 0.82, 0.92, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.12
+fog_density = 0.0026
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.2
+
+[resource]
+script = ExtResource("1_light")
+environment = SubResource("Environment_cove")
+sun_basis = Basis(0.7295, 0.5141, -0.451, 0, 0.6595, 0.7517, 0.6839, -0.5484, 0.4811)
+sun_color = Color(1, 0.95, 0.84, 1)
+sun_energy = 0.95
+shadow_max_distance = 95.0
+sun_elevation_range = Vector2(35, 60)
+sea_params = {}
+ground_params = {}

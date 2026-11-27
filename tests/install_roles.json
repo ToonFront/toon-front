@@ -1,0 +1,723 @@
+{
+ "made_by": "feature install2 2026-11-24: tools/install/roles_install.py fixture, from P/build/garment/plain_manifest.json (2026-11-24 by body-mesh-1; colour + clip top by body-mesh-2 2026-11-24); position = sha256 of the rigged body's POSITION bytes",
+ "rows": {
+  "marine": {
+   "lookout": {
+    "glb": "res://assets/characters/marine/marine_lookout.glb",
+    "position": "3a2d4c3d483b9eb1ce8e9f5f8342e7b1bd2b637e8233379852e733e6deee3cd0",
+    "source": "build/garment/marine_lookout/body/s1/rig/marine_lookout_body.glb",
+    "md5": "8a12214100e2c3441cef6cbecbf6a527",
+    "seed": 1,
+    "skeleton": {
+     "same_names": true,
+     "joints": 33,
+     "max_m": 2.4e-06,
+     "max_deg": 0.0276
+    },
+    "gates": {
+     "height": true,
+     "hitbox": true,
+     "weights": true,
+     "stretch": true,
+     "hands": true,
+     "seams": true,
+     "move": true
+    },
+    "numbers": {
+     "height": {
+      "pass": true,
+      "new": 1.8,
+      "old": 1.8049,
+      "bar": "|diff| <= 0.02",
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "hitbox": {
+      "pass": true,
+      "trunk_p99": 0.0375,
+      "trunk_bar": 0.05,
+      "old_trunk_p99": 0.0316,
+      "head_max": 0.0533,
+      "head_bar": 0.075,
+      "old_head_max": 0.055,
+      "trunk_worst": [
+       "mixamorig:Spine2",
+       [
+        0.001,
+        0.211,
+        1.349
+       ]
+      ],
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "weights": {
+      "pass": true,
+      "unweighted": 0,
+      "max_sum_err": 0.0,
+      "max_influences": 4,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "stretch": {
+      "pass": true,
+      "regions": {
+       "arms": {
+        "new": 4.014,
+        "bar": 8.261,
+        "old": 6.609
+       },
+       "head": {
+        "new": 3.101,
+        "bar": 7.174,
+        "old": 5.739
+       },
+       "feet": {
+        "new": 1.665,
+        "bar": 2.112,
+        "old": 1.69
+       },
+       "lower": {
+        "new": 2.772,
+        "bar": 5.768,
+        "old": 4.614
+       },
+       "torso": {
+        "new": 4.875,
+        "bar": 15.321,
+        "old": 12.257
+       }
+      },
+      "worst_clip": {
+       "arms": "stew",
+       "head": "stew",
+       "feet": "revive",
+       "lower": "sandbag",
+       "torso": "stew"
+      },
+      "area_over_1_6": 0.0299,
+      "area_bar": 0.0551,
+      "old_area": 0.0351,
+      "clips": [
+       "back",
+       "carry",
+       "cheer",
+       "death",
+       "drive",
+       "grapnel",
+       "idle",
+       "jump",
+       "revive",
+       "sandbag",
+       "sent_packing",
+       "spyglass",
+       "stew",
+       "strafe_l",
+       "strafe_r",
+       "victory",
+       "walk"
+      ],
+      "clips_match": true,
+      "pass_vs_12": false,
+      "pass_vs_same_clips": true,
+      "bars_12": {
+       "arms": 8.261,
+       "head": 7.174,
+       "feet": 2.112,
+       "lower": 5.768,
+       "torso": 13.034,
+       "area": 0.0551
+      },
+      "decided_by": {
+       "12-clip baseline": [
+        "clips_match False (17 clips vs the baseline's)"
+       ],
+       "same-clip baseline": [
+        "all terms under the bars"
+       ]
+      }
+     },
+     "hands": {
+      "pass": true,
+      "bones_max_diff": 0.0,
+      "centroid_off": {
+       "Left": 0.0089,
+       "Right": 0.0038
+      },
+      "bar": 0.03,
+      "glove_p90": {
+       "Left": 0.2114,
+       "Right": 0.213
+      },
+      "old_glove_p90": {
+       "Left": 0.214,
+       "Right": 0.2165
+      },
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "seams": {
+      "pass": true,
+      "max_open_m": 0.0,
+      "bar": 0.001,
+      "split_verts": 2227,
+      "old_max_open_m": 0.0,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "move": {
+      "pass": true,
+      "region_max": {
+       "arms": 0.0548,
+       "head": 0.0177,
+       "feet": 0.0916,
+       "lower": 0.0304,
+       "torso": 0.0103
+      },
+      "bar": {
+       "arms": 0.1474,
+       "head": 0.1024,
+       "feet": 0.1776,
+       "lower": 0.1606,
+       "torso": 0.1634
+      },
+      "bar_rule": "2.0 x the region's widest gap to the old rig + 0.03 m",
+      "worst": {
+       "arms": {
+        "rest_xyz": [
+         0.613,
+         0.062,
+         0.686
+        ],
+        "bone": "mixamorig:LeftHandIndex3",
+        "gap_here": 0.0184
+       },
+       "head": {
+        "rest_xyz": [
+         -0.001,
+         0.189,
+         1.612
+        ],
+        "bone": "mixamorig:Head",
+        "gap_here": 0.0302
+       },
+       "feet": {
+        "rest_xyz": [
+         -0.161,
+         -0.156,
+         0.028
+        ],
+        "bone": "mixamorig:RightToeBase",
+        "gap_here": 0.015
+       },
+       "lower": {
+        "rest_xyz": [
+         -0.154,
+         0.08,
+         0.138
+        ],
+        "bone": "mixamorig:RightLeg",
+        "gap_here": 0.0268
+       },
+       "torso": {
+        "rest_xyz": [
+         0.006,
+         0.211,
+         1.284
+        ],
+        "bone": "mixamorig:Spine2",
+        "gap_here": 0.056
+       }
+      },
+      "error": null,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     }
+    },
+    "recolour": null
+   },
+   "sapper": {
+    "glb": "res://assets/characters/marine/marine_sapper.glb",
+    "position": "76c2983cfb6a21d919549e152b1c57266d436bbb4ef60820d3c12d2a142c2cec",
+    "source": "build/garment/marine_sapper/body/s1/rig/marine_sapper_body.glb",
+    "md5": "64e0dd28abf2b89eed06f99284bb37ab",
+    "seed": 1,
+    "skeleton": {
+     "same_names": true,
+     "joints": 33,
+     "max_m": 2.4e-06,
+     "max_deg": 0.0276
+    },
+    "gates": {
+     "height": true,
+     "hitbox": true,
+     "weights": true,
+     "stretch": true,
+     "hands": true,
+     "seams": true,
+     "move": true
+    },
+    "numbers": {
+     "height": {
+      "pass": true,
+      "new": 1.8,
+      "old": 1.8049,
+      "bar": "|diff| <= 0.02",
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "hitbox": {
+      "pass": true,
+      "trunk_p99": 0.0433,
+      "trunk_bar": 0.05,
+      "old_trunk_p99": 0.0316,
+      "head_max": 0.0546,
+      "head_bar": 0.075,
+      "old_head_max": 0.055,
+      "trunk_worst": [
+       "mixamorig:Spine2",
+       [
+        0.16,
+        0.217,
+        1.315
+       ]
+      ],
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "weights": {
+      "pass": true,
+      "unweighted": 0,
+      "max_sum_err": 0.0,
+      "max_influences": 4,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "stretch": {
+      "pass": true,
+      "regions": {
+       "arms": {
+        "new": 7.585,
+        "bar": 8.261,
+        "old": 6.609
+       },
+       "head": {
+        "new": 3.737,
+        "bar": 7.174,
+        "old": 5.739
+       },
+       "feet": {
+        "new": 1.964,
+        "bar": 2.112,
+        "old": 1.69
+       },
+       "lower": {
+        "new": 4.065,
+        "bar": 5.768,
+        "old": 4.614
+       },
+       "torso": {
+        "new": 7.382,
+        "bar": 15.321,
+        "old": 12.257
+       }
+      },
+      "worst_clip": {
+       "arms": "cheer",
+       "head": "stew",
+       "feet": "revive",
+       "lower": "strafe_r",
+       "torso": "stew"
+      },
+      "area_over_1_6": 0.0375,
+      "area_bar": 0.0551,
+      "old_area": 0.0351,
+      "clips": [
+       "back",
+       "carry",
+       "cheer",
+       "death",
+       "drive",
+       "grapnel",
+       "idle",
+       "jump",
+       "revive",
+       "sandbag",
+       "sent_packing",
+       "spyglass",
+       "stew",
+       "strafe_l",
+       "strafe_r",
+       "victory",
+       "walk"
+      ],
+      "clips_match": true,
+      "pass_vs_12": false,
+      "pass_vs_same_clips": true,
+      "bars_12": {
+       "arms": 8.261,
+       "head": 7.174,
+       "feet": 2.112,
+       "lower": 5.768,
+       "torso": 13.034,
+       "area": 0.0551
+      },
+      "decided_by": {
+       "12-clip baseline": [
+        "clips_match False (17 clips vs the baseline's)"
+       ],
+       "same-clip baseline": [
+        "all terms under the bars"
+       ]
+      }
+     },
+     "hands": {
+      "pass": true,
+      "bones_max_diff": 0.0,
+      "centroid_off": {
+       "Left": 0.0091,
+       "Right": 0.0084
+      },
+      "bar": 0.03,
+      "glove_p90": {
+       "Left": 0.2186,
+       "Right": 0.2197
+      },
+      "old_glove_p90": {
+       "Left": 0.214,
+       "Right": 0.2165
+      },
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "seams": {
+      "pass": true,
+      "max_open_m": 0.0,
+      "bar": 0.001,
+      "split_verts": 2067,
+      "old_max_open_m": 0.0,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "move": {
+      "pass": true,
+      "region_max": {
+       "arms": 0.0907,
+       "head": 0.0437,
+       "feet": 0.0874,
+       "lower": 0.0365,
+       "torso": 0.0287
+      },
+      "bar": {
+       "arms": 0.2364,
+       "head": 0.1282,
+       "feet": 0.1858,
+       "lower": 0.3082,
+       "torso": 0.1932
+      },
+      "bar_rule": "2.0 x the region's widest gap to the old rig + 0.03 m",
+      "worst": {
+       "arms": {
+        "rest_xyz": [
+         -0.611,
+         0.012,
+         0.679
+        ],
+        "bone": "mixamorig:RightHandIndex3",
+        "gap_here": 0.0582
+       },
+       "head": {
+        "rest_xyz": [
+         0.003,
+         0.197,
+         1.57
+        ],
+        "bone": "mixamorig:Head",
+        "gap_here": 0.0491
+       },
+       "feet": {
+        "rest_xyz": [
+         -0.155,
+         -0.195,
+         0.026
+        ],
+        "bone": "mixamorig:RightToeBase",
+        "gap_here": 0.0193
+       },
+       "lower": {
+        "rest_xyz": [
+         0.084,
+         0.006,
+         0.164
+        ],
+        "bone": "mixamorig:LeftLeg",
+        "gap_here": 0.0294
+       },
+       "torso": {
+        "rest_xyz": [
+         -0.234,
+         0.049,
+         1.067
+        ],
+        "bone": "mixamorig:Spine",
+        "gap_here": 0.0588
+       }
+      },
+      "error": null,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     }
+    },
+    "recolour": null
+   }
+  },
+  "smuggler": {
+   "lookout": {
+    "glb": "res://assets/characters/smuggler/smuggler_lookout.glb",
+    "position": "91b5cc116374c3915747b20fd89cd0897b68bc37512761c25ba60e8d9560b3ce",
+    "source": "build/garment/smuggler_lookout/body/s1/rig_rc/smuggler_lookout_body.glb",
+    "md5": "eb07aba6eaa425ae234b49d1e465856d",
+    "seed": 1,
+    "skeleton": {
+     "same_names": true,
+     "joints": 41,
+     "max_m": 5.9e-06,
+     "max_deg": 0.0377
+    },
+    "gates": {
+     "height": true,
+     "hitbox": true,
+     "weights": true,
+     "stretch": true,
+     "hands": true,
+     "seams": true,
+     "move": true
+    },
+    "numbers": {
+     "height": {
+      "pass": true,
+      "new": 1.8,
+      "old": 1.8044,
+      "bar": "|diff| <= 0.02",
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "hitbox": {
+      "pass": true,
+      "trunk_p99": 0.0416,
+      "trunk_bar": 0.05,
+      "old_trunk_p99": 0.0395,
+      "head_max": 0.0824,
+      "head_bar": 0.1047,
+      "old_head_max": 0.0847,
+      "trunk_worst": [
+       "mixamorig:Spine",
+       [
+        -0.287,
+        -0.09,
+        0.923
+       ]
+      ],
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "weights": {
+      "pass": true,
+      "unweighted": 0,
+      "max_sum_err": 0.0,
+      "max_influences": 4,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "stretch": {
+      "pass": true,
+      "regions": {
+       "arms": {
+        "new": 4.594,
+        "bar": 8.857,
+        "old": 7.086
+       },
+       "head": {
+        "new": 3.788,
+        "bar": 11.35,
+        "old": 9.08
+       },
+       "feet": {
+        "new": 1.907,
+        "bar": 2.186,
+        "old": 1.749
+       },
+       "lower": {
+        "new": 4.051,
+        "bar": 4.424,
+        "old": 3.539
+       },
+       "torso": {
+        "new": 5.1,
+        "bar": 10.019,
+        "old": 8.015
+       }
+      },
+      "worst_clip": {
+       "arms": "cheer",
+       "head": "death",
+       "feet": "revive",
+       "lower": "sandbag",
+       "torso": "death"
+      },
+      "area_over_1_6": 0.0406,
+      "area_bar": 0.059,
+      "old_area": 0.039,
+      "clips": [
+       "back",
+       "carry",
+       "cheer",
+       "death",
+       "drive",
+       "grapnel",
+       "idle",
+       "jump",
+       "revive",
+       "sandbag",
+       "sent_packing",
+       "spyglass",
+       "stew",
+       "strafe_l",
+       "strafe_r",
+       "victory",
+       "walk"
+      ],
+      "clips_match": true,
+      "pass_vs_12": false,
+      "pass_vs_same_clips": true,
+      "bars_12": {
+       "arms": 7.754,
+       "head": 11.35,
+       "feet": 2.186,
+       "lower": 4.424,
+       "torso": 10.019,
+       "area": 0.059
+      },
+      "decided_by": {
+       "12-clip baseline": [
+        "clips_match False (17 clips vs the baseline's)"
+       ],
+       "same-clip baseline": [
+        "all terms under the bars"
+       ]
+      }
+     },
+     "hands": {
+      "pass": true,
+      "bones_max_diff": 0.0,
+      "centroid_off": {
+       "Left": 0.0116,
+       "Right": 0.0196
+      },
+      "bar": 0.03,
+      "glove_p90": {
+       "Left": 0.1994,
+       "Right": 0.2066
+      },
+      "old_glove_p90": {
+       "Left": 0.1989,
+       "Right": 0.1981
+      },
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "seams": {
+      "pass": true,
+      "max_open_m": 0.0,
+      "bar": 0.001,
+      "split_verts": 2099,
+      "old_max_open_m": 0.0,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     },
+     "move": {
+      "pass": true,
+      "region_max": {
+       "arms": 0.0935,
+       "head": 0.0362,
+       "feet": 0.1466,
+       "lower": 0.0336,
+       "torso": 0.0429
+      },
+      "bar": {
+       "arms": 0.1854,
+       "head": 0.1468,
+       "feet": 0.186,
+       "lower": 0.2602,
+       "torso": 0.2962
+      },
+      "bar_rule": "2.0 x the region's widest gap to the old rig + 0.03 m",
+      "worst": {
+       "arms": {
+        "rest_xyz": [
+         -0.624,
+         -0.007,
+         0.706
+        ],
+        "bone": "mixamorig:RightHandIndex3",
+        "gap_here": 0.0325
+       },
+       "head": {
+        "rest_xyz": [
+         -0.153,
+         0.168,
+         1.579
+        ],
+        "bone": "mixamorig:Head",
+        "gap_here": 0.0244
+       },
+       "feet": {
+        "rest_xyz": [
+         0.105,
+         -0.143,
+         0.1
+        ],
+        "bone": "mixamorig:LeftToeBase",
+        "gap_here": 0.0384
+       },
+       "lower": {
+        "rest_xyz": [
+         0.098,
+         0.008,
+         0.167
+        ],
+        "bone": "mixamorig:LeftLeg",
+        "gap_here": 0.0171
+       },
+       "torso": {
+        "rest_xyz": [
+         -0.287,
+         -0.086,
+         0.91
+        ],
+        "bone": "mixamorig:Spine",
+        "gap_here": 0.1257
+       }
+      },
+      "error": null,
+      "pass_vs_12": true,
+      "pass_vs_same_clips": true
+     }
+    },
+    "recolour": "showpiece Lab recolour (colour_gate.recolour, global Lab mean/std transfer from the concept) + rebake.swap_albedo; geometry byte-equal"
+   }
+  }
+ },
+ "held": {
+  "marine_cook": {
+   "md5": "9d5c78c5f0e5ebcf2c0759dac6c68cbd",
+   "source": "build/garment/marine_cook/body/s0/lever3_rc/marine_cook_body.glb",
+   "reason": "2026-11-24 ~20:30: held for tearing; body-mesh-3's marked LOOK shows the flank under the raised arm breaking into shards in cheer (a waist vertex rises 0.49 m with the arm); the stretch gate missed it, body-mesh-4 builds the motion gate and the arm-cut fix; head-chain clip top passes (0.011 m, md5 9d5c78c5)"
+  },
+  "smuggler_cook": {
+   "md5": "c0b784341d6e34a88194a18588c5468e",
+   "source": "build/garment/smuggler_cook/body/s1/lever2_tube06_rc/smuggler_cook_body.glb",
+   "reason": "clip-top gate FAIL on the head chain (design note 20:01): body-mesh-2 clip_top top_head 1.7152 m against 1.6621 m (5.3 cm, bar 5 cm) in defeated (md5 c0b78434)"
+  }
+ }
+}

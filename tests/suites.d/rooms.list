@@ -1,0 +1,9 @@
+# feature rooms: matchmaker, rooms and community (GAME_DESIGN 12, M7); D21 input pools first
+# rooms_host runs 3 Godot processes (a host and two rooms): "slow" keeps it out of --quick -j 2; run it with --only rooms_host -j 1
+# rooms_party and rooms_private (steps 3 and 4, feature rooms3) run 3 Godot processes too: "slow", run each with -j 1
+rooms_pool|300
+rooms_host|480|slow
+rooms_queue|120
+rooms_party|300|slow
+rooms_list|120
+rooms_private|420|slow

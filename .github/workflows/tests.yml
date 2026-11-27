@@ -1,0 +1,200 @@
+# The Toon Front test suite on GitHub-hosted runners (4 vCPU, no GPU), cut into jobs of about 10 minutes or less.
+#
+# Off until the repository variable TF_CI_ENABLED is "true" (Settings > Secrets and variables > Actions > Variables):
+# without it every job is skipped.
+#
+#   push to main, pull request   the --quick set (the suites tests/run_all.sh --quick runs)
+#   schedule, workflow_dispatch  the full set (dispatch can pick quick)
+#
+# tests/ci/plan.py cuts the run from tests/run_all.sh's own job lines; `tests/ci/plan.py --set full --estimate` prints
+# the jobs and the expected wall time. The private asset files come with the secret ASSETS_TOKEN (read access to the
+# asset repository, tools/fetch_assets.sh). A pull request from a fork gets no secrets: it runs without them, and the
+# suites in tests/ci/needs_assets.txt (all SKIP without the files) are left out.
+# Timing suites run in "timing" jobs that report and never fail the run; plan.py names the suites kept for a desktop.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      set:
+        description: Which suites
+        type: choice
+        options: [full, quick]
+        default: full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+  GODOT_SHA256: 7de56444b130b10af84d19c7e0cf63cf9e9937ee4ba94364c3b7dd114253ca21
+  TOON_FRONT_ROOT: ${{ github.workspace }}
+
+jobs:
+  plan:
+    if: vars.TF_CI_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      units: ${{ steps.plan.outputs.units }}
+      merges: ${{ steps.plan.outputs.merges }}
+      timing: ${{ steps.plan.outputs.timing }}
+      assets: ${{ steps.plan.outputs.assets }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: tests
+      - name: Plan
+        id: plan
+        env:
+          HAS_ASSETS: ${{ secrets.ASSETS_TOKEN != '' }}
+          EVENT: ${{ github.event_name }}
+          INPUT_SET: ${{ inputs.set }}
+        run: |
+          SET=quick
+          [ "$EVENT" = schedule ] && SET=full
+          [ "$EVENT" = workflow_dispatch ] && SET="${INPUT_SET:-full}"
+          FLAGS=""; [ "$HAS_ASSETS" = true ] || FLAGS="--no-assets"
+          python3 tests/ci/plan.py --set "$SET" $FLAGS --out-dir plan
+          python3 tests/ci/plan.py --set "$SET" $FLAGS --estimate | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "units=$(cat plan/units.json)"
+            echo "merges=$(cat plan/merges.json)"
+            echo "timing=$(cat plan/timing.json)"
+            echo "assets=$HAS_ASSETS"
+          } >> "$GITHUB_OUTPUT"
+
+  units:
+    needs: plan
+    if: needs.plan.outputs.units != '[]'
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.units) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/setup
+        with:
+          assets-token: ${{ needs.plan.outputs.assets == 'true' && secrets.ASSETS_TOKEN || '' }}
+      - name: Run
+        env:
+          KIND: ${{ matrix.kind }}
+          ID: ${{ matrix.id }}
+          ONLY: ${{ matrix.only }}
+          SCRIPT: ${{ matrix.script }}
+          TMO: ${{ matrix.tmo }}
+          ROLE: ${{ matrix.role }}
+          EXPECT: ${{ matrix.expect }}
+          COUNT: ${{ matrix.count }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          if [ "$KIND" = pack ]; then tests/ci/unit.sh pack "$ID" "$ONLY" 2
+          else tests/ci/unit.sh direct "$ID" "$SCRIPT" "$TMO" "$ROLE" "$EXPECT" "$COUNT" "$ARGS"; fi
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logs-${{ matrix.id }}
+          path: ci-logs/
+          retention-days: 14
+          if-no-files-found: warn
+
+  timing:
+    needs: plan
+    if: needs.plan.outputs.timing != '[]'
+    name: ${{ matrix.id }} (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.timing) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/setup
+        with:
+          assets-token: ${{ needs.plan.outputs.assets == 'true' && secrets.ASSETS_TOKEN || '' }}
+      - name: Run (alone, -j 1)
+        env:
+          ID: ${{ matrix.id }}
+          ONLY: ${{ matrix.only }}
+        run: tests/ci/unit.sh pack "$ID" "$ONLY" 1
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logs-${{ matrix.id }}
+          path: ci-logs/
+          retention-days: 14
+          if-no-files-found: warn
+
+  merges:
+    needs: [plan, units]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.merges != '[]' }}
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.merges) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/setup
+        with:
+          assets-token: ${{ needs.plan.outputs.assets == 'true' && secrets.ASSETS_TOKEN || '' }}
+      - name: The part logs of stage 1
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: logs-${{ matrix.group }}.*
+          path: ${{ runner.temp }}/rows
+          merge-multiple: true
+      - name: Merge and judge
+        env:
+          ROWS: ${{ runner.temp }}/rows
+          ID: ${{ matrix.id }}
+          SCRIPT: ${{ matrix.script }}
+          TMO: ${{ matrix.tmo }}
+          ARGS: ${{ matrix.args }}
+        run: |
+          rm -f "$ROWS/_exit.txt" "$ROWS/_import.log"
+          ls -l "$ROWS"
+          tests/ci/unit.sh direct "$ID" "$SCRIPT" "$TMO" judge "" 0 "$ARGS"
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: logs-${{ matrix.id }}
+          path: ci-logs/
+          retention-days: 14
+          if-no-files-found: warn
+
+  verdict:
+    needs: [plan, units, merges]
+    if: ${{ always() && needs.plan.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: One verdict (the check to require on a protected branch)
+        env:
+          PLAN: ${{ needs.plan.result }}
+          UNITS: ${{ needs.units.result }}
+          MERGES: ${{ needs.merges.result }}
+        run: |
+          echo "plan $PLAN, units $UNITS, merges $MERGES"
+          for r in "$PLAN" "$UNITS" "$MERGES"; do
+            case "$r" in success|skipped) ;; *) exit 1;; esac
+          done

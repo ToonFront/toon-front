@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PerkDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/perks/perk_def.gd" id="1_perk"]
+
+[resource]
+script = ExtResource("1_perk")
+id = &"fresh_powder"
+display_name = "Fresh Powder"
+blurb = "A kill refills the gun in your hands"
+tier = 3
+refill_on_kill = true

@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="MapLight" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/map_light.gd" id="1_light"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_cloud"]
+noise_type = 3
+seed = 41
+frequency = 0.006
+fractal_octaves = 4
+fractal_gain = 0.5
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0.3, 0.55, 0.9)
+colors = PackedColorArray(0.25, 0.25, 0.25, 1, 0.55, 0.56, 0.58, 1, 0.92, 0.93, 0.94, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cloud"]
+width = 1024
+height = 512
+seamless = true
+color_ramp = SubResource("Gradient_cloud")
+noise = SubResource("FastNoiseLite_cloud")
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fog"]
+sky_top_color = Color(0.4, 0.5, 0.64, 1)
+sky_horizon_color = Color(0.66, 0.73, 0.8, 1)
+sky_curve = 0.2
+sky_cover = SubResource("NoiseTexture2D_cloud")
+sky_cover_modulate = Color(0.9, 0.93, 0.96, 0.55)
+ground_bottom_color = Color(0.42, 0.5, 0.58, 1)
+ground_horizon_color = Color(0.66, 0.73, 0.8, 1)
+ground_curve = 0.05
+sun_angle_max = 40.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_fog"]
+sky_material = SubResource("ProceduralSkyMaterial_fog")
+
+[sub_resource type="Environment" id="Environment_fog"]
+background_mode = 2
+sky = SubResource("Sky_fog")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 0.62
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.0
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.7
+glow_strength = 0.95
+glow_bloom = 0.0
+glow_blend_mode = 0
+glow_hdr_threshold = 1.6
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.6, 0.68, 0.76, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.2
+fog_density = 0.88
+fog_aerial_perspective = 0.0
+fog_sky_affect = 0.85
+fog_depth_curve = 0.65
+fog_depth_begin = 10.0
+fog_depth_end = 140.0
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 1.0
+
+[resource]
+script = ExtResource("1_light")
+environment = SubResource("Environment_fog")
+sun_basis = Basis(-1, 0, 0, 0, 0.927184, 0.374607, 0, 0.374607, -0.927184)
+sun_color = Color(1, 0.9, 0.72, 1)
+sun_energy = 1.0
+shadow_max_distance = 26.0
+sun_elevation_range = Vector2(16, 30)
+sea_params = {
+"deep": Color(0.2, 0.31, 0.4, 1),
+"glint": Color(1, 0.96, 0.88, 1),
+"glint_energy": 1.4,
+"horizon": Color(0.62, 0.7, 0.77, 1),
+"mid": Color(0.28, 0.42, 0.48, 1),
+"shallow": Color(0.38, 0.52, 0.54, 1)
+}
+ground_params = {}

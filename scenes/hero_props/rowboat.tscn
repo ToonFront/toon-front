@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/props/rowboat/rowboat.glb" id="2_model"]
+
+[node name="Rowboat" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+paint = 0.25
+texture_soften = 0.35
+texture_saturation = 0.95
+texture_gamma = 1.0
+tint = Color(1.1, 0.98, 0.84, 1)
+contact_shadow = false
+palette_glow = 0.0
+collider_from = 2
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

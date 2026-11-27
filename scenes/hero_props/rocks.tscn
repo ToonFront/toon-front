@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/kit_piece.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://assets/props/rocks/rocks.glb" id="2_model"]
+
+[node name="Rocks" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1_piece")
+shade_fill = 0.32
+paint = 0.25
+texture_soften = 0.6
+texture_saturation = 0.9
+texture_gamma = 0.92
+contact_shadow = false
+palette_glow = 0.0
+collider_from = 2
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

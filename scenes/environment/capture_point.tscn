@@ -1,0 +1,84 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/capture_point.gd" id="1_capture"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_toon"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_zone"]
+height = 4.0
+radius = 7.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pole"]
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.93, 0.9, 0.82, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+material = SubResource("ShaderMaterial_pole")
+top_radius = 0.07
+bottom_radius = 0.09
+height = 8.0
+radial_segments = 10
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_base"]
+shader = ExtResource("2_toon")
+shader_parameter/albedo = Color(0.62, 0.58, 0.5, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+material = SubResource("ShaderMaterial_base")
+top_radius = 0.6
+bottom_radius = 0.85
+height = 0.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_finial"]
+material = SubResource("ShaderMaterial_pole")
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flag"]
+albedo_color = Color(0.7, 0.7, 0.7, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flag"]
+material = SubResource("StandardMaterial3D_flag")
+size = Vector3(1.8, 1.2, 0.05)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 7.36
+outer_radius = 7.5
+rings = 48
+ring_segments = 4
+
+[node name="CapturePoint" type="Node3D"]
+script = ExtResource("1_capture")
+
+[node name="Area3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 16
+collision_mask = 6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+shape = SubResource("CylinderShape3D_zone")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="PoleMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 0)
+mesh = SubResource("CylinderMesh_pole")
+
+[node name="Finial" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.36, 0)
+mesh = SubResource("SphereMesh_finial")
+
+[node name="FlagMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 2.5, 0)
+mesh = SubResource("BoxMesh_flag")
+
+[node name="ZoneRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.12, 0, 0, 0, 1, 0, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")

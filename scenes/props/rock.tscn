@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_toon"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rock"]
+size = Vector3(2, 1.7, 1.8)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rock"]
+shader = ExtResource("1_toon")
+shader_parameter/albedo = Color(0.66, 0.6, 0.52, 1)
+shader_parameter/ground_shade = 0.25
+shader_parameter/ground_shade_height = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_rock"]
+material = SubResource("ShaderMaterial_rock")
+radius = 1.25
+height = 2.1
+radial_segments = 7
+rings = 4
+
+[node name="Rock" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_rock")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.92, 0, 0.2, 0, 0.9, 0, -0.22, 0, 0.82, 0, 0, 0)
+mesh = SubResource("SphereMesh_rock")

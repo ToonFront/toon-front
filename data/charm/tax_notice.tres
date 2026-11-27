@@ -1,0 +1,28 @@
+[gd_resource type="Translation" format=3]
+
+[resource]
+locale = "en"
+messages = {
+"TAX_NOTICE_TITLE": "TAX NOTICE",
+"TAX_NOTICE_SIGNED": "By order of the Governor",
+"TAX_LINE_01": "A tax on biscuits dunked twice.",
+"TAX_LINE_02": "Stirring the wrong way: double tax.",
+"TAX_LINE_03": "A tax on the steam above your cup.",
+"TAX_LINE_04": "A tax on humming along with the kettle.",
+"TAX_LINE_05": "Milk in first: taxed. Milk in last: taxed.",
+"TAX_LINE_06": "A tax on each lump of sugar, by the lump.",
+"TAX_LINE_07": "Reading the leaves in your cup: taxed.",
+"TAX_LINE_08": "A tax on pouring tea from a great height.",
+"TAX_LINE_09": "A tax on the little finger, when raised.",
+"TAX_LINE_10": "Every teapot must wear a hat. Hat: taxed.",
+"TAX_LINE_11": "Second cups taxed. First cups: evidence.",
+"TAX_LINE_12": "A tax on saying \"lovely\" after a sip.",
+"TAX_LINE_13": "Every slurp is taxed. Sip quietly.",
+"TAX_LINE_14": "A tax on gulls who look at your tea.",
+"TAX_LINE_15": "A tax on this notice. You read it. Pay up.",
+"TAX_LINE_16": "Kettles are taxed by the whistle.",
+"TAX_LINE_17": "Cold tea: taxed. Hot tea: taxed hotter.",
+"TAX_LINE_18": "A tax on thinking about tea. Stop it.",
+"TAX_LINE_19": "A tax on dreaming of tea. Wake up and pay.",
+"TAX_LINE_20": "Tea cosies are taxed as tiny coats."
+}

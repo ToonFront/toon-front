@@ -1,0 +1,40 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+__pycache__/
+.env*
+!.env.example
+.godot/
+*.translation
+tests/reports/
+
+# Godot importer output: regenerated from the GLB and audio sources on first open
+*.import
+!assets/PROVENANCE.csv.import
+assets/**/*_kit_palette.png
+assets/characters/**/*_clean_albedo.jpg
+assets/characters/**/*_clean_normal.jpg
+assets/characters/**/*_clean_albedo.png
+assets/props/**/*_clean_albedo.png
+assets/props/**/*_clean_normal.png
+assets/weapons/**/*_clean_albedo.jpg
+assets/weapons/**/*_clean_normal.jpg
+assets/vehicles/**/*_clean_albedo.jpg
+assets/vehicles/**/*_clean_normal.jpg
+
+# Web export output (tools/web_build.sh makes it; Vercel serves it)
+build_web/
+.vercel/
+
+# The webrtc-native GDExtension (tools/fetch_webrtc.sh installs it): binaries, and the .gdextension that would make
+# Godot print an error at every start where the binaries are missing. WebSocket works without any of it.
+addons/webrtc_native/
+
+# tools/web_build.sh moves the extension here while it exports (and back when it ends)
+.webrtc_native.aside/
+
+# tests/ci/unit.sh output (CI uploads it; a local run leaves it in the tree)
+ci-logs/
