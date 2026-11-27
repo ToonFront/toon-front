@@ -11,6 +11,9 @@ extends Node
 #     NetServer.NEXT_MATCH_SECONDS after the end for those who stay: a client that has not tapped Stay
 #     CLIENT_MARGIN_S before that leaves the server and goes Home. Test switch `-- stay=1`: a scripted client taps Stay
 #     at every results step (tests/suites/net_session.gd).
+#   - the share card (lane clip; rubric D3; scripts/arc/share_card.gd): the Play of the Match's frame is grabbed as
+#     its replay passes the decisive instant, and once the replay ends the card shows under its button (a screen
+#     that draws nothing, or a match whose clip was not played, keeps the card unshown; `share_card()` builds it)
 # The screen's own nodes keep their names; this only adds nodes and sets texts.
 
 const AUTOPLAY_AFTER_S: float = 1.5
@@ -33,6 +36,11 @@ var autoplayed: bool = false
 var time_left: float = -1.0
 var stayed: bool = false
 var went_home: bool = false
+## The Play of the Match's frame, grabbed from the screen during its replay (null: not played, or nothing drawn)
+var share_frame: Texture2D = null
+var _grabbing := false # one grab per match: it renders the world once more, two frames later
+## The card shown on the results (a small copy of the 16:9 card), or null
+var share_preview: Control = null
 
 static func attach(main: Node, match_arc: MatchArc) -> ArcResults:
 	var over := main.get_node_or_null("GameOverScreen") as GameOverScreen
@@ -133,6 +141,7 @@ func _fit() -> void:
 		panel.offset_bottom = need / 2.0
 
 func _process(delta: float) -> void:
+	_grab_frame()
 	if time_left < 0.0 or stayed or went_home:
 		return
 	if arc.is_client() or screen.visible:
@@ -206,4 +215,41 @@ func play_potm() -> bool:
 		_pick_potm()
 	var played := PlayOfMatch.play(_replay(), potm)
 	autoplayed = autoplayed or played
+	if played and not _replay().ended.is_connected(_show_card):
+		_replay().ended.connect(_show_card)
 	return played
+
+# ---- the share card (lane clip) -----------------------------------------------------------------------
+
+## The share card of this match's Play of the Match in `layout` ("wide" 16:9 or "phone"), with the grabbed frame;
+## null when there is no Play of the Match
+func share_card(layout: String = "wide") -> ShareCard:
+	var s := ShareCard.spec(potm)
+	return ShareCard.make(s, layout, share_frame) if not s.is_empty() else null
+
+func _grab_frame() -> void:
+	var replay := _replay()
+	if share_frame or _grabbing or potm.is_empty() or replay == null or not replay.active or replay.replay == null:
+		return
+	# the gag in flight (ShareCardMoment: the victim's body out of the KO puff), else the moment's own key time
+	var moment := ShareCardMoment.of(replay)
+	if (moment.ready() if moment else replay.replay.time >= float(potm["key_time"])):
+		_grabbing = true
+		share_frame = await ShareCard.grab(get_viewport(), moment.target() if moment else {})
+
+func _show_card(_skipped: bool = false) -> void:
+	var rows := _rows()
+	if share_frame == null or rows == null or potm_button == null:
+		return
+	if share_preview:
+		share_preview.queue_free()
+	var card := share_card("wide")
+	share_preview = Control.new()
+	share_preview.name = "ShareCardPreview"
+	share_preview.custom_minimum_size = Vector2(ShareCard.SIZES["wide"]) * 0.25
+	share_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.scale = Vector2(0.25, 0.25)
+	share_preview.add_child(card)
+	rows.add_child(share_preview)
+	rows.move_child(share_preview, potm_button.get_index() + 1)
+	_fit()

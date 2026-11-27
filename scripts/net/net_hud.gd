@@ -17,7 +17,7 @@ var _client: NetClient = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ping_label.position = Vector2(14.0, 8.0)
 	ping_label.add_theme_font_size_override("font_size", 15)

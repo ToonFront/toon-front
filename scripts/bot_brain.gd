@@ -219,6 +219,9 @@ func pick_target() -> BaseCharacter:
 		if other == _alert_source:
 			score += 5.0
 		score += (1.0 - other.health_component.current_hp / other.health_component.max_hp) * 4.0
+		var weight := TargetWeight.of(other) # 1.0 but for the beginner room's newcomer (scripts/story/target_weight.gd)
+		if weight < 1.0 and other != _alert_source:
+			score -= (1.0 - weight) * TargetWeight.BEHIND_M
 		if score > best_score:
 			best_score = score
 			best = other

@@ -22,8 +22,13 @@ extends RefCounted
 #   END      [t, END, winner is blue]
 #   SPAWN    [t, SPAWN, unit, team, name]
 #   LEAVE    [t, LEAVE, unit]
+#   DEED     [t, DEED, unit, deed id, ladder step, bank line id, {slot: closed fact}]  the commander's deed line for the
+#            listener's own deed (CommanderVoice.deed_line, lane clip): ids and facts only, the clip scorer's caption
+#   ROLE     [t, ROLE, unit, role id, kill t]  the victim's role at a gag kill (lane clip: the clip's yelp slot), bound to
+#            its KILL by unit and kill time (role_of_kill). DEED and ROLE are new kinds only: no existing record changed,
+#            so VERSION stays 1 (a base replay has none of them and reads as no line, no yelp; an old reader skips them)
 
-enum Kind { SHOT, DAMAGE, KILL, RESPAWN, FLAG, TICKETS, END, SPAWN, LEAVE }
+enum Kind { SHOT, DAMAGE, KILL, RESPAWN, FLAG, TICKETS, END, SPAWN, LEAVE, DEED, ROLE }
 
 const MAGIC := "TFRP"
 const VERSION: int = 1
@@ -189,6 +194,13 @@ static func gag_of_kill(e: Array) -> StringName:
 
 static func accent_of_kill(e: Array) -> StringName:
 	return StringName(str(e[KILL_GAG + 1])) if e.size() > KILL_GAG + 1 else &""
+
+## The victim's role at this KILL (its ROLE event, lane clip: the yelp slot); &"" when none was recorded
+func role_of_kill(e: Array) -> StringName:
+	for r: Array in events:
+		if r[1] == Kind.ROLE and r.size() > 4 and int(r[2]) == int(e[2]) and is_equal_approx(float(r[4]), float(e[0])):
+			return StringName(str(r[3]))
+	return &""
 
 func events_of(kind: Kind) -> Array:
 	return events.filter(func(e: Array) -> bool: return e[1] == kind)

@@ -72,6 +72,7 @@ func play(clip: ReplayRecording = null, focus: Dictionary = {}, line: String = "
 	replay = ReplayPlayer.new()
 	replay.name = "Replay"
 	add_child(replay)
+	KillmarkReplay.attach(replay, int(hero["id"])) # the kill confirm for the followed unit's kills (lane killmark)
 	replay.play(rec, rec.start_time(), rec.end_time())
 	camera = ReplayCamera.new()
 	add_child(camera)

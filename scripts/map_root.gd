@@ -33,7 +33,7 @@ func _ready() -> void:
 	# (A kit building's footprint is its child and so under the region: the bake cuts it out.)
 	_bake_navigation()
 	var ambience := AudioStreamPlayer.new()
-	var loop := SEA_LOOP.duplicate() as AudioStreamWAV
+	var loop := SEA_LOOP as AudioStreamWAV # one stream for every match: each copy made its own web AudioBuffer (lane websoak)
 	if loop:
 		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		loop.loop_end = int(loop.get_length() * loop.mix_rate)

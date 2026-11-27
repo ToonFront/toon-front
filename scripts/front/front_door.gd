@@ -147,6 +147,7 @@ static func attach(main: Node) -> void:
 	if beginner:
 		BeginnerRoom.install(main)
 	FrontMatch.attach(main, beginner)
+	StoryLayer.attach(main) # lane story: the opening fly-in, the controls card, the next map read early (scripts/story/)
 
 static func _leave_server(tree: SceneTree) -> void:
 	var client := tree.root.get_node_or_null("NetClient") as NetClient
@@ -162,6 +163,7 @@ func _build() -> void:
 	back.color = Color(0.05, 0.11, 0.17)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
+	StoryTitle.attach(self) # lane story: the title is Commodore Puddifoot's bath (scripts/story/story_title.gd)
 	var rows := VBoxContainer.new()
 	rows.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	rows.custom_minimum_size = Vector2(560.0, 0.0)

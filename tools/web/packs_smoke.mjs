@@ -96,7 +96,7 @@ await S('Network.enable');
 await S('Network.setCacheDisabled', { cacheDisabled: false });
 if (MBIT > 0) await S('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: (MBIT * 1e6) / 8, uploadThroughput: (MBIT * 1e6) / 8 });
 await S('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
-await S('Page.navigate', { url: `${server.url}/index.html` });
+await S('Page.navigate', { url: `${server.url}/index.html?offline=1` }); // offline=1: the door never pings the public server
 for (let i = 0; i < 1500 && !result.steps.first_frame_s; i++) { // up to 5 minutes on a loaded machine
   await sleep(0.2);
   if (await evaluate("document.getElementById('status') === null")) result.steps.first_frame_s = now();

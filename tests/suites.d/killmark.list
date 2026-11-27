@@ -1,0 +1,4 @@
+# lane killmark: the kill confirm reads at once as "I got him" (tests/suites/killmark.gd; online: killmark_net.gd)
+killmark|420
+killmark_net|240
+killmark_anchors|300

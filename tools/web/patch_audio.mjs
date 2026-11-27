@@ -17,6 +17,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// patch 7: the sample table's budget (PCM bytes: float32, a channel) and how long a sound must be silent to be dropped
+export const SAMPLE_BUDGET_BYTES = 32 * 1048576, SAMPLE_IDLE_MS = 5000;
 // exported for tools/web/audio_mono_check.mjs, which runs the mono patch's own code
 export const PATCHES = [
   ['one buffer per sound', 'getAudioBuffer(){return this._duplicateAudioBuffer()}', 'getAudioBuffer(){return this._audioBuffer}'],
@@ -34,6 +36,16 @@ export const PATCHES = [
   ['sources connect to the up-mix', 'getInputNode(){return this._channelSplitter}', 'getInputNode(){return this._upmix}'],
   ['clear frees the up-mix', 'clear(){this._bus=null;this._channelSplitter.disconnect();',
     'clear(){this._bus=null;this._upmix.disconnect();this._upmix=null;this._channelSplitter.disconnect();'],
+  // 7 (lane websoak, 2026-11-27): Godot 4.3 never unregisters a sample, so every AudioStream INSTANCE ever played keeps
+  // its AudioBuffer for the session (a gibberish voice line is a new AudioStreamWAV each time; map_root.gd duplicates the
+  // sea loop for each match): 54 -> 139 buffers, 23.7 -> 94.7 MB in a 30 minute desktop session, a straight line.
+  // Registering a sound now trims the table to SAMPLE_BUDGET_BYTES, least recently heard first. Never dropped: a sound
+  // that plays or is paused (a SampleNode holds its id), one heard or registered in the last SAMPLE_IDLE_MS, the one
+  // being registered. The engine asks this table before each play (godot_audio_sample_stream_is_registered), so a
+  // dropped sound is registered again when it is next played. tools/leak/audio_evict_check.mjs runs both versions.
+  ['a sound not heard for a while gives its buffer back',
+    'static getSample(id){if(!GodotAudio.samples.has(id)){throw new ReferenceError(`Could not find sample "${id}"`)}return GodotAudio.samples.get(id)}static getSampleOrNull(id){return GodotAudio.samples.get(id)??null}static create(params,options={}){const sample=new GodotAudio.Sample(params,options);GodotAudio.samples.set(params.id,sample);return sample}',
+    `static getSample(id){if(!GodotAudio.samples.has(id)){throw new ReferenceError(\`Could not find sample "\${id}"\`)}const tfS=GodotAudio.samples.get(id);tfS.tfUsed=performance.now();return tfS}static getSampleOrNull(id){return GodotAudio.samples.get(id)??null}static tfTrim(keep){const size=s=>{const b=s._audioBuffer;return b?b.length*b.numberOfChannels*4:0};let total=0;for(const s of GodotAudio.samples.values())total+=size(s);if(total<=${SAMPLE_BUDGET_BYTES})return;const now=performance.now(),busy=new Set;for(const n of GodotAudio.sampleNodes.values())busy.add(n.streamObjectId);const idle=[...GodotAudio.samples.values()].filter(s=>s!==keep&&!busy.has(s.id)&&now-(s.tfUsed||0)>=${SAMPLE_IDLE_MS}).sort((a,b)=>(a.tfUsed||0)-(b.tfUsed||0));for(const s of idle){if(total<=${SAMPLE_BUDGET_BYTES})break;total-=size(s);s.clear()}}static create(params,options={}){const sample=new GodotAudio.Sample(params,options);sample.tfUsed=performance.now();GodotAudio.samples.set(params.id,sample);GodotAudio.Sample.tfTrim(sample);return sample}`],
 ];
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 const file = process.argv[2];

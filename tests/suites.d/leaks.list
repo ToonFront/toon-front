@@ -1,3 +1,4 @@
 leak_soak|600
 leak_fixes|120
 leak_soak_long|1900|slow
+leak_lost|150

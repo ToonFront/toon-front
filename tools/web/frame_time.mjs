@@ -52,7 +52,9 @@ const UA = {
 if (!existsSync(join(DIR, 'index.html'))) { console.error(`frame_time: no ${DIR}/index.html`); process.exit(2); }
 
 const server = await serveBuild(DIR);
-const url = `${server.url}/index.html${args.query ? `?${args.query}` : ''}`; // --query 'server=ws://127.0.0.1:9080&transport=ws': an online match
+// a page that names no server plays offline: the door's wake ping would go to the project's public server (lane websoak, 2026-11-27)
+const pageQuery = /(^|&)(server|offline)=/.test(String(args.query || '')) ? args.query : [args.query, 'offline=1'].filter((q) => q && q !== '1').join('&');
+const url = `${server.url}/index.html?${pageQuery}`; // --query 'server=ws://127.0.0.1:9080&transport=ws': an online match
 
 const profile = mkdtempSync(join(tmpdir(), 'tf-frametime-'));
 const chrome = spawn(CHROME, ['--headless=new', ...CHROME_GL, '--no-first-run', '--no-default-browser-check',

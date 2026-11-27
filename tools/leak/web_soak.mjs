@@ -8,7 +8,16 @@
 // Nothing leaves the machine; the run stops itself when a renderer passes 3 GB (--kill-mb).
 //
 //   node tools/leak/web_soak.mjs --dir <build_web> [--device phone] [--minutes 10] [--cap 150] [--audio stream]
-//        [--server ws://127.0.0.1:PORT] [--out result.json] [--heap-sample 16384]
+//        [--server ws://127.0.0.1:PORT] [--out result.json] [--heap-sample 16384] [--cpu 4] [--map cove]
+//        [--via door|stay|mix] [--plant js,gl,audio,nodes,slow] [--sample-s 10] [--min-matches 2]
+// Lane websoak (2026-11-27): the long session. One tab plays match after match (the driver's via= and, online, the
+// game's own stay=1). Every --sample-s it also records the frame time of that window (rAF to rAF, and the work inside
+// the callback: p50, p95), the live AudioBuffers (a FinalizationRegistry counts the ones the GC took back) and the GL
+// programs. Between matches (the door, or the results step) it takes one "gap" sample after a forced GC: the level
+// (each gap row also carries kinds: the AudioBuffers made so far by channels x frames @ rate, so two gaps name the
+// sounds a later match decoded again; every row carries load1, this machine's load, to read a slow window against).
+// the bars compare from match to match. --cpu N slows the page's CPU (default 4 on --device phone, as an S22-class
+// phone against this machine). The page can only resolve 127.0.0.1: a soak never reaches the live server or site.
 // --bare: the control. No page hooks (wasm, AudioBuffer, WebGL), no Runtime.enable (no console messages held for
 // CDP), no 5 s sampler: only a forced GC and Runtime.getHeapUsage every 2 min, a slope in MB/min, exit 0. It separates
 // the game and the engine glue from this tool's own retainers.
@@ -24,7 +33,7 @@
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
+import { loadavg, tmpdir } from 'node:os';
 import { serveBuild } from '../web/serve.mjs';
 import { score } from './web_soak_bars.mjs';
 
@@ -39,14 +48,18 @@ const MINUTES = Number(args.minutes || 10);
 const AUDIO = args.audio || 'sample';
 const KILL_MB = Number(args['kill-mb'] || 3072);
 const UA = PHONE ? 'Mozilla/5.0 (Linux; Android 14; SM-S906B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' : null;
-const query = ['soak=1', `cap_s=${args.cap || 150}`, `soak_audio=${AUDIO}`].concat(args.server ? [`server=${args.server}`, 'transport=ws', 'door=1'] : []).join('&');
+const CPU = Number(args.cpu || (PHONE ? 4 : 1));
+const SAMPLE_S = Number(args['sample-s'] || 10);
+const MAP = args.map || 'cove';
+const query = ['soak=1', `cap_s=${args.cap || 150}`, `soak_audio=${AUDIO}`, `via=${args.via || 'mix'}`, `map=${MAP}`].concat(args.plant ? [`plant=${args.plant}`] : [])
+  .concat(args.server ? [`server=${args.server}`, 'transport=ws', 'door=1', 'stay=1'] : ['offline=1']).join('&');
 
 const server = await serveBuild(DIR);
 const profile = mkdtempSync(join(tmpdir(), 'tf-leaksoak-'));
 const chrome = spawn(process.env.CHROME || 'google-chrome', ['--headless=new', ...(process.env.CHROME_GL || '--use-angle=vulkan --ignore-gpu-blocklist --enable-gpu').split(' '),
   '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync',
   '--disable-default-apps', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${profile}`, `--window-size=${W},${H}`,
-  '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost', '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wsUrl = await new Promise((ok, fail) => {
   let buf = '';
   chrome.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
@@ -59,8 +72,8 @@ await new Promise((ok) => ws.addEventListener('open', ok));
 let nextId = 1, crashed = false;
 const pending = new Map();
 const engine = []; // [t_s, phase, n, {objects, nodes, orphans, resources, static_mb}]
-const consoleTail = [];
-let phase = 'door', n = 0;
+const consoleTail = [], rescues = []; // rescues: the driver left a dead online match by the door (lost, stalled)
+let phase = 'door', n = 0, map = '', phaseAt = Date.now(), gapDone = false;
 ws.addEventListener('message', (ev) => {
   const msg = JSON.parse(ev.data);
   if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
@@ -68,9 +81,13 @@ ws.addEventListener('message', (ev) => {
   if (msg.method !== 'Runtime.consoleAPICalled') return;
   const line = msg.params.args.map((a) => a.value ?? '').join(' ');
   consoleTail.push(line); if (consoleTail.length > 40) consoleTail.shift();
+  const rs = line.match(/\[leaksoak\] rescue kind=(\w+) n=(\d+)/);
+  if (rs) rescues.push({ t: Math.round((Date.now() - t0) / 100) / 10, kind: rs[1], n: Number(rs[2]) });
   const m = line.match(/\[leaksoak\] (?:t=[\d.]+ )?phase=(\w+) n=(\d+)(.*)/);
   if (!m) return;
+  if (m[1] !== phase || Number(m[2]) !== n) { phaseAt = Date.now(); gapDone = false; }
   phase = m[1]; n = Number(m[2]);
+  const mm = m[3].match(/ map=(\w+)/); if (mm) map = mm[1];
   const kv = Object.fromEntries([...m[3].matchAll(/(\w+)=([\d.]+)/g)].map((x) => [x[1], Number(x[2])]));
   if ('objects' in kv) engine.push([Math.round((Date.now() - t0) / 100) / 10, phase, n, kv]);
 });
@@ -94,13 +111,31 @@ if (PHONE) {
   await S('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 8 })" });
 }
 if (!BARE) await S('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
-  const ls = window.__ls = { mem: null, audio: 0, audio_bytes: 0, gl: {} };
+  const ls = window.__ls = { mem: null, audio: 0, audio_bytes: 0, audio_live: 0, audio_live_bytes: 0, audio_kinds: {}, gl: {}, ft: [], fw: [] };
+  // every frame: the interval from the frame before, and the work inside the callbacks of that frame
+  const raf = window.requestAnimationFrame.bind(window);
+  let lastT = 0;
+  window.requestAnimationFrame = (cb) => raf((t) => {
+    const s = performance.now(); cb(t); const w = performance.now() - s;
+    if (t === lastT) { if (ls.fw.length) ls.fw[ls.fw.length - 1] += w; return; }
+    if (lastT && ls.ft.length < 6000) { ls.ft.push(Math.round((t - lastT) * 10) / 10); ls.fw.push(w); }
+    lastT = t;
+  });
+  // every AudioBuffer made, and the ones still alive (the registry's callback runs after the GC took one back)
+  const gone = new FinalizationRegistry((b) => { ls.audio_live--; ls.audio_live_bytes -= b; });
+  const seen = (buf) => {
+    if (!buf || typeof buf.length !== 'number') return buf;
+    const bytes = buf.numberOfChannels * buf.length * 4, k = buf.numberOfChannels + 'x' + buf.length + '@' + buf.sampleRate;
+    ls.audio++; ls.audio_bytes += bytes; ls.audio_live++; ls.audio_live_bytes += bytes; ls.audio_kinds[k] = (ls.audio_kinds[k] || 0) + 1;
+    gone.register(buf, bytes); return buf;
+  };
   const keep = (r) => { const i = r.instance || r; if (i.exports && i.exports.memory) ls.mem = i.exports.memory; return r; };
   for (const f of ['instantiate', 'instantiateStreaming']) { const o = WebAssembly[f]; WebAssembly[f] = function (...a) { return o.apply(this, a).then(keep); }; }
   const cb = BaseAudioContext.prototype.createBuffer;
-  BaseAudioContext.prototype.createBuffer = function (ch, len, rate) { ls.audio++; ls.audio_bytes += ch * len * 4; return cb.call(this, ch, len, rate); };
+  BaseAudioContext.prototype.createBuffer = function (ch, len, rate) { return seen(cb.call(this, ch, len, rate)); };
   const da = BaseAudioContext.prototype.decodeAudioData;
-  BaseAudioContext.prototype.decodeAudioData = function (...a) { ls.audio++; return da.apply(this, a); };
+  BaseAudioContext.prototype.decodeAudioData = function (...a) { const p = da.apply(this, a); p.then(seen, () => {}); return p; };
+  window.AudioBuffer = new Proxy(window.AudioBuffer, { construct: (T, a) => seen(new T(...a)) });
   for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
     if (!C) continue;
     for (const kind of ['Texture', 'Buffer', 'Framebuffer', 'Renderbuffer', 'Program', 'Shader', 'VertexArray', 'Query', 'Sampler', 'Sync']) {
@@ -163,17 +198,27 @@ const procs = () => {
   }
   return out;
 };
+if (CPU > 1) await S('Emulation.setCPUThrottlingRate', { rate: CPU });
 const series = []; // {t, phase, n, ...counters}
+const pct = (xs, q) => { if (!xs.length) return 0; const a = [...xs].sort((x, y) => x - y); return Math.round(a[Math.min(a.length - 1, Math.floor(q * a.length))] * 100) / 100; };
+const perMatch = new Map(); // n -> {map, ft, fw, win: [[ft_p95, fw_p95]]}: the frames of each match after its first 20 s
 let over = null;
-const sample = async () => {
-  const ls = await evaluate('[window.__ls.mem ? window.__ls.mem.buffer.byteLength : 0, window.__ls.audio, window.__ls.audio_bytes, window.__ls.gl]');
+const sample = async (gap = false) => {
+  const ls = await evaluate(`(() => { const l = window.__ls, f = [l.ft, l.fw]; l.ft = []; l.fw = [];
+    return [l.mem ? l.mem.buffer.byteLength : 0, l.audio, l.audio_bytes, l.gl, l.audio_live, l.audio_live_bytes, Object.keys(l.audio_kinds).length, f[0], f[1], ${gap ? '{ ...l.audio_kinds }' : 'null'}]; })()`);
+  const ft = ls[7] || [], fw = ls[8] || [];
+  if (phase === 'match' && !gap && Date.now() - phaseAt >= 20000 + SAMPLE_S * 1000 && ft.length) {
+    const pm = perMatch.get(n) || { map, ft: [], fw: [], win: [] };
+    pm.ft.push(...ft); pm.fw.push(...fw); pm.win.push([pct(ft, 0.95), pct(fw, 0.95)]); perMatch.set(n, pm);
+  }
   const heap = await S('Runtime.getHeapUsage');
   const dom = await S('Memory.getDOMCounters');
   const ps = procs().filter((p) => p.type === 'renderer');
   const rss = ps.reduce((m, p) => Math.max(m, p.rss), 0), anon = ps.reduce((m, p) => Math.max(m, p.anon), 0);
   if (MB(rss) > KILL_MB) over = MB(rss);
   const gl = ls[3] || {};
-  series.push({ t: Math.round((Date.now() - t0) / 100) / 10, phase, n, wasm_mb: MB(ls[0]), js_used_mb: MB(heap.usedSize), js_backing_mb: MB(heap.backingStorageSize || 0),
+  series.push({ t: Math.round((Date.now() - t0) / 100) / 10, phase, n, map, ...(gap ? { gap: true, kinds: ls[9] || {} } : {}), load1: loadavg()[0] ? Math.round(loadavg()[0] * 10) / 10 : 0, frames: ft.length, ft_p50: pct(ft, 0.5), ft_p95: pct(ft, 0.95), fw_p50: pct(fw, 0.5), fw_p95: pct(fw, 0.95),
+    audio_live: ls[4], audio_live_mb: MB(ls[5]), audio_distinct: ls[6], gl_programs: gl.Program || 0, wasm_mb: MB(ls[0]), js_used_mb: MB(heap.usedSize), js_backing_mb: MB(heap.backingStorageSize || 0),
     renderer_rss_mb: MB(rss), renderer_anon_mb: MB(anon), audio_buffers: ls[1], audio_pcm_mb: MB(ls[2]),
     gl_objects: Object.values(gl).reduce((a, b) => a + b, 0), gl_textures: gl.Texture || 0, gl_buffers: gl.Buffer || 0,
     dom_nodes: dom.nodes, js_listeners: dom.jsEventListeners });
@@ -202,13 +247,27 @@ if (BARE) {
   done(crashed ? 4 : 0);
 }
 const end = Date.now() + MINUTES * 60000;
+await S('HeapProfiler.enable');
+let lastSample = 0;
 while (Date.now() < end && !crashed && over === null) {
-  try { await sample(); } catch { if (crashed) break; }
-  await new Promise((ok) => setTimeout(ok, 5000));
+  // between matches, once per door or results step, after it settled: a forced GC, then the gap sample
+  const settle = phase === 'door' ? 7000 : phase === 'results' ? 5000 : 0;
+  try {
+    if (settle && n > 0 && !gapDone && Date.now() - phaseAt >= settle) {
+      const at = [phase, n];
+      await S('HeapProfiler.collectGarbage'); await new Promise((ok) => setTimeout(ok, 300));
+      if (phase === at[0] && n === at[1]) { await sample(true); gapDone = true; lastSample = Date.now(); }
+    } else if (Date.now() - lastSample >= SAMPLE_S * 1000) { lastSample = Date.now(); await sample(); }
+  } catch { if (crashed) break; }
+  await new Promise((ok) => setTimeout(ok, 500));
 }
-try { await S('HeapProfiler.enable'); await S('HeapProfiler.collectGarbage'); phase += '_gc'; await sample(); } catch {}
+try { await S('HeapProfiler.collectGarbage'); phase += '_gc'; await sample(); } catch {}
+const audioKinds = await evaluate('Object.entries(window.__ls.audio_kinds).sort((a, b) => b[1] - a[1]).slice(0, 12)').catch(() => []);
+const med = (xs) => pct(xs, 0.5);
+const frames = [...perMatch.entries()].map(([k, pm]) => ({ n: k, map: pm.map, frames: pm.ft.length, ft_p50: pct(pm.ft, 0.5), ft_p95: pct(pm.ft, 0.95), fw_p50: pct(pm.fw, 0.5), fw_p95: pct(pm.fw, 0.95),
+  ft_p95_med: med(pm.win.map((w) => w[0])), fw_p95_med: med(pm.win.map((w) => w[1])), windows: pm.win.length }));
 if (args['heap-sample']) await heapReport().catch((e) => console.error('web_soak: heap report: ' + e.message));
 
-const { result, code } = score({ series, engine, args, dir: DIR, device: PHONE ? 'phone' : 'desktop', audio: AUDIO, minutes: MINUTES, first, over, crashed });
+const { result, code } = score({ series, engine, frames, audio_kinds: audioKinds, cpu: CPU, args, dir: DIR, device: PHONE ? 'phone' : 'desktop', audio: AUDIO, minutes: MINUTES, first, over, crashed, rescues });
 if (args.out) writeFileSync(args.out, JSON.stringify(result, null, 1) + '\n');
 done(code);

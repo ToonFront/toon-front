@@ -45,7 +45,7 @@ try {
     if (msg.method === "Log.entryAdded") lines.push(`${msg.params.entry.level}: ${msg.params.entry.text} ${msg.params.entry.url ?? ""}`);
   };
   await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable");
-  await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html` });
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html?offline=1` }); // offline=1: the door never pings the public server
   await sleep(seconds * 1000);
   const shot = await send("Page.captureScreenshot", { format: "png" });
   await writeFile(out, Buffer.from(shot.data, "base64"));

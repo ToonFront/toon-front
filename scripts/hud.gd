@@ -202,8 +202,7 @@ func _on_flag_ownership_changed(new_owner: CapturePoint.OwnerTeam, old_owner: Ca
 func _on_unit_killed(victim: BaseCharacter, killer: BaseCharacter, is_headshot: bool) -> void:
 	kill_feed.add_kill(victim, killer, is_headshot)
 	if killer != null and killer == _player:
-		_play_event(SFX_KILL)
-		kill_marker.flash()
+		kill_marker.flash(is_headshot) # its own sound, ring and word (lane killmark)
 
 func _on_unit_respawned(unit: BaseCharacter) -> void:
 	if unit == _player:

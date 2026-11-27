@@ -163,6 +163,9 @@ var _body_nodes: Array[MeshInstance3D] = []
 var _body_material: StandardMaterial3D = null
 var _last: Dictionary = {} # victim instance id -> {gag, accent, dir} of its last kill (the killcam flies it again)
 var _eye := Vector3.INF
+## The lens the gag is sized for when it is not the viewport's camera (lane clip: the share card's camera while it takes
+## its picture); null: the viewport's camera
+var eye_camera: Camera3D = null
 var _fx_mm: MultiMesh = null
 var _players: Array[AudioStreamPlayer3D] = []
 var _next_player: int = 0
@@ -439,8 +442,13 @@ static func fx_now(x: Dictionary) -> Vector2:
 		return Vector2(float(x.r1) * sin(pop * PI * 0.5) * (1.0 + 0.15 * sin(pop * PI)) * (1.0 - 0.3 * fade), float(x.alpha) * (1.0 - fade))
 	return Vector2(lerpf(float(x.r0), float(x.r1), sqrt(k)), float(x.alpha) * (1.0 - k * k))
 
+## Draws the gag now for `cam` (null: the viewport's camera again)
+func draw_for(cam: Camera3D) -> void:
+	eye_camera = cam
+	_draw()
+
 func _draw() -> void:
-	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var camera := eye_camera if is_instance_valid(eye_camera) else (get_viewport().get_camera_3d() if is_inside_tree() else null)
 	_eye = camera.global_position if camera else Vector3.INF
 	var flying := {}
 	for f in flights:

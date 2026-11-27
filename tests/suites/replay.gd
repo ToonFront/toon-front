@@ -237,10 +237,14 @@ func _check_style(replay: ReplayPlayer, rec: ReplayRecording, from: float, to: f
 	var k := 0
 	var crowd := {"share": 0.0, "unit": "", "gap": INF, "blocked": 0, "frames": 0, "walled": 0, "still_run": 0, "longest_still": 0}
 	var last_xform := Transform3D()
+	var hero_seen_at := -INF # the last time the hero was on screen
+	var cuts := 0
 	while replay.time < t1 - 0.0001:
 		var before := replay.time
 		replay.advance(1.0 / 60.0)
 		cam.frame(1.0 / 60.0)
+		if cam.sees(cam.hero_probe(replay.puppet(hero_id)))["on_screen"]:
+			hero_seen_at = replay.time
 		lowest = minf(lowest, cam.global_position.y - Terrain.height(cam.global_position.x, cam.global_position.z))
 		var c := cam.crowding()
 		crowd["frames"] += 1
@@ -259,11 +263,15 @@ func _check_style(replay: ReplayPlayer, rec: ReplayRecording, from: float, to: f
 		while k < hero_kills.size() and before < float(hero_kills[k][0]) + 0.0001 and replay.time >= float(hero_kills[k][0]) - 0.0001:
 			var on_hero: bool = cam.sees(cam.hero_probe(replay.puppet(hero_id)))["on_screen"]
 			var on_victim: bool = cam.sees(replay.puppet(hero_kills[k][1]).global_position + Vector3(0.0, 0.8, 0.0))["on_screen"]
-			framed += int(on_hero and on_victim)
-			if not (on_hero and on_victim):
+			# lane replaycam, main's ruling 2026-11-27: a kill shows the victim. With no two-shot (a wall behind the
+			# hero) the lens cuts to the victim: then the victim at the kill, and the hero in the second before it
+			var kill_ok := on_hero and on_victim if cam.two_shot else on_victim and hero_seen_at >= float(hero_kills[k][0]) - 1.0
+			framed += int(kill_ok)
+			cuts += int(cam.victim_cut)
+			if not kill_ok:
 				var hb := replay.puppet(hero_id)
-				detail += "kill at %.1f: hero %s victim %s (%s, %.1f m, hero %.1f m from the lens, alive %s); " % [hero_kills[k][0], on_hero, on_victim, hero_kills[k][3], hero_kills[k][4],
-					cam.global_position.distance_to(hb.global_position), not hb.health_component.is_dead]
+				detail += "kill at %.1f: hero %s victim %s two-shot %s cut %s, hero last seen %.2f s before (%s, %.1f m, hero %.1f m from the lens, alive %s); " % [hero_kills[k][0], on_hero, on_victim, cam.two_shot, cam.victim_cut,
+					float(hero_kills[k][0]) - hero_seen_at, hero_kills[k][3], hero_kills[k][4], cam.global_position.distance_to(hb.global_position), not hb.health_component.is_dead]
 			k += 1
 	cam.queue_free()
 	var shape := "vertical" if vertical else "landscape"
@@ -274,8 +282,8 @@ func _check_style(replay: ReplayPlayer, rec: ReplayRecording, from: float, to: f
 		crowd["gap"] >= ReplayCamera.UNIT_GAP_M and crowd["share"] <= ReplayCamera.CROWD_SHARE and crowd["blocked"] <= crowd["frames"] * 0.05,
 		"nearest body %.2f m, worst share %.1f %% (%s), hero blocked in %d of %d frames" % [crowd["gap"], crowd["share"] * 100.0, crowd["unit"], crowd["blocked"], crowd["frames"]])
 	metric("camera_%s_%s_kills_framed" % [style, "vertical" if vertical else "landscape"], framed / maxf(1.0, hero_kills.size()))
-	check("camera style %s, %s frame: the hero and the victim are on screen at each of the hero's %d kills, and it stays above the ground" % [style, "vertical" if vertical else "landscape", hero_kills.size()],
-		k == hero_kills.size() and framed == hero_kills.size() and lowest > 0.2, "%d of %d framed, lowest %.2f m over the ground; %s" % [framed, hero_kills.size(), lowest, detail])
+	check("camera style %s, %s frame: the hero and the victim are on screen at each of the hero's %d kills (with no two-shot: the victim, and the hero in the second before), and it stays above the ground" % [style, "vertical" if vertical else "landscape", hero_kills.size()],
+		k == hero_kills.size() and framed == hero_kills.size() and lowest > 0.2, "%d of %d framed (%d by a cut to the victim), lowest %.2f m over the ground; %s" % [framed, hero_kills.size(), cuts, lowest, detail])
 
 # Feature kits (BRIEF "Wire"): a recording made before the kits still loads and plays. A recording holds unit states and
 # events, never commands, and kits changed neither the format (VERSION 1) nor a sample's fields, so an old replay

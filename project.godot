@@ -151,6 +151,7 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 
 [toon_front]
 
+front/public_host="toonfront.ai-ag.dk"
 front/server_url="wss://server-production-ec17977e.up.railway.app"
 telemetry/host=""
 telemetry/key=""

@@ -13,6 +13,20 @@ lines = Array[Dictionary]([{
 "text": "Commodore Puddifoot, from the flagship bath! By the book, Marines: take the flags!"
 }, {
 "commander": "puddifoot",
+"id": "pud_start_2",
+"moment": "match_start",
+"plain": "Match start. Take a flag and hold it.",
+"slots": [],
+"text": "Puddifoot here, from the flagship bath! Take a flag, hold it, watch them fly off!"
+}, {
+"commander": "puddifoot",
+"id": "pud_start_3",
+"moment": "match_start",
+"plain": "Match start. A crew that is behind can still win.",
+"slots": [],
+"text": "Welcome aboard! Puddifoot, in the bath. Down is never out: win it at the last stand!"
+}, {
+"commander": "puddifoot",
 "id": "pud_memory_crew",
 "moment": "memory_crew",
 "plain": "Matches played: {matches}. Last result: {last_result}.",

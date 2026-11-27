@@ -26,6 +26,9 @@ runs:
       run: |
         echo "GODOT=$HOME/godot/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
         "$HOME/godot/Godot_v4.3-stable_linux.x86_64" --headless --version
+    - name: ffmpeg (commander_audio measures loudness and end silence with it; the runner image lacks it)
+      shell: bash
+      run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null; }
     - name: Private assets
       if: inputs.assets-token != ''
       shell: bash

@@ -19,7 +19,7 @@ import { PATCHES } from './patch_audio.mjs';
 
 const profile = mkdtempSync(join(tmpdir(), 'tf-mono-'));
 const chrome = spawn(process.env.CHROME || 'google-chrome', ['--headless=new', '--no-first-run', `--user-data-dir=${profile}`,
-  '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  '--remote-debugging-port=0', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const wsUrl = await new Promise((ok, fail) => {
   let buf = '';
   chrome.stderr.on('data', (d) => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });

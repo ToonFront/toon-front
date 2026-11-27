@@ -247,6 +247,8 @@ def render_reasons(key, crowd, slow=None):
         reasons.append("the decisive instant was never reached in the render")
     for who in ["hero", "victim"]:
         if who in key:
+            if who == "hero" and key.get("shot") == "victim" and key.get("hero_seen_ago", 99.0) <= 1.0:
+                continue  # a cut to the victim (ReplayCamera.victim_cut): the hero was on screen in the second before
             if not key[who].get("on_screen"):
                 reasons.append(f"the {who} is off screen at the decisive instant ({key[who].get('px')})")
             elif key[who].get("occluded"):
@@ -477,6 +479,9 @@ def selftest():
            "slow motion with the sound left at full speed is rejected")
     report(any("hidden behind Vance" in r for r in render_reasons({"hero": dict(seen, unit_between="Vance"), "victim": dict(seen)}, {})),
            "a hero hidden behind another unit at the decisive instant is rejected")
+    cut_key = {"shot": "victim", "hero_seen_ago": 0.4, "hero": dict(seen, on_screen=False), "victim": dict(seen)}
+    report(render_reasons(cut_key, {}) == [] and render_reasons(dict(cut_key, hero_seen_ago=1.4), {}) and render_reasons(dict(cut_key, shot="follow"), {}),
+           "a cut to the victim passes with the hero off screen when the hero was seen in the second before; not after 1.4 s, not in another shot")
     return 1 if fails else 0
 
 

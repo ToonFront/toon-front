@@ -27,6 +27,8 @@ const SUBTITLE_PAD_S := 0.3
 const FINITE_COUNT_MAX := 16
 ## The web budget of every file under AUDIO_DIR together (Main 23:18: 515 clips were 13.2 MiB at 48 kbps)
 const SIZE_BUDGET_MIB := 7.0
+## The opening lines with no clip by ruling (lane story; D8): said in the blips, never silent
+const OPENING := preload("res://tests/lib/opening_lines.gd")
 
 var _parts: Array = []
 
@@ -184,6 +186,21 @@ func _words() -> void:
 
 # ---- 1 every line has fresh audio (exhaustive) -----------------------------------------------
 
+## A part with no clip is still said: its line is one of the opening lines (OPENING.BLIP_ONLY) and its blips are audible
+## (a stream longer than 0 s with a sample above silence)
+func blip_ok(id: String, text: String, commander: String, announcer: bool) -> bool:
+	if not OPENING.BLIP_ONLY.has(id):
+		return false
+	var blips: Variant = sx("voice_audio", "_gibberish", [text, CommanderCast.voice_of(commander, announcer)], null)
+	if not (blips is AudioStreamWAV) or (blips as AudioStreamWAV).get_length() <= 0.0:
+		return false
+	var data := (blips as AudioStreamWAV).data
+	for at in range(0, data.size() - 1, 2):
+		if absi(data.decode_s16(at)) > 0:
+			return true
+	return false
+
+
 func _clips() -> void:
 	var keys := voice_keys()
 	check("the voice set names a Chirp 3 HD voice for each of the three speakers (data/commander/voices.tres)",
@@ -193,6 +210,7 @@ func _clips() -> void:
 	var missing: Array = []
 	var stale: Array = []
 	var uncovered: Array = []
+	var blip_parts := 0
 	var clip_parts := 0
 	for s: Dictionary in sayings:
 		var parts: Variant = sx("voice_audio", "parts_for", [str(s.line.plain if s.announcer else s.line.text), s.speaker, s.values, str(s.line.commander)], [])
@@ -209,6 +227,9 @@ func _clips() -> void:
 				if str(part.clip) != want_path:
 					stale.append("%s: %s is not the hash of its voice and text" % [s.line.id, str(part.clip).get_file()])
 				elif not FileAccess.file_exists(want_path) or not ResourceLoader.exists(want_path):
+					if blip_ok(str(s.line.id), str(part.text), str(s.line.commander), bool(s.announcer)):
+						blip_parts += 1
+						continue
 					missing.append("%s (%s): \"%s\"" % [s.line.id, s.speaker, str(part.text)])
 			else:
 				said += str(part.get("gibberish", ""))
@@ -216,6 +237,18 @@ func _clips() -> void:
 			uncovered.append("%s %s: parts say \"%s\", the line \"%s\"" % [s.line.id, s.speaker, said, s.text])
 	metric("clips_needed", wanted.size())
 	metric("clips_missing", missing.size())
+	metric("clips_blip_only", blip_parts)
+	# fail-first of the exemption (2026-11-27): a line with neither a clip nor an audible blip still fails, and an
+	# old line is never exempt; the opening lines pass only on their blips
+	var pud_text := ""
+	for line: Dictionary in bank_lines():
+		if str(line.id) == str(OPENING.BLIP_ONLY[0]):
+			pud_text = str(line.text)
+	var cases := {"opening line, its blips": blip_ok(str(OPENING.BLIP_ONLY[0]), pud_text, "puddifoot", false),
+		"opening line said as \"... !\" (no letters, no blip)": blip_ok(str(OPENING.BLIP_ONLY[0]), "... !", "puddifoot", false),
+		"old line pud_start_1 with blips but no clip": blip_ok("pud_start_1", pud_text, "puddifoot", false)}
+	check("only the opening lines %s may lack a clip, and only while their blip fallback is audible: a line with neither a clip nor a blip fails, an old line is never exempt (%d blip-only parts)" % [str(OPENING.BLIP_ONLY), blip_parts],
+		pud_text != "" and cases.values() == [true, false, false], str(cases))
 	check("every bank line in every voice (both commanders, both teams, the announcer variant) and every value of its finite slots has an audio file named by the hash of its current voice and text (%d sayings, %d clips)" % [sayings.size(), wanted.size()],
 		sayings.size() > 0 and wanted.size() > 0 and missing.is_empty() and stale.is_empty(), "%d missing, %d stale: %s" % [missing.size(), stale.size(), str((stale + missing).slice(0, 3))])
 	check("the clips of a line say the whole line: its words in order, a free number in gibberish where it stands",

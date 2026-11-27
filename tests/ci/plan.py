@@ -104,13 +104,13 @@ def plan(lines: list[str], no_assets: bool) -> dict:
             units.append(direct("quick_modes.pre", q, "part=all nosims=1", 900, 60))
             for i in range(QUICK_K):
                 units.append(direct(f"quick_modes.shard{i}", q, f"part=sims shard={i}/{QUICK_K}", 1800,
-                                    wall(name) / QUICK_K, "part", "quick_modes", r"^SHARD \d+/\d+ played", 1))
+                                    wall(name) / QUICK_K, "part", "quick_modes", r"^SHARD [0-9]+/[0-9]+ played", 1))
             merges.append(direct("quick_modes.merge", q, "part=sims rows={rows}", 900, 30, group="quick_modes"))
         elif name == "cart_sim":
             c = "tests/ci/cart_shard.gd"
             for i in range(CART_K):
                 units.append(direct(f"cart_sim.shard{i}", c, f"shard={i}/{CART_K} jobs=2", 1800,
-                                    wall(name) / CART_K, "part", "cart_sim", r"^SHARD \d+/\d+ played", 1))
+                                    wall(name) / CART_K, "part", "cart_sim", r"^SHARD [0-9]+/[0-9]+ played", 1))
             merges.append(direct("cart_sim.merge", c, "rows={rows} jobs=24", 900, 40, group="cart_sim"))
         elif name == "escort_sim":
             s = "tests/suites/escort_sim.gd"

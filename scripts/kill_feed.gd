@@ -34,10 +34,11 @@ func add_kill(victim: BaseCharacter, killer: BaseCharacter, is_headshot: bool) -
 		"victim_badge": "" if BotTag.is_bot(victim) else victim.character_name,
 		"headshot": is_headshot,
 		"mine": victim.is_player_controlled() or (killer != null and killer.is_player_controlled()),
+		"by_me": killer != null and killer != victim and killer.is_player_controlled(), # its own style (lane killmark)
 		"age": 0.0,
 	})
 	if entries.size() > MAX_ROWS:
-		entries.resize(MAX_ROWS)
+		entries = KillmarkFeed.trim(entries, MAX_ROWS) # the player's own kill stays >= 4 s
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -114,10 +115,7 @@ func _draw() -> void:
 		var badge_px := BADGE_PX * px / FONT_SIZE
 		var width := row_width(font, entry, px)
 		var x := size.x - width - 10.0
-		var back := Color(0.04, 0.07, 0.13, 0.62 * alpha)
-		if entry["mine"]:
-			back = Color(0.32, 0.26, 0.05, 0.75 * alpha)
-		draw_rect(Rect2(x - 10.0, y, width + 20.0, ROW_HEIGHT - 3.0), back)
+		KillmarkFeed.draw_box(self, Rect2(x - 10.0, y, width + 20.0, ROW_HEIGHT - 3.0), entry, alpha) # own kill: gold box and border
 		for i in parts.size():
 			var part: Array = parts[i]
 			var colour: Color = part[1]

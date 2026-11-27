@@ -204,7 +204,7 @@ func _seen(director: ReplayCamera, unit: Node3D, points: Array) -> Dictionary:
 
 # At the decisive instant: is the hero on screen, is the victim, and is a wall in the way of either
 func _key_moment(replay: ReplayPlayer, director: ReplayCamera, plan: Dictionary, start_frame: int) -> Dictionary:
-	var out := {"frame": Engine.get_frames_drawn() - start_frame, "time": replay.time, "shot": director.shot}
+	var out := {"frame": Engine.get_frames_drawn() - start_frame, "time": replay.time, "shot": director.shot, "hero_seen_ago": minf(99.0, replay.time - director.hero_seen_at)}
 	var hero := replay.puppet(int(plan["hero"]))
 	out["hero"] = _seen(director, hero, [director.hero_probe(hero), hero.global_position + Vector3(0.0, 1.6, 0.0)]) if hero else {"on_screen": false, "missing": true}
 	var victim_id := int(plan["key_victim"])

@@ -652,7 +652,7 @@ func feedback_staged() -> void:
 	var showing: bool = km != null and km.call("is_showing")
 	check("the killing round: the kill marker shows, once, with the hit marker", target.health_component.is_dead and kills_shown(hud) == k0 + 1 and showing and hits.size() == 2 and hud.hit_marker.modulate.a > 0.5,
 		"dead %s, kills shown %d -> %d" % [target.health_component.is_dead, k0, kills_shown(hud)])
-	await sim_seconds(0.7)
+	await sim_seconds(1.2) # it holds 0.6 s and is gone by 0.95 s; the bar is 1.2 s (lane killmark, tests/suites/killmark.gd item 2)
 	check("and it fades out", km != null and not km.call("is_showing"))
 	# a mate's kill is not the player's
 	var other: BaseCharacter = foes[3]

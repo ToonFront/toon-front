@@ -29,6 +29,7 @@ assets/audio/impact_body.wav,no,other,sound,tools/make_game_sounds.py,own work,2
 assets/audio/impact_world.wav,no,other,sound,tools/make_game_sounds.py,own work,2026-11-15 b7f33337,"synthesized; the script says: own work, no third-party audio"
 assets/audio/jump.ogg,no,other,sound,tools/make_port_sounds.py,own work,2026-11-25 pubprep,"synthesized; the script says: own work, no third-party audio. Replaces the file the first Godot port came with (no record of its source)"
 assets/audio/kill_confirm.wav,no,other,sound,tools/make_game_sounds.py,own work,2026-11-15 b7f33337,"synthesized; the script says: own work, no third-party audio"
+assets/audio/kill_ko.wav,no,other,sound,tools/make_kill_sounds.py,own work,2026-11-27 8223052,"synthesized; the script says: own work, no third-party audio"
 assets/audio/land.wav,no,other,sound,tools/make_game_sounds.py,own work,2026-11-15 b7f33337,"synthesized; the script says: own work, no third-party audio"
 assets/audio/pop.wav,no,other,sound,tools/make_port_sounds.py,own work,2026-11-25 pubprep,"synthesized; the script says: own work, no third-party audio. Replaces the file the first Godot port came with (no record of its source)"
 assets/audio/respawn.wav,no,other,sound,tools/make_game_sounds.py,own work,2026-11-15 b7f33337,"synthesized; the script says: own work, no third-party audio"

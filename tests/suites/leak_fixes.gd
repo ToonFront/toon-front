@@ -8,6 +8,8 @@ extends "res://tests/lib/test_case.gd"
 #   room_info: RoomInfo._askers kept one key per reconnect of the room host's status socket
 #   pred_err: NetClient.stats.pred_err kept every acknowledged command for the whole stay in a room
 #   cart_err: CartView.err kept every acknowledged command of one drive (copied and sorted every second)
+#   predicted_lost: NetClient._predicted kept one entry a physics tick while no ack came (a lost server: lane websoak)
+#   sea_loop: MapRoot made a copy of the sea loop each match; on the web each copy is one more AudioBuffer kept
 #   own_view: an own-view outline copy and its source held each other in their metas, so neither was ever freed
 
 const Fakes := preload("res://tests/lib/leak_fakes.gd")
@@ -21,6 +23,8 @@ func run() -> void:
 	await boot(3)
 	_pred_err()
 	_cart_err()
+	_predicted_lost()
+	_sea_loop()
 	await _lean_tweens()
 	await _own_view()
 
@@ -124,6 +128,35 @@ func _pred_err() -> void:
 	check("pred_err: the client keeps at most 20000 prediction errors", client._acked == n and kept >= 10000 and kept <= 20000,
 		"%d acks applied, %d errors kept (base: %d)" % [client._acked, kept, n])
 	client.free()
+
+## The server is gone (no snapshot, so no ack): the client goes on predicting its own player each tick. Before the
+## cap one entry a tick stayed (a dead online tab grew its wasm heap 4.7 MB a minute for 29 minutes).
+func _predicted_lost() -> void:
+	var p := player()
+	if not check("predicted_lost: the booted game has a local player", p != null):
+		return
+	var start := p.global_position
+	var client := NetClient.new()
+	client.player = p
+	client.seat = 0
+	client._latest_tick = 0
+	client._placed[0] = true
+	var n := 6000 # 100 s of physics ticks at 60 Hz with no ack
+	for i in n:
+		client._player_tick(1.0 / 60.0)
+	var kept: int = client._predicted.size()
+	check("predicted_lost: with no ack the client keeps at most 600 predictions (10 s)", client._seq == n and kept > 0 and kept <= 600,
+		"%d ticks predicted, %d kept (base: one a tick)" % [client._seq, kept])
+	p.global_position = start
+	p.velocity = Vector3.ZERO
+	client.free()
+
+func _sea_loop() -> void:
+	var on_bus: Array = main_node.find_children("*", "AudioStreamPlayer", true, false).filter(
+		func(a: AudioStreamPlayer) -> bool: return a.bus == &"Ambience" and a.stream is AudioStreamWAV)
+	var shared := on_bus.filter(func(a: AudioStreamPlayer) -> bool: return a.stream == MapRoot.SEA_LOOP)
+	check("sea_loop: the map's ambience plays the one preloaded sea loop, not a copy a match", on_bus.size() == 1 and shared.size() == 1,
+		"%d looping ambience players, %d on the preloaded stream" % [on_bus.size(), shared.size()])
 
 func _cart_err() -> void:
 	var p := player()

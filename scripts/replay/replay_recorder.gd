@@ -67,6 +67,7 @@ func _ready() -> void:
 	game_manager.unit_respawned.connect(_on_unit_respawned)
 	game_manager.tickets_updated.connect(_on_tickets)
 	game_manager.match_ended.connect(_on_match_ended)
+	_listen_deeds.call_deferred() # lane clip: the voice is attached after the recorder
 	for unit: BaseCharacter in game_manager.scores:
 		_on_unit_spawned(unit)
 
@@ -154,6 +155,7 @@ func _listen_gags() -> void:
 	var g := get_tree().get_first_node_in_group(GAGS_GROUP) if is_inside_tree() else null
 	if g and g.has_signal(&"gag_played") and not g.is_connected(&"gag_played", _on_gag_played):
 		g.connect(&"gag_played", _on_gag_played)
+	_listen_deeds()
 
 ## The newest KILL event of this victim gets [gag, accent]: a new array, so a slice taken before keeps its own
 func _on_gag_played(victim: Node, _killer: Node, gag: StringName, accent: StringName) -> void:
@@ -164,7 +166,38 @@ func _on_gag_played(victim: Node, _killer: Node, gag: StringName, accent: String
 		if e[1] == ReplayRecording.Kind.KILL and int(e[2]) == vid:
 			if e.size() == ReplayRecording.KILL_GAG:
 				events[i] = e + [String(gag), String(accent)]
+				_event([now(), ReplayRecording.Kind.ROLE, vid, _role_id(victim), float(e[0])]) # lane clip: the yelp slot
 			return
+
+# ---- the commander's deed lines (lane clip): DEED events, the clip scorer's caption -----------------------------
+
+var _deed_voice: Node = null
+
+## The voice (a sibling, by name) says when it picks a deed line for the listener; found again at each kill
+func _listen_deeds() -> void:
+	var v := get_parent().get_node_or_null("CommanderVoice") if is_inside_tree() and _deed_voice == null else null
+	if v and v.has_signal(&"deed_line"):
+		_deed_voice = v
+		v.connect(&"deed_line", _on_deed_line)
+
+## The line's facts reach the voice's `heard` right after the signal: they fill the event's slot dictionary then
+func _on_deed_line(deed: String, step: int, line_id: String) -> void:
+	var v := _deed_voice
+	var slots := {}
+	_event([now(), ReplayRecording.Kind.DEED, id_of(v.call(&"listener")), deed, step, line_id, slots])
+	_deed_slots.call_deferred(v, line_id, slots)
+
+func _deed_slots(v: Node, line_id: String, slots: Dictionary) -> void:
+	var heard: Array = v.get(&"heard") if is_instance_valid(v) else []
+	for i in range(heard.size() - 1, -1, -1):
+		if str(heard[i].get("id", "")) == line_id:
+			slots.merge(heard[i].get("slots", {}))
+			return
+
+static func _role_id(unit: Node) -> String:
+	var state := unit.get_node_or_null("RoleState") if unit else null
+	var def: Resource = state.get(&"role") if state else null
+	return String(def.get(&"id")) if def else ""
 
 func _on_unit_respawned(unit: BaseCharacter) -> void:
 	_event([now(), ReplayRecording.Kind.RESPAWN, id_of(unit)])

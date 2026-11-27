@@ -18,6 +18,10 @@ extends Node
 const DEFAULT_INTERP_MS: float = 100.0
 const PING_EVERY_MS: float = 500.0
 const LOST_AFTER_MS: float = 3000.0
+## A seated client lost this long goes back to the door (lane websoak: a dropped tab sat in a dead match for 29 min)
+const HOME_AFTER_LOST_MS: float = 10000.0
+## Predictions kept with no ack (10 s at 60 Hz): after a loss no ack comes, and one entry a tick piled up
+const PREDICT_KEEP: int = 600
 const SMOOTH_SECONDS: float = 0.1 # a correction glides out over about this long
 const SNAP_DISTANCE: float = 2.0 # a correction this large is a teleport (respawn): no glide
 const CORRECT_ABOVE_M: float = 0.01 # under this the prediction is right (the wire rounds positions to 4 mm)
@@ -87,6 +91,7 @@ var _roster: Dictionary = {} # id -> {team, human, name}
 var _seen_events: Dictionary = {} # event id -> true
 var _last_ping_ms: float = 0.0
 var _last_snap_ms: float = 0.0
+var _lost_ms: float = -1.0 # when a seated client got lost (-1: not lost, or lost at a refusal)
 var _hud: NetHud = null
 var _said_hello: bool = false
 var _pilot: NetPilot = null
@@ -236,9 +241,14 @@ func _physics_process(delta: float) -> void:
 	var gone := transport.state() == NetTransport.State.CLOSED or (seat >= 0 and now - _last_snap_ms > LOST_AFTER_MS)
 	if gone and not lost:
 		lost = true
+		_lost_ms = now if seat >= 0 else -1.0
 		_report({"event": "lost"})
 		if _hud:
-			_hud.show_lost()
+			_hud.show_lost("Connection lost - back to the menu in %d s" % roundi(HOME_AFTER_LOST_MS / 1000.0) if seat >= 0 else "Connection lost")
+	if lost and _lost_ms >= 0.0 and now - _lost_ms > HOME_AFTER_LOST_MS and is_inside_tree():
+		_lost_ms = -1.0
+		_report({"event": "lost_home", "seat": seat, "match_id": match_id})
+		FrontDoor.go_home(get_tree())
 	transport.poll_out()
 	if _report_file and now - _last_report_ms >= REPORT_EVERY_MS:
 		_last_report_ms = now
@@ -430,6 +440,7 @@ func _on_snapshot(s: Dictionary) -> void:
 	stats.snaps += 1
 	if lost:
 		lost = false
+		_lost_ms = -1.0
 		if _hud:
 			_hud.hide_lost()
 	# the clock: which server tick it is now. It follows the FASTEST snapshots of the last 2 s (the least delayed
@@ -590,6 +601,7 @@ func _player_tick(delta: float) -> void:
 			_shot_ms.erase(_shot_ms.keys()[0])
 	var w := p.current_weapon
 	_predicted[_seq] = {"pos": p.global_position, "ammo": w.current_ammo if w else 0, "weapon": p.current_weapon_index, "moves": Moves.of(p).save()}
+	_predicted.erase(_seq - PREDICT_KEEP) # one key a tick: the oldest past the cap goes (acks trim the rest)
 	_sent.append(cmd)
 	while _sent.size() > 64:
 		_sent.pop_front()
@@ -939,7 +951,7 @@ func _client_resolve(query: PhysicsRayQueryParameters3D, attacker: Node) -> Dict
 # ---- reporting ---------------------------------------------------------------------------
 
 func _report_stats() -> void:
-	var row := {"event": "stats", "seat": seat, "match_id": match_id, "rtt_ms": rtt_ms, "lost": lost, "seq": _seq, "acked": _acked,
+	var row := {"event": "stats", "seat": seat, "match_id": match_id, "rtt_ms": rtt_ms, "lost": lost, "predicted": _predicted.size(), "seq": _seq, "acked": _acked,
 		"map": String(MapRegistry.active().id), "mode": String(MatchModes.active_id()), "match_s": gm.match_time if gm != null and is_instance_valid(gm) else -1.0,
 		"channel": transport.channel_of(NetTransport.SERVER_PEER), "rtc_log": transport.rtc_log.slice(-12),
 		"snaps": stats.snaps, "corrections": stats.corrections, "replayed": stats.replayed, "max_snap_m": stats.max_snap,
