@@ -12,7 +12,7 @@ extends "res://tests/lib/test_case.gd"
 #   4. crew bar        PerkBar "Crew", CREW_RECT from the bottom-left corner
 #   5. perk cards      PerkBar "Cards", bottom centre, CARDS_BOTTOM_GAP above the bottom
 #   6. role button     EscortRoleMenu's button, top centre, BUTTON_TOP below the top
-#   7. escort clock    EscortMode._label, centred under the top banner's top edge + 48
+#   7. escort clock    EscortMode._label, centred under the top banner's top edge + 31 (48 before ruling P4 moved it off the badges)
 #   8. quick clock     QuickMode._clock, the same place
 #
 # Run windowed in a headless mutter to also save the frames (tag=, shots=/abs/dir); headless it sets each window size.
@@ -146,7 +146,7 @@ func _escort() -> void:
 
 func _m_escort(canvas: Vector2, at: String, button: Control, label: Control, banner: Control) -> void:
 	_place("6. role button", button, at, Vector2(canvas.x * 0.5, EscortRoleMenu.BUTTON_TOP), top_centre(button.get_global_rect()), canvas)
-	_place("7. escort clock", label, at, Vector2(canvas.x * 0.5, banner.get_global_rect().position.y + 48.0), top_centre(label.get_global_rect()), canvas)
+	_place("7. escort clock", label, at, Vector2(canvas.x * 0.5, banner.get_global_rect().position.y + 31.0), top_centre(label.get_global_rect()), canvas)
 
 # ---- quick (team deathmatch): 8 -----------------------------------------------------------------------------------
 

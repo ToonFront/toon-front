@@ -49,11 +49,15 @@ func _ready() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ball.material_override = m
 	add_child(_ball)
-	_light = OmniLight3D.new()
-	_light.light_color = COLOR
-	_light.omni_range = 14.0
-	_light.light_energy = 0.0
-	add_child(_light)
+	if LampLook.flare_light_free(get_tree()): # lane lamps: one flare light at a time, toon discs
+		_light = OmniLight3D.new()
+		_light.light_color = COLOR
+		_light.omni_attenuation = 0.0
+		_light.omni_range = LampLook.FLARE_RANGE
+		_light.shadow_enabled = false
+		_light.light_energy = 0.0
+		_light.add_to_group(LampLook.FLARE_GROUP)
+		add_child(_light)
 
 func _physics_process(delta: float) -> void:
 	age += delta
@@ -63,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = land + Vector3(0.0, 2.0 * minf(1.0, (age - FLIGHT) / HANG), 0.0)
 	if _light:
-		_light.light_energy = 3.0 * (1.0 - (age - FLIGHT) / HANG)
+		_light.light_energy = LampLook.FLARE_ENERGY * (1.0 - (age - FLIGHT) / HANG)
 	if not lit:
 		lit = true
 		if not shown_only:

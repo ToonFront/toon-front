@@ -36,7 +36,7 @@ extends "res://tests/lib/test_case.gd"
 #                 client's (EV_KILL through the real codec first, the body's death without a killer 6 frames later, and
 #                 once the other way round: the death first, the kill event 3 frames after it). A headshot from behind
 #                 keeps death. A body killed mid-roll (its model turned) faces the body's way again.
-#   defeated      (item 4) on the result every standing loser plays defeated within 0.2 s with its gun away, while
+#   defeated      (item 4; lane finale: counted from the reveal, the pose is the pratfall death_fwd held) on the reveal every standing loser plays it within 0.2 s with its gun away, while
 #                 the winners still play victory (a beaten loser and the winners never defeated; a draw: nobody). 1.5 s
 #                 on (the clip is 1 s) every loser's hands hang at least DEFEAT_HANDS_M lower than they held the gun and
 #                 its head is lower: the slump it holds (measured 0.49-0.51 m and 3.6-4.5 cm; the bar is half of it). Full motion: the clip moves (a bone turns more than 2 deg after the first 0.2 s); reduced
@@ -539,6 +539,18 @@ func pose_turn(a: Array, b: Array) -> float:
 		worst = maxf(worst, rad_to_deg((a[i] as Quaternion).angle_to(b[i] as Quaternion)))
 	return worst
 
+## Lane finale (main's ruling 1, 2026-11-28): the losers' pose counts from the reveal (Finale.reveal_at, after the
+## quiet beat); the pratfall is death_fwd held where it lands. Read by group and property, so the suite still parses on
+## a tree with no finale. False: no reveal in 6 s.
+const LOSE_CLIP := &"death_fwd"
+func to_reveal() -> bool:
+	for i in 360:
+		var f := root.get_tree().get_first_node_in_group(&"finale")
+		if f and float(f.get("reveal_at")) >= 0.0:
+			return true
+		await frames(1)
+	return false
+
 func defeated_checks(reduced: bool) -> void:
 	var tag := "defeated (%s)" % ("reduced motion" if reduced else "full motion")
 	AccessSettings.reduced_motion = reduced
@@ -555,17 +567,19 @@ func defeated_checks(reduced: bool) -> void:
 	var standing := losers.map(head_height)
 	var held := losers.map(hands_height)
 	gm.end_match(losing == BaseCharacter.Team.RED)
+	var revealed: bool = await to_reveal()
+	check("%s: the result is revealed after the finale's quiet beat (Finale.reveal_at)" % tag, revealed)
 	await frames(12)
 	var clips := losers.map(clip_of)
 	print("DEFEATED %s: losers play %s (%s), winners %s, beaten %s" % [tag, str(clips), losers[0].visual.skin.resource_path.get_file() if losers.size() > 0 else "-",
 		str(winners.map(clip_of)), clip_of(beaten)])
-	check("%s: on the result every standing loser plays defeated within 0.2 s, its gun put away" % tag, losers.size() >= 3
-		and clips.all(func(c: StringName) -> bool: return c == &"defeated") and losers.all(func(u: BaseCharacter) -> bool: return u.weapon_holder == null or not u.weapon_holder.visible),
+	check("%s: on the reveal every standing loser plays the pratfall (%s) within 0.2 s, its gun put away" % [tag, LOSE_CLIP], losers.size() >= 3
+		and clips.all(func(c: StringName) -> bool: return c == LOSE_CLIP) and losers.all(func(u: BaseCharacter) -> bool: return u.weapon_holder == null or not u.weapon_holder.visible),
 		"%s, guns %s" % [str(clips), str(losers.map(func(u: BaseCharacter) -> bool: return u.weapon_holder != null and u.weapon_holder.visible))])
-	check("%s: the winners still play victory; no winner and no beaten loser plays defeated" % tag,
-		winners.all(func(u: BaseCharacter) -> bool: return clip_of(u) == &"victory") and clip_of(beaten) != &"defeated", "winners %s, beaten %s" % [str(winners.map(clip_of)), clip_of(beaten)])
+	check("%s: the winners cheer into victory; no winner and no beaten loser plays the pratfall or defeated" % tag,
+		winners.all(func(u: BaseCharacter) -> bool: return clip_of(u) in [&"cheer", &"victory"]) and not clip_of(beaten) in [&"defeated", LOSE_CLIP], "winners %s, beaten %s" % [str(winners.map(clip_of)), clip_of(beaten)])
 	var early := losers.map(pose_of)
-	await frames(78) # 1.5 s after the result: the clip (1 s) is over, the match paused behind the results screen
+	await frames(78) # 1.5 s after the reveal: the fall is over, the match paused behind the results screen
 	var drops := []
 	var hangs := []
 	var turns := []
@@ -575,7 +589,7 @@ func defeated_checks(reduced: bool) -> void:
 		turns.append(snappedf(pose_turn(early[i], pose_of(losers[i])), 0.01))
 	print("DEFEATED %s: hands drop %s m, head drop %s m, bone turn from 0.2 s to 1.5 s %s deg (paused %s)" % [tag, str(hangs), str(drops), str(turns), str(paused)])
 	metric("defeated_hands_min_%s" % ("reduced" if reduced else "full"), hangs.min() if hangs.size() > 0 else 0.0)
-	check("%s: 1.5 s after the result every loser's hands hang at least %.2f m lower than they held the gun, its head lower (the slump)" % [tag, DEFEAT_HANDS_M],
+	check("%s: 1.5 s after the reveal every loser's hands hang at least %.2f m lower than they held the gun, its head lower (the slump)" % [tag, DEFEAT_HANDS_M],
 		losers.size() >= 3 and hangs.all(func(d: float) -> bool: return d >= DEFEAT_HANDS_M) and drops.all(func(d: float) -> bool: return d > 0.0), "hands %s, head %s" % [str(hangs), str(drops)])
 	if reduced:
 		check("reduced motion: the losers hold one still pose from the result on (no bone turns more than %.1f deg)" % DEFEAT_STILL_DEG,
@@ -587,8 +601,8 @@ func defeated_checks(reduced: bool) -> void:
 		u.health_component.reset()
 		u.reset_for_respawn()
 	await frames(20)
-	check("%s: after a respawn the losers no longer play defeated and hold the shown gun" % tag, losers.all(func(u: BaseCharacter) -> bool:
-		return clip_of(u) != &"defeated" and u.visual.holds_weapon() and u.weapon_holder != null and u.weapon_holder.visible),
+	check("%s: after a respawn the losers no longer play defeated or the pratfall and hold the shown gun" % tag, losers.all(func(u: BaseCharacter) -> bool:
+		return not clip_of(u) in [&"defeated", LOSE_CLIP] and u.visual.holds_weapon() and u.weapon_holder != null and u.weapon_holder.visible),
 		str(losers.map(func(u: BaseCharacter) -> String: return "%s/%s/%s" % [clip_of(u), u.visual.holds_weapon(), u.weapon_holder != null and u.weapon_holder.visible])))
 	AccessSettings.reduced_motion = false
 	await unboot()
@@ -597,9 +611,10 @@ func defeated_draw_check() -> void:
 	await boot(25)
 	await freeze_ai()
 	gm.end_match(false, true)
+	await to_reveal() # lane finale: a wait only (the results come after the quiet beat)
 	await frames(12)
 	var clips := characters().map(clip_of)
-	check("defeated: a draw: nobody plays defeated or victory", not clips.has(&"defeated") and not clips.has(&"victory"), str(clips))
+	check("defeated: a draw: nobody plays defeated or victory", not clips.has(&"defeated") and not clips.has(&"victory") and not clips.has(LOSE_CLIP) and not clips.has(&"cheer"), str(clips))
 	await unboot()
 
 # ---- item 2: deaths by hit direction ------------------------------------------------------------------------------

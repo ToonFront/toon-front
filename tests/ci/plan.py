@@ -84,6 +84,10 @@ def direct(uid, script, args, tmo, est, role="judge", group="", expect="", count
 def plan(lines: list[str], no_assets: bool) -> dict:
     needs_assets = {ln.split("#")[0].strip() for ln in (HERE / "needs_assets.txt").read_text().splitlines()} - {""} \
         if no_assets else set()
+    # the private files by name (data/private_assets.txt: "<sha256>  <path>"), so a skipped job says what it lacks
+    private = [ln.split()[-1] for ln in (HERE.parent.parent / "data" / "private_assets.txt").read_text().splitlines()
+               if ln.strip() and not ln.startswith("#")] if no_assets else []
+    assets_why = "ASSETS: needs the private asset files (tests/ci/needs_assets.txt): " + ", ".join(private)
     jobs, serial = [], []
     for ln in lines:
         kind, rest = ln.split(" ", 1)
@@ -97,8 +101,8 @@ def plan(lines: list[str], no_assets: bool) -> dict:
             skipped[log] = "LOCAL: " + LOCAL[log]
         elif name in TIMING or log in TIMING:
             timing.append((name, log))
-        elif name in needs_assets:
-            skipped[log] = "ASSETS: needs the private asset files (tests/ci/needs_assets.txt)"
+        elif name in needs_assets or log in needs_assets:  # a suite, or one run of it (a seed: sim_match_bots_2)
+            skipped[log] = assets_why
         elif name == "quick_modes":
             q = "tests/ci/quick_shard.gd"
             units.append(direct("quick_modes.pre", q, "part=all nosims=1", 900, 60))

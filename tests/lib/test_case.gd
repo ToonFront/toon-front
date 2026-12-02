@@ -133,6 +133,17 @@ func frames(n: int) -> void:
 func sim_seconds(s: float) -> void:
 	await frames(roundi(s * 60.0))
 
+## Lane fuse (main's ruling R1, 2026-11-28): a check that reads the end of a match (results, title, jingle, sheet,
+## graduation line) counts from the finale's reveal (Finale.reveal_at, after its quiet beat), as clips.gd does. Read
+## by group and property, so a tree with no finale still parses. False: no reveal within `limit_s`.
+func to_reveal_of_finale(limit_s: float = 6.0) -> bool:
+	for i in roundi(limit_s * 60.0):
+		var f := get_first_node_in_group(&"finale")
+		if f and float(f.get("reveal_at")) >= 0.0:
+			return true
+		await frames(1)
+	return false
+
 # ---- scene helpers -----------------------------------------------------------------------
 
 # Instantiates the real game. Seeds the RNG first so a run can be repeated exactly.

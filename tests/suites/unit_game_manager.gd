@@ -159,7 +159,10 @@ func run() -> void:
 	gm.match_ended.connect(func(w): ended2.append(w))
 	gm.blue_tickets = 0
 	await frames(2)
-	check("blue at 0 tickets: red wins (match_ended false)", ended2 == [false] and main_node.get_node("GameOverScreen").get_node("Panel/VBoxContainer/TitleLabel").text == "DEFEAT")
+	# lane fuse, rulings R1/R4: the signal is sim and comes at once; only the screen's title waits for the reveal
+	var ended_at_once := ended2.duplicate()
+	await to_reveal_of_finale()
+	check("blue at 0 tickets: red wins (match_ended false)", ended_at_once == [false] and ended2 == [false] and main_node.get_node("GameOverScreen").get_node("Panel/VBoxContainer/TitleLabel").text == "DEFEAT")
 	await unboot()
 	await boot(8)
 	await freeze_ai()

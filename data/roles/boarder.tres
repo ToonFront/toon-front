@@ -11,6 +11,8 @@ icon_text = "BRG"
 hint = "a 6 m dash; the first foe hit is knocked back"
 cooldown = 12.0
 charge = 0.0
+verb = "Dash and shove"
+line = "Shove them off"
 
 [sub_resource type="Resource" id="Kit_moment"]
 script = ExtResource("2_kit")
@@ -20,6 +22,9 @@ icon_text = "BP"
 hint = "8 s: you and mates near you capture 2x and move faster"
 cooldown = 0.0
 charge = 240.0
+verb = "Rally the crew"
+line = "Stay close together"
+hand = Vector3(-0.3, 1.95, -0.15)
 
 [resource]
 script = ExtResource("1_role")
@@ -37,5 +42,10 @@ order_kinds = PackedInt32Array(2, 6)
 capture_scale = 1.25
 commander_target = &"raid_flag"
 tool_clip = &"grapnel"
+tool_clip_in = 0.75
+tool_clip_out = 1.25
+tool_hand = Vector3(-0.2, 1.95, -0.5)
+tool_verb = "Pull up a ledge"
+tool_line = "Hold on tight"
 gadget = SubResource("Kit_gadget")
 moment = SubResource("Kit_moment")

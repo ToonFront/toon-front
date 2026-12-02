@@ -132,6 +132,7 @@ var _quiet: Dictionary = {} # what is switched off already: "arc", "command", "d
 var _shown_s: float = 0.0
 var _respawns: int = 0 # forward respawns so far, to stand each beside the last
 var _label: Label = null
+var _camp: Label = null # the setup's role key, under the announcer (its own line: the clock's line has no room for it)
 var _text: String = ""
 var _hud: HUD = null
 var _shown_overtime: bool = false # the overtime banner shown for this stretch of overtime
@@ -561,17 +562,22 @@ func _dress(hud: HUD) -> void:
 	var banner := hud.get_node_or_null("TopBanner") as Control
 	if banner == null:
 		return
-	_label = Label.new()
-	_label.name = "EscortClock"
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override("font_size", 18)
-	_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_label.offset_left = -260.0
-	_label.offset_right = 260.0
-	_label.offset_top = 48.0
-	_label.offset_bottom = 94.0 # two lines in the setup (the camp's role key)
-	banner.add_child(_label)
+	_label = _line(banner, "EscortClock", 31.0) # between the ticket bars and the flag badges
+	_camp = _line(banner, "EscortCamp", 136.0) # under the announcer
+
+func _line(banner: Control, title: String, top: float) -> Label:
+	var l := Label.new()
+	l.name = title
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 15)
+	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	l.offset_left = -270.0
+	l.offset_right = 270.0
+	l.offset_top = top
+	l.offset_bottom = top + 20.0
+	banner.add_child(l)
+	return l
 
 func _show() -> void:
 	if _label == null or route == null:
@@ -584,10 +590,13 @@ func _show() -> void:
 	var time := "OVERTIME" if ot else "%s%d:%02d" % ["SETUP " if phase == PHASE_SETUP else "", left / 60, left % 60]
 	var text := "ROUND %d  -  %s ATTACKS  -  %s  -  CART %d %%%s" % [round_index + 1, "BLUE" if attackers == 0 else "RED",
 		time, roundi(100.0 * s / maxf(1.0, route.length())), "  -  CONTESTED" if contested else ""]
+	var camp := ""
 	var p := _menu.player() if _menu and phase == PHASE_SETUP else null
-	if p and Roles.of(p) and in_zone(p):
+	if p and not p.health_component.is_dead and Roles.of(p) and in_zone(p):
 		var key := "ROLE" if p.touch and p.touch.active else AccessInput.label_of(AccessInput.binding_of(EscortRoleMenu.ACTION))
-		text += "\nIN CAMP: [%s] CHANGE ROLE (%s)" % [key.to_upper(), Roles.of(p).display_name.to_upper()]
+		camp = "IN CAMP: [%s] CHANGE ROLE (%s)" % [key.to_upper(), Roles.of(p).display_name.to_upper()]
 	if text != _text:
 		_text = text
 		_label.text = text
+	if camp != _camp.text:
+		_camp.text = camp

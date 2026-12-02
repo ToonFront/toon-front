@@ -47,6 +47,14 @@ extends Resource
 ## The body clip the tool's use plays (both faction GLBs), and its playback rate (ToolClips; feature install)
 @export var tool_clip: StringName = &""
 @export var tool_clip_speed: float = 1.0
+## Lane kitfeel: the part of the clip that reads, in seconds of the clip (out 0: to its end)
+@export var tool_clip_in: float = 0.0
+@export var tool_clip_out: float = 0.0
+## Where the left hand goes while it plays (unit space, x right, y up, -z ahead; ZERO: it stays on the gun)
+@export var tool_hand: Vector3 = Vector3.ZERO
+## What button 1 does, in 2-4 words (its HUD cell), and the line of at most 4 words its first uses show
+@export var tool_verb: String = ""
+@export var tool_line: String = ""
 
 @export_group("Later")
 ## M8, after Test 1: the commander target of this role's verb (GAME_DESIGN 5: the spyglass intercepts the plan, the

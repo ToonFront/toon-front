@@ -104,5 +104,6 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += toon_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR);
+	DIFFUSE_LIGHT += LIGHT_IS_DIRECTIONAL ? toon_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR) : toon_point(NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR, ALBEDO); // lane lamps: point/spot
+	DIFFUSE_LIGHT -= sky_cloud_cut(world_pos, NORMAL, LIGHT, ATTENUATION, LIGHT_COLOR, LIGHT_IS_DIRECTIONAL, INV_VIEW_MATRIX); // lane sky: cloud shade
 }

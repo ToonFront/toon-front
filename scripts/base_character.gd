@@ -223,7 +223,7 @@ func _on_damage_taken(amount: float, is_headshot: bool, attacker: Node) -> void:
 		var at := health_component.last_hit_position
 		if not at.is_finite():
 			at = global_position + Vector3(0.0, DAMAGE_LABEL_HEIGHT, 0.0)
-		FloatingDamageLabel.spawn(get_tree(), at, amount, is_headshot)
+		if is_player_controlled() or not JuiceDealt.show(get_tree(), at, amount, is_headshot): FloatingDamageLabel.spawn(get_tree(), at, amount, is_headshot) # lane juice: a hit the player deals shows on the juice layer
 	# PRD Section 3.3 Invariant: Combat damage resets healing tick progression!
 	if bandage_ticks_remaining > 0 and not bandage_holds_under_fire:
 		bandage_tick_timer = BANDAGE_TICK_INTERVAL
@@ -301,7 +301,7 @@ func step_movement(wish_velocity: Vector3, delta: float) -> void:
 			jumped.emit()
 	accelerate_horizontal(wish_velocity * move_scale * kit_move_scale, delta)
 	var fall_speed := -velocity.y
-	move_and_slide()
+	BotCost.slide(self) # move_and_slide, with the slope's doubled tests removed (scripts/botcost/bot_cost.gd)
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor and fall_speed >= HARD_LANDING_SPEED:
 		landed.emit(fall_speed)

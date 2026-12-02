@@ -128,6 +128,13 @@ func _build_ui() -> void:
 	_hint.modulate = Color(1, 1, 1, 0.6)
 	rows.add_child(_hint)
 
+## The box's rows, and where the line that names the killer goes in them (DeathLayout): under the title
+func caption_rows() -> Container:
+	return _title.get_parent() as Container if _title else null
+
+func caption_line_index() -> int:
+	return _title.get_index() + 1
+
 ## The bar's line for a kill
 static func caption(killer: String, weapon: String, distance: float) -> String:
 	return "Killed by %s  -  %s, %d m" % [killer, weapon if weapon != "" else "unknown weapon", roundi(distance)]
@@ -180,7 +187,8 @@ func _process(delta: float) -> void:
 		if _tail.is_empty() or not _start_tail():
 			finish(false)
 		return
-	_hint.text = "any key or tap to skip   -   back in %d" % ceili(game_manager.respawn_time_left(_victim))
+	var left := game_manager.respawn_time_left(_victim) # INF in a siege: no clock, the crew comes back at a break
+	_hint.text = "any key or tap to skip   -   back %s" % ("in %d" % maxi(0, ceili(left)) if is_finite(left) else "at the next break or revive")
 	_follow(delta)
 
 func _gags() -> Node:
@@ -208,6 +216,7 @@ func _begin() -> void:
 	if hud:
 		hud.visible = false
 	_title.text = caption(info["killer"], info["weapon"], info["distance"])
+	_title.text = JuiceDealt.killcam_caption(self, _title.text) # lane juice: the death card rides in this one box
 	# the killer's streak, when this kill made one ("TRIPLE KILL", "3 HEADSHOTS IN A ROW", "34 M SHOT")
 	info["streak"] = ""
 	for m: Dictionary in ReplayHighlights.find(rec):

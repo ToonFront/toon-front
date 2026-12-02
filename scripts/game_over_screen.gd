@@ -17,20 +17,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	play_again_button.pressed.connect(_on_play_again_pressed)
+	ShareClip.attach(self) # Save clip, Copy link, the shared link's page (lane shareclip, scripts/shareclip/)
 
 func bind_match(game_manager: GameManager) -> void:
 	_match = game_manager
 
 func show_screen(winner_is_blue: bool) -> void:
+	if Finale.defer(self, show_screen.bind(winner_is_blue)): # lane finale: held for the quiet beat
+		return
 	visible = true
 	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	var sfx := AudioStreamPlayer.new()
-	sfx.stream = SFX_VICTORY if winner_is_blue else SFX_DEFEAT
-	sfx.bus = &"UI"
-	sfx.finished.connect(sfx.queue_free)
-	add_child(sfx)
-	sfx.play()
+	if Finale.of(self) == null: # lane finale: the finale owns the end music (it plays this sting at the reveal)
+		_sting(winner_is_blue)
 	if winner_is_blue:
 		title_label.text = "VICTORY!"
 		title_label.modulate = Color(0.35, 0.68, 1.0)
@@ -40,6 +39,14 @@ func show_screen(winner_is_blue: bool) -> void:
 		title_label.modulate = Color(1.0, 0.35, 0.3)
 		subtitle_label.text = "The Smugglers have captured the shore."
 	stats_label.text = _summary()
+
+func _sting(winner_is_blue: bool) -> void:
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = SFX_VICTORY if winner_is_blue else SFX_DEFEAT
+	sfx.bus = &"UI"
+	sfx.finished.connect(sfx.queue_free)
+	add_child(sfx)
+	sfx.play()
 
 func _summary() -> String:
 	if _match == null:

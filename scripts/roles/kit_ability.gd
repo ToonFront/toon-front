@@ -14,6 +14,12 @@ extends Resource
 @export var cooldown: float = 0.0
 ## Moment: the charge points that fill it (kills, assists, captures, heals, spots, tool uses; KitCharge)
 @export var charge: float = 0.0
+## Lane kitfeel: what the button does in 2-4 words (its HUD cell); the line of at most 4 words its first uses show;
+## the left hand's key pose while it is used (unit space, ZERO: none) and for how long
+@export var verb: String = ""
+@export var line: String = ""
+@export var hand: Vector3 = Vector3.ZERO
+@export var hand_seconds: float = 0.4
 
 func is_moment() -> bool:
 	return charge > 0.0

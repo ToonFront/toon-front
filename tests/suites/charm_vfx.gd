@@ -47,6 +47,15 @@ func fx() -> Node:
 func used(effect: StringName) -> int:
 	return int(fx().get("used").get(effect, 0))
 
+## Ruling V13: the muzzles ToonFX played, and the muzzle pieces it draws now (a play that draws nothing is no flash)
+func muzzles() -> int:
+	var toon: Variant = CombatFX.for_tree(self).get("toon")
+	return int(toon.get("used").get(&"muzzle", 0)) if toon else 0
+
+func muzzle_layers() -> int:
+	var toon: Variant = CombatFX.for_tree(self).get("toon")
+	return toon.call("shown").filter(func(q: Variant) -> bool: return q.recipe == &"muzzle" and toon.call("size_of", q).x >= 0.002).size() if toon else 0
+
 # ---- 0 a match server draws nothing ----------------------------------------------------------------------------
 
 ## Nobody watches a match server: its WeaponFX and kegs still fire the hooks, but they must make no node, no emitter
@@ -124,11 +133,15 @@ func section_placement() -> void:
 	var before := {}
 	for e in [&"muzzle_flash", &"powder_smoke", &"water_splash", &"keg_blast"]:
 		before[e] = used(e)
+	var plays := muzzles()
+	var layers := [muzzle_layers()]
 	VFX.call("on_shot", self, Vector3(0, 1.4, 0), Vector3(0, 1.0, -20.0), 1, load(PISTOL))
-	var pistol_ok: bool = used(&"muzzle_flash") == before[&"muzzle_flash"] + 1 and used(&"powder_smoke") == before[&"powder_smoke"] + 1
+	layers.append(muzzle_layers())
+	var pistol_ok: bool = muzzles() == plays + 1 and layers[1] > layers[0] and used(&"powder_smoke") == before[&"powder_smoke"] + 1
 	VFX.call("on_shot", self, Vector3(0, 1.4, 0), Vector3(0, 1.0, -20.0), 1, load(PEASHOOTER))
-	check("every shot flashes; a pistol shot smokes, a peashooter shot does not",
-		pistol_ok and used(&"muzzle_flash") == before[&"muzzle_flash"] + 2 and used(&"powder_smoke") == before[&"powder_smoke"] + 1)
+	layers.append(muzzle_layers())
+	check("every shot flashes (%d plays, layers drawn %s); a pistol shot smokes, a peashooter shot does not" % [muzzles() - plays, str(layers)],
+		pistol_ok and muzzles() == plays + 2 and layers[2] > layers[1] and used(&"powder_smoke") == before[&"powder_smoke"] + 1)
 	VFX.call("on_shot", self, Vector3(0, 1.4, 0), Vector3(0, sea - 0.2, -20.0), 2, load(PISTOL))
 	var body_dry: bool = used(&"water_splash") == before[&"water_splash"]
 	VFX.call("on_shot", self, Vector3(0, 1.4, 0), Vector3(0, sea - 0.2, -20.0), 1, load(PISTOL))
@@ -144,11 +157,13 @@ func section_placement() -> void:
 func section_hooks() -> void:
 	var p := player()
 	var weapon: Node = p.current_weapon if p else null
-	var flashes := used(&"muzzle_flash")
+	var flashes := muzzles()
+	var layers := muzzle_layers()
 	if weapon:
 		var from: Vector3 = p.global_position + Vector3.UP * 1.4
 		weapon.emit_signal("shot_resolved", from, from - p.global_transform.basis.z * 20.0, Vector3.UP, 1, false)
-	check("a real weapon's shot makes the sheet's muzzle flash (WeaponFX hook)", weapon != null and used(&"muzzle_flash") == flashes + 1)
+	check("a real weapon's shot draws its muzzle flash (WeaponFX hook: %d play, layers drawn %d then %d)" % [muzzles() - flashes, layers, muzzle_layers()],
+		weapon != null and muzzles() == flashes + 1 and muzzle_layers() > layers)
 	var blasts := used(&"keg_blast")
 	var keg: Node = load("res://scripts/arms/arms_keg.gd").new()
 	keg.set("cosmetic", true)

@@ -44,13 +44,7 @@ func run() -> void:
 	st = States.new(self)
 	st.build_stage()
 	st.on_sample = _on_sample
-	var own_arg := str(arg("own", "")) # up_deg,up_pivot_m,up_drop_m: an upright-prop carry candidate (OwnView vars)
-	if own_arg != "":
-		var v := Array(own_arg.split(",")).map(func(x): return float(x))
-		st.framing = {"own_up_deg": v[0], "own_up_pivot_m": v[1], "own_up_drop_m": v[2]}
-		if v.size() > 3:
-			st.framing["own_up_tilt_scale"] = v[3] # -1: the per-prop tilt the other way (the sign tile)
-	for kv in str(arg("framing", "")).split(",", false): # framing=own_pitch_drop_m:0 (any CameraRig / own_ OwnView var)
+	for kv in str(arg("framing", "")).split(",", false): # framing=own_gun_lens_out:0.4 (any CameraRig / own_ OwnView var)
 		st.framing[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))
 	var wall_m := float(arg("wall", "0")) # wall=2.0: a wall that far behind the player (as ownview.gd check_wall_behind)
 	if wall_m > 0.0:

@@ -2,6 +2,7 @@
 # leaves them out (a fork's pull request has no ASSETS_TOKEN). One suite a line. Measured: they pass in the private
 # tree and fail or skip in the public export (quick, 2026-11-26); each red there names robot.tres or
 # assets/models/character.glb, the fallback skin, which has no Mixamo skeleton, clips or role bodies.
+# A line is a suite name or the log name of one run of a suite (a seed of sim_match). plan.py names the missing files.
 acting
 aim_pitch
 arms_models
@@ -20,3 +21,8 @@ ownview_marine
 ownview_smuggler
 roles
 slapstick
+# public CI 46024641034 (no assets, 2026-11-27), green with the assets in push run 46065032465:
+cart_sim          # every match of its shards reported .skipped
+quick_modes       # tdm and koth: 10 and 11 of 12 seeded matches never ended
+sim_match_bots_2  # "no bot stands stuck for 8 s on its way to a flag" failed; bots_1 and afk_1 pass
+wardrobe_props    # the role bodies and props (not measured in the public export)

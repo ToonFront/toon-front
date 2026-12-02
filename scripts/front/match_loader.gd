@@ -315,6 +315,7 @@ class HttpFetch extends RefCounted:
 
 	func _init(parent: Node) -> void:
 		_http.accept_gzip = false # the browser already undid the transfer's compression: the body is the pack
+		_http.download_chunk_size = 4 << 20 # HTTPRequest reads one chunk a frame: 64 KB held a 28 MB match pack ~8 s on localhost (lane shareclip, ruling 10)
 		_http.request_completed.connect(_on_completed)
 		parent.add_child(_http)
 

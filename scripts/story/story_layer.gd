@@ -178,6 +178,12 @@ func _poll_next_map(delta: float) -> void:
 		next_ready = _next_scene != null
 		next_ready_s = _since_end
 
+## Leaving (a scene change or the quit) while the next map is still read on a worker thread: finish that load, as the
+## front door does with its preloads. A load cut off at quit fails half-way (CI: "Parse Error ... warehouse.tscn:11").
+func _exit_tree() -> void:
+	if _next_path != "" and not next_ready and ResourceLoader.load_threaded_get_status(_next_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		ResourceLoader.load_threaded_get(_next_path)
+
 func _process(delta: float) -> void:
 	_poll_next_map(delta)
 	card.showing = waiting()

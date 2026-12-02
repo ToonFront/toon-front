@@ -3,6 +3,7 @@ extends Node3D
 # Pooled bullet effects for the whole match: tracer streaks and impact bursts. A shot borrows one of each and
 # they go back to the pool on their own, so ten units firing ten rounds a second make no nodes and free none.
 # One CombatFX lives in the main scene; a test that fires a lone weapon gets one made on demand.
+# Lane vfx (wave 5): a hit on a body, the muzzles and the heal zones are drawn by its ToonFX (scripts/vfx/).
 
 const GROUP := "combat_fx"
 const TRACER_POOL: int = 48
@@ -14,7 +15,7 @@ const TRACER_MAX_DISTANCE: float = 60.0 # a miss into the sky is drawn this far,
 const FLASH_SECONDS: float = 0.09
 const BLAZING_COLOR := Color(1.0, 0.42, 0.08)
 const SPARK_COLOR := Color(1.0, 0.7, 0.25)
-const HIT_COLOR := Color(1.0, 0.95, 0.9)
+const PLAIN_DAMAGE: float = 25.0 ## a hit whose damage the caller does not know
 const IMPACT_SOUND_GAP_MS: int = 55 # ten guns firing at once must not stack ten impact sounds in one frame
 
 const SFX_IMPACT_WORLD: AudioStream = preload("res://assets/audio/impact_world.wav")
@@ -23,8 +24,8 @@ const SFX_IMPACT_BODY: AudioStream = preload("res://assets/audio/impact_body.wav
 var _tracers: Array[MeshInstance3D] = []
 var _tracer_data: Array[Dictionary] = [] # parallel to _tracers: {from, dir, dist, head}; empty = free
 var _next_tracer: int = 0
+var toon: ToonFX = null
 var _sparks: Array[GPUParticles3D] = []
-var _puffs: Array[GPUParticles3D] = []
 var _flashes: Array[MeshInstance3D] = []
 var _flash_left: Array[float] = []
 var _next_impact: int = 0
@@ -46,6 +47,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_rng.seed = 20261115
+	make_toon.call_deferred() # a match server is known as one only after the whole scene is ready
 	for i in TRACER_POOL:
 		var tracer := MeshInstance3D.new()
 		tracer.mesh = FxKit.tracer_mesh()
@@ -58,17 +60,14 @@ func _ready() -> void:
 	for i in IMPACT_POOL:
 		var spark := FxKit.emitter({"amount": 7, "lifetime": 0.28, "color": SPARK_COLOR, "spread": 55.0, "speed": Vector2(2.5, 6.0),
 			"gravity": Vector3(0, -12.0, 0), "size": Vector2(0.05, 0.11)})
-		var puff := FxKit.emitter({"amount": 5, "lifetime": 0.3, "color": HIT_COLOR, "spread": 70.0, "speed": Vector2(0.8, 2.2),
-			"gravity": Vector3(0, 1.0, 0), "size": Vector2(0.12, 0.26), "additive": false})
 		var flash := MeshInstance3D.new()
 		flash.mesh = FxKit.quad()
 		flash.material_override = FxKit.own_glow(false, 3.0, true)
 		flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		flash.visible = false
-		for node: Node3D in [spark, puff, flash]:
+		for node: Node3D in [spark, flash]:
 			add_child(node)
 		_sparks.append(spark)
-		_puffs.append(puff)
 		_flashes.append(flash)
 		_flash_left.append(0.0)
 	_voice.stream = AudioStreamPolyphonic.new()
@@ -77,6 +76,19 @@ func _ready() -> void:
 	_voice.unit_size = 5.0
 	add_child(_voice)
 	_voice.play()
+
+## The toon shapes' pool, made once; null on a match server, which draws nothing
+func make_toon() -> ToonFX:
+	if toon == null and _draws():
+		toon = ToonFX.new()
+		add_child(toon)
+	return toon
+
+func _draws() -> bool:
+	if not is_inside_tree() or get_tree().root.has_node(^"NetServer"):
+		return false
+	var match_manager := get_parent().get_node_or_null(^"GameManager") # duck-typed (a load cycle); role 1 is SERVER
+	return match_manager == null or match_manager.get("net_role") != 1
 
 ## How many tracers are in flight
 func active_tracers() -> int:
@@ -95,11 +107,28 @@ func tracer(from: Vector3, to: Vector3, colour: Color, is_blazing: bool) -> void
 	node.visible = true
 	_place_tracer(index)
 
-func impact(at: Vector3, normal: Vector3, surface: WeaponBase.Surface, is_blazing: bool) -> void:
+## `along` is the way the round flew, `damage` what it did, `struck` ToonFX.struck: a body hit is drawn by its size
+func impact(at: Vector3, normal: Vector3, surface: WeaponBase.Surface, is_blazing: bool, along: Vector3 = Vector3.ZERO, damage: float = PLAIN_DAMAGE,
+		struck: Dictionary = {}) -> void:
+	var on_unit := surface == WeaponBase.Surface.CHARACTER
+	if _draws():
+		if on_unit:
+			make_toon().hit(at, along if along != Vector3.ZERO else -normal, damage, struck.get("head", false), struck.get("unit"))
+		else:
+			_world_burst(at, normal, is_blazing)
+	var now := Time.get_ticks_msec()
+	if now - _last_impact_sound_ms < IMPACT_SOUND_GAP_MS:
+		return
+	_last_impact_sound_ms = now
+	_voice.global_position = at
+	var playback := FxKit.voice(_voice)
+	if playback:
+		playback.play_stream(SFX_IMPACT_BODY if on_unit else SFX_IMPACT_WORLD, 0.0, -12.0, _rng.randf_range(0.85, 1.2))
+
+func _world_burst(at: Vector3, normal: Vector3, is_blazing: bool) -> void:
 	var index := _next_impact
 	_next_impact = (_next_impact + 1) % IMPACT_POOL
-	var on_unit := surface == WeaponBase.Surface.CHARACTER
-	var burst := _puffs[index] if on_unit else _sparks[index]
+	var burst := _sparks[index]
 	burst.global_position = at + normal * 0.03
 	(burst.process_material as ParticleProcessMaterial).direction = normal
 	burst.restart()
@@ -107,17 +136,9 @@ func impact(at: Vector3, normal: Vector3, surface: WeaponBase.Surface, is_blazin
 	var flash := _flashes[index]
 	flash.global_position = at + normal * 0.05
 	flash.scale = Vector3.ONE * (0.55 if is_blazing else 0.36)
-	FxKit.tint(flash, BLAZING_COLOR if is_blazing else (HIT_COLOR if on_unit else SPARK_COLOR))
+	FxKit.tint(flash, BLAZING_COLOR if is_blazing else SPARK_COLOR)
 	flash.visible = true
 	_flash_left[index] = FLASH_SECONDS
-	var now := Time.get_ticks_msec()
-	if now - _last_impact_sound_ms < IMPACT_SOUND_GAP_MS:
-		return
-	_last_impact_sound_ms = now
-	_voice.global_position = at
-	var playback := _voice.get_stream_playback() as AudioStreamPlaybackPolyphonic
-	if playback:
-		playback.play_stream(SFX_IMPACT_BODY if on_unit else SFX_IMPACT_WORLD, 0.0, -12.0, _rng.randf_range(0.85, 1.2))
 
 func _process(delta: float) -> void:
 	for index in TRACER_POOL:

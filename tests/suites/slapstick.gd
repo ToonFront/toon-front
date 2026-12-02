@@ -712,7 +712,11 @@ func section_killcam() -> void:
 		"%d of %d frames" % [on_screen, last.size()])
 	check("killcam: and it is the subject there: nearer the middle of the frame than the killer", not last.is_empty() and subject >= 0.8 * last.size(),
 		"%d of %d frames" % [subject, last.size()])
-	check("killcam: the bar keeps the killer line", killer != null and bar.contains(killer.character_name) and bar.begins_with("Killed by"), bar)
+	# lane juice (ruling 8b/15c): the death card may open the line with a joke verb; the bar must still name the killer
+	# and keep the weapon line after it. A planted bar with the killer line removed must fail the same test.
+	var weapon: String = killer.current_weapon.weapon_name if killer and killer.current_weapon else ""
+	check("killcam: the killer-line test rejects a bar with the killer line removed (planted)", killer != null and not _keeps_killer_line(bar.get_slice("\n", 1), killer, weapon), bar.get_slice("\n", 1))
+	check("killcam: the bar keeps the killer line (name, weapon)", _keeps_killer_line(bar, killer, weapon), bar)
 	await unboot()
 
 # ---- the same sim ----------------------------------------------------------------------------------
@@ -751,3 +755,8 @@ func section_same_sim() -> void:
 	check("same sim: the run with the gags on launched some and the run with them off none (the subject ran)", launched[1] > 0 and launched[2] == 0, "on %d, off %d" % [launched[1], launched[2]])
 	check("same sim: seed 7 plays the same %d s with the gags on and off (positions, health, tickets every 5 s)" % int(SIM_S), first_diff < 0 and launched[1] > 0,
 		"first difference after %d s" % ((first_diff + 1) * 5) if first_diff >= 0 else "identical")
+
+## The killcam bar's first line names the killer and keeps the weapon line ("<verb> by <killer>  -  <weapon>, N m")
+func _keeps_killer_line(bar: String, killer: BaseCharacter, weapon: String) -> bool:
+	var line := bar.get_slice("\n", 0)
+	return killer != null and line.contains(" by " + killer.character_name) and line.contains("  -  " + (weapon if weapon != "" else "unknown weapon") + ", ")

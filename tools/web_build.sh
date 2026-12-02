@@ -125,5 +125,6 @@ grep -q 'property="og:image" content="[^"]*share.jpg"' build_web/index.html && g
 # files, then the first load as served with Accept-Encoding br: the build fails when it grows above the ratchet in
 # tools/web/first_load.mjs. Vercel compresses on the fly and does not use the twins by itself: first_load.mjs says what
 # it would need (UNVERIFIED until a deploy is checked with curl).
+node tools/web/shareclip_inject.mjs build_web # the share clip recorder and the link page clip.html (lane shareclip)
 node tools/web/first_load.mjs --dir build_web --compress
 du -sh build_web

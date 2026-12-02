@@ -29,11 +29,16 @@ static func make(gm: GameManager) -> TaxNotices:
 	node._gm = gm
 	return node
 
-func _ready() -> void:
-	# the map's colliders answer queries after the first physics frames
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	if not is_inside_tree() or _gm == null:
+## The map's colliders answer queries after the first physics frames. A frame count, not an await: a coroutine left
+## waiting on physics_frame in a client's match kept its stack to the end ("Pages in use exist at exit", lane greenboard)
+var _settle_frames: int = 2
+
+func _physics_process(_delta: float) -> void:
+	_settle_frames -= 1
+	if _settle_frames > 0:
+		return
+	set_physics_process(false)
+	if _gm == null:
 		return
 	var key := TaxBoard.pick_key(MapRegistry.active().id, matches_made)
 	matches_made += 1

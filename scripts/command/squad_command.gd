@@ -225,6 +225,7 @@ func _show_order() -> void:
 	if hud_line:
 		var on_touch := _touch != null and _touch.active
 		hud_line.text = "[%s] Squad: %s" % [TouchControls.LABELS[&"orders"] if on_touch else "C", player_order_text()]
+		OnNeed.on_change(hud_line, hud_line.text) # shown on need, then it fades (lane calmhud)
 	if _minimap:
 		_minimap.ordered_flag = marked_flag()
 

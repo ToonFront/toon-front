@@ -7,6 +7,7 @@ extends "res://tests/lib/test_case.gd"
 # changes on purpose).
 
 const BASELINE := "res://tests/net_offline_baseline.json"
+const RECORD_CMD := "tools/record_offline_baseline.sh (runs the minutes in a Debian 12 container)"
 
 func run() -> void:
 	timeout_sec = 200.0
@@ -783,15 +784,33 @@ func _offline_unchanged() -> void:
 		check("the offline baseline file exists", false, BASELINE)
 		return
 	var base: Dictionary = JSON.parse_string(f.get_as_text())
+	# The frozen minute binds to the C math library: a libm that returns other bits plays another minute (glibc 2.43
+	# does; 2.36 and 2.39 agree). The numbers are recorded in a Debian 12 container with the libm fingerprint beside
+	# them. Same fingerprint: the numbers must match exactly. Another one: a WARN here, a FAIL in CI (CI=true), so a
+	# runner image upgrade cannot switch the check off quietly. Every machine also plays each minute twice.
+	var libm: String = preload("res://tests/ci/libm.gd").fingerprint()
+	var want_libm: String = str(base.get("libm", ""))
+	var same_libm := libm == want_libm
+	gated("offline: this machine's libm is the one the frozen minute was recorded on", same_libm, OS.get_environment("CI") == "true",
+		"libm %s, recorded on %s: runner libm changed: re-record with %s" % [libm, want_libm, RECORD_CMD])
 	for key in ["seed_1", "seed_2"]:
 		var want: Dictionary = base.one_minute[key]
-		var out: Array = []
-		OS.execute(OS.get_executable_path(), ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "--script",
-			"res://tests/suites/sim_match.gd", "--", "seed=%d" % want.seed, "scenario=bots", "max_minutes=1"], out, true)
-		var got = null
-		for line in str(out[0]).split("\n"):
-			if line.begins_with("MATCH "):
-				got = JSON.parse_string(line.substr(6))
+		var got = _one_minute(int(want.seed))
+		var again = _one_minute(int(want.seed))
+		check("offline, %s: the same seed plays the same minute twice (tickets, kills, flag flips, the ticket curve)" % key.replace("_", " "),
+			got != null and again != null and got.tickets == again.tickets and got.kills == again.kills and got.flips == again.flips and got.tickets_log == again.tickets_log,
+			"%s vs %s" % [str(got), str(again)])
+		if not same_libm:
+			continue
 		check("offline, %s: the first minute is the base build's minute (tickets, kills, flag flips)" % key.replace("_", " "),
 			got != null and got.tickets == want.tickets and got.kills == want.kills and got.flips == want.flips and got.tickets_log == want.tickets_log,
 			"%s vs %s" % [str(got), str(want)])
+
+func _one_minute(rng_seed: int):
+	var out: Array = []
+	OS.execute(OS.get_executable_path(), ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "--script",
+		"res://tests/suites/sim_match.gd", "--", "seed=%d" % rng_seed, "scenario=bots", "max_minutes=1"], out, true)
+	for line in str(out[0]).split("\n"):
+		if line.begins_with("MATCH "):
+			return JSON.parse_string(line.substr(6))
+	return null

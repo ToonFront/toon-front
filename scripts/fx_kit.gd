@@ -6,26 +6,47 @@ extends RefCounted
 const GLOW_SHADER: Shader = preload("res://shaders/fx_glow.gdshader")
 
 static var _soft_dot: GradientTexture2D = null
+static var _soft_dot_alpha: GradientTexture2D = null
 static var _fade_ramp: GradientTexture1D = null
 static var _quad: QuadMesh = null
 static var _tracer_mesh: ArrayMesh = null
 static var _glow: Dictionary = {}
 static var _particle_mats: Dictionary = {}
 
-## A white disc that falls off to black at the rim
+## The playback of a polyphonic voice (AudioStreamPolyphonic), started again first if a hush stopped it (lane fuse:
+## the finale's quiet beat stops every playing player, and a stopped player has no playback: "Player is inactive").
+## Null when the player is outside the tree.
+static func voice(player: Node) -> AudioStreamPlaybackPolyphonic:
+	if not player.is_inside_tree():
+		return null
+	if not player.get("playing"):
+		player.call("play")
+	return player.call("get_stream_playback") as AudioStreamPlaybackPolyphonic
+
+## A white disc that falls off to black at the rim (for additive blending: black adds nothing)
 static func soft_dot() -> Texture2D:
 	if _soft_dot == null:
-		var gradient := Gradient.new()
-		gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-		gradient.colors = PackedColorArray([Color.WHITE, Color(0.55, 0.55, 0.55), Color.BLACK])
-		_soft_dot = GradientTexture2D.new()
-		_soft_dot.gradient = gradient
-		_soft_dot.fill = GradientTexture2D.FILL_RADIAL
-		_soft_dot.fill_from = Vector2(0.5, 0.5)
-		_soft_dot.fill_to = Vector2(0.5, 0.0)
-		_soft_dot.width = 64
-		_soft_dot.height = 64
+		_soft_dot = _radial([Color.WHITE, Color(0.55, 0.55, 0.55), Color.BLACK])
 	return _soft_dot
+
+## A white disc that fades to transparent at the rim (for mixed blending: a black rim draws as an opaque black square)
+static func soft_dot_alpha() -> Texture2D:
+	if _soft_dot_alpha == null:
+		_soft_dot_alpha = _radial([Color.WHITE, Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	return _soft_dot_alpha
+
+static func _radial(colors: Array) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gradient.colors = PackedColorArray(colors)
+	var tex := GradientTexture2D.new()
+	tex.gradient = gradient
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 64
+	tex.height = 64
+	return tex
 
 ## Opaque to transparent over a particle's life
 static func fade_ramp() -> Texture2D:
@@ -92,7 +113,7 @@ static func particle_material(additive: bool) -> StandardMaterial3D:
 		material.billboard_keep_scale = true
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
-		material.albedo_texture = soft_dot()
+		material.albedo_texture = soft_dot() if additive else soft_dot_alpha()
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_particle_mats[additive] = material
 	return _particle_mats[additive]

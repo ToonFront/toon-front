@@ -11,6 +11,9 @@ icon_text = "BEL"
 hint = "a bell on the ground; a foe near it rings it and is spotted"
 cooldown = 20.0
 charge = 0.0
+verb = "Set an alarm"
+line = "Rings near enemies"
+hand = Vector3(-0.2, 0.6, -0.5)
 
 [sub_resource type="Resource" id="Kit_moment"]
 script = ExtResource("2_kit")
@@ -20,6 +23,9 @@ icon_text = "FLR"
 hint = "fired along the crosshair: foes where it lands are spotted"
 cooldown = 0.0
 charge = 240.0
+verb = "Reveal an area"
+line = "Seen through walls"
+hand = Vector3(-0.25, 1.95, -0.35)
 
 [resource]
 script = ExtResource("1_role")
@@ -37,5 +43,10 @@ order_kinds = PackedInt32Array(3)
 spot_seconds = 8.0
 commander_target = &"intercept_plan"
 tool_clip = &"spyglass"
+tool_clip_in = 0.0
+tool_clip_out = 0.55
+tool_hand = Vector3(0.0, 1.55, -0.3)
+tool_verb = "Spot enemies"
+tool_line = "Your team sees them"
 gadget = SubResource("Kit_gadget")
 moment = SubResource("Kit_moment")

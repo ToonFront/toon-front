@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CoveMap" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="CoveMap" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/map_spot.gd" id="1_ux1du"]
 [ext_resource type="Script" path="res://scripts/map_flag.gd" id="2_s0s0v"]
@@ -92,13 +92,13 @@ radius = 2
 [sub_resource type="Resource" id="Resource_gag_barrel_west"]
 script = ExtResource("1_ux1du")
 name = &"barrel_west"
-position = Vector3(-46, 0, -10)
+position = Vector3(-40, 0, -14)
 radius = 2.5
 
 [sub_resource type="Resource" id="Resource_gag_barrel_east"]
 script = ExtResource("1_ux1du")
 name = &"barrel_east"
-position = Vector3(46, 0, -10)
+position = Vector3(40, 0, -14)
 radius = 2.5
 
 [sub_resource type="Resource" id="Resource_gag_awning_west"]
@@ -112,6 +112,102 @@ script = ExtResource("1_ux1du")
 name = &"awning_east"
 position = Vector3(52.5, 0, -4)
 radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_bell_west"]
+script = ExtResource("1_ux1du")
+name = &"bell_west"
+position = Vector3(-22, 0, -16)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_bell_east"]
+script = ExtResource("1_ux1du")
+name = &"bell_east"
+position = Vector3(22, 0, -16)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_chest_west"]
+script = ExtResource("1_ux1du")
+name = &"chest_west"
+position = Vector3(-18, 0, 8)
+radius = 1.5
+
+[sub_resource type="Resource" id="Resource_gag_chest_east"]
+script = ExtResource("1_ux1du")
+name = &"chest_east"
+position = Vector3(18, 0, 8)
+radius = 1.5
+
+[sub_resource type="Resource" id="Resource_gag_wash_west"]
+script = ExtResource("1_ux1du")
+name = &"wash_west"
+position = Vector3(-24, 0, 10)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_wash_east"]
+script = ExtResource("1_ux1du")
+name = &"wash_east"
+position = Vector3(24, 0, 10)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_gulls_west"]
+script = ExtResource("1_ux1du")
+name = &"gulls_west"
+position = Vector3(-8, 0, 32)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_gulls_east"]
+script = ExtResource("1_ux1du")
+name = &"gulls_east"
+position = Vector3(8, 0, 32)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_hens_west"]
+script = ExtResource("1_ux1du")
+name = &"hens_west"
+position = Vector3(-24, 0, -24)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_hens_east"]
+script = ExtResource("1_ux1du")
+name = &"hens_east"
+position = Vector3(24, 0, -24)
+radius = 3
+
+[sub_resource type="Resource" id="Resource_gag_buoy_west"]
+script = ExtResource("1_ux1du")
+name = &"buoy_west"
+position = Vector3(-34, 0, 42)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_buoy_east"]
+script = ExtResource("1_ux1du")
+name = &"buoy_east"
+position = Vector3(34, 0, 42)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_fish_west"]
+script = ExtResource("1_ux1du")
+name = &"fish_west"
+position = Vector3(-14, 0, 42)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_fish_east"]
+script = ExtResource("1_ux1du")
+name = &"fish_east"
+position = Vector3(14, 0, 42)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_crab_lane_west"]
+script = ExtResource("1_ux1du")
+name = &"crab_lane_west"
+position = Vector3(-12, 0, 24)
+radius = 2
+
+[sub_resource type="Resource" id="Resource_gag_crab_lane_east"]
+script = ExtResource("1_ux1du")
+name = &"crab_lane_east"
+position = Vector3(12, 0, 24)
+radius = 2
 
 [resource]
 script = ExtResource("4_bp6xm")
@@ -136,7 +232,7 @@ commander_think = Vector2(2, 3.7)
 light = ExtResource("3_sxouw")
 ground_params = {}
 ambient_zones = Array[ExtResource("1_ux1du")]([SubResource("Resource_8nan1"), SubResource("Resource_o0g2w"), SubResource("Resource_gdjup"), SubResource("Resource_44e54"), SubResource("Resource_ypehu"), SubResource("Resource_1jrnd"), SubResource("Resource_oom06"), SubResource("Resource_xgqev")])
-gag_spots = Array[ExtResource("1_ux1du")]([SubResource("Resource_gag_crab_west"), SubResource("Resource_gag_crab_east"), SubResource("Resource_gag_barrel_west"), SubResource("Resource_gag_barrel_east"), SubResource("Resource_gag_awning_west"), SubResource("Resource_gag_awning_east")])
+gag_spots = Array[ExtResource("1_ux1du")]([SubResource("Resource_gag_crab_west"), SubResource("Resource_gag_crab_east"), SubResource("Resource_gag_barrel_west"), SubResource("Resource_gag_barrel_east"), SubResource("Resource_gag_awning_west"), SubResource("Resource_gag_awning_east"), SubResource("Resource_gag_bell_west"), SubResource("Resource_gag_bell_east"), SubResource("Resource_gag_chest_west"), SubResource("Resource_gag_chest_east"), SubResource("Resource_gag_wash_west"), SubResource("Resource_gag_wash_east"), SubResource("Resource_gag_gulls_west"), SubResource("Resource_gag_gulls_east"), SubResource("Resource_gag_hens_west"), SubResource("Resource_gag_hens_east"), SubResource("Resource_gag_buoy_west"), SubResource("Resource_gag_buoy_east"), SubResource("Resource_gag_fish_west"), SubResource("Resource_gag_fish_east"), SubResource("Resource_gag_crab_lane_west"), SubResource("Resource_gag_crab_lane_east")])
 test_spots = Array[Rect2]([Rect2(-31, -29, 70, 6.5), Rect2(13.5, -22.5, 2, 1), Rect2(-20.2, -20.2, 0.4, 0.4), Rect2(27.8, -20.2, 0.4, 0.4), Rect2(13.8, -8.2, 0.4, 0.4), Rect2(23.8, -8.2, 0.4, 0.4), Rect2(25.8, -12.2, 0.4, 0.4), Rect2(17.4, -8.2, 0.4, 0.4), Rect2(-10.2, 26.8, 0.4, 0.4), Rect2(-0.2, 24.8, 0.4, 0.4), Rect2(-20.2, 24.8, 0.4, 0.4), Rect2(-20.2, 21.8, 0.4, 0.4), Rect2(-17.2, 5.8, 0.4, 0.4), Rect2(-46.2, 2.8, 0.4, 0.4), Rect2(-55.2, 9.8, 0.4, 0.4), Rect2(-55.2, 29.8, 0.4, 0.4), Rect2(54.8, 3.8, 0.4, 0.4), Rect2(54.8, 5.8, 0.4, 0.4), Rect2(54.8, 7.8, 0.4, 0.4), Rect2(54.8, 9.8, 0.4, 0.4), Rect2(54.8, 19.8, 0.4, 0.4), Rect2(54.8, 21.8, 0.4, 0.4), Rect2(54.8, 23.8, 0.4, 0.4), Rect2(54.8, 24.8, 0.4, 0.4), Rect2(54.8, 25.8, 0.4, 0.4), Rect2(54.8, 27.8, 0.4, 0.4), Rect2(54.8, 29.8, 0.4, 0.4), Rect2(-60.2, 25.8, 0.4, 0.4), Rect2(59.8, 25.8, 0.4, 0.4), Rect2(62.8, 25.8, 0.4, 0.4), Rect2(-50.2, 7.8, 0.4, 0.4), Rect2(49.8, 7.8, 0.4, 0.4)])
 mirror_exempt_half = Vector2(60, 35)
 sim_targets = {

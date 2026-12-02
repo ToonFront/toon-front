@@ -18,6 +18,11 @@ const RELEASE_S: float = 0.03
 
 ## voice key -> step index -> letters (1..3) -> PackedByteArray of one blip
 static var _blips: Dictionary = {}
+## How many whole lines are kept: a line heard again reuses its buffer (a web build keeps every buffer it was ever
+## given, so a new stream per line was a leak there and churn here). 64 lines of about 3 s are about 6 MB.
+const LINES_KEPT: int = 64
+## "text|voice key|gain" -> AudioStreamWAV, least recently heard first (a hit moves its key to the end)
+static var _lines: Dictionary = {}
 
 ## The bus the voice plays on (in data/audio/bus_layout.tres; made here if a layout lacks it)
 static func ensure_bus() -> StringName:
@@ -32,11 +37,30 @@ static func ensure_bus() -> StringName:
 static func seconds_for(text: String) -> float:
 	return text.length() / SPEAK_CPS
 
-## The line as sound: 16-bit mono at MIX_RATE, seconds_for(text) long
-static func stream_for(text: String, voice: Dictionary) -> AudioStreamWAV:
-	var per_char := int(roundf(MIX_RATE / SPEAK_CPS))
+## The line as sound: 16-bit mono at MIX_RATE, seconds_for(text) long, `gain_db` on every sample. The stream is shared
+## by every caller that asks for the same line: never change its data (ask for the gain here instead).
+static func stream_for(text: String, voice: Dictionary, gain_db: float = 0.0) -> AudioStreamWAV:
 	var steps: Array = voice.get("steps", [0.0])
 	var key := "%s|%s|%s" % [str(voice.get("wave", "sine")), str(voice.get("base_hz", 200.0)), str(steps)]
+	var line_key := "%s|%s|%s" % [text, key, str(gain_db)]
+	var kept: AudioStreamWAV = _lines.get(line_key)
+	if kept != null:
+		_lines.erase(line_key)
+	else:
+		kept = _make(text, voice, key, gain_db)
+		while _lines.size() >= LINES_KEPT:
+			_lines.erase(_lines.keys()[0])
+	_lines[line_key] = kept
+	return kept
+
+## Drops the kept lines and blips (a test starts from none)
+static func clear() -> void:
+	_lines.clear()
+	_blips.clear()
+
+static func _make(text: String, voice: Dictionary, key: String, gain_db: float) -> AudioStreamWAV:
+	var per_char := int(roundf(MIX_RATE / SPEAK_CPS))
+	var steps: Array = voice.get("steps", [0.0])
 	var data := PackedByteArray()
 	var silence := PackedByteArray()
 	silence.resize(per_char * 2)
@@ -54,6 +78,10 @@ static func stream_for(text: String, voice: Dictionary) -> AudioStreamWAV:
 			run = 0
 		if i < text.length() and not letter:
 			data.append_array(silence)
+	if gain_db != 0.0:
+		var gain := db_to_linear(gain_db)
+		for at in range(0, data.size(), 2):
+			data.encode_s16(at, int(data.decode_s16(at) * gain))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = MIX_RATE

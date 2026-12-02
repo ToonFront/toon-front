@@ -39,8 +39,8 @@ sky_material = SubResource("ProceduralSkyMaterial_dusk")
 background_mode = 2
 sky = SubResource("Sky_dusk")
 ambient_light_source = 3
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_sky_contribution = 1.0
+ambient_light_color = Color(0.8, 0.76, 0.98, 1)
+ambient_light_sky_contribution = 0.35
 ambient_light_energy = 0.5
 reflected_light_source = 2
 tonemap_mode = 2
@@ -68,7 +68,7 @@ script = ExtResource("1_light")
 environment = SubResource("Environment_dusk")
 sun_basis = Basis(1, 0, 0, 0, 0.9455, 0.3256, 0, -0.3256, 0.9455)
 sun_color = Color(1, 0.68, 0.45, 1)
-sun_energy = 1.1
+sun_energy = 0.82
 shadow_max_distance = 45.0
 sun_elevation_range = Vector2(14, 30)
 sea_params = {
@@ -80,3 +80,6 @@ sea_params = {
 "shallow": Color(0.3, 0.58, 0.62, 1)
 }
 ground_params = {}
+sun_travel = Vector2(-4, 18)
+sun_travel_s = 600.0
+sun_step_s = 2.0

@@ -269,6 +269,39 @@ func _can_be_seen() -> bool:
 		at = at.get_parent()
 	return true
 
+## True when a living enemy of the viewer (the local Player's team) has its body box on screen overlapping `rect`
+## (canvas = viewport coordinates). The box: the unit's foot and head corners, 0.45 m out each way (lane fuse)
+static func enemy_under(from: Node, rect: Rect2) -> bool:
+	var cam := from.get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var units := from.get_tree().get_nodes_in_group("characters")
+	var team := -1
+	for u: Node in units:
+		if u is Player and (u as Player).is_player_controlled():
+			team = (u as Player).team
+			break
+	if team < 0:
+		return false
+	for u: Node in units:
+		var c := u as BaseCharacter
+		if c == null or c.team == team or c.health_component.is_dead or not c.is_visible_in_tree():
+			continue
+		var box := Rect2()
+		var first := true
+		for y: float in [0.0, c.head_height + 0.25]:
+			for dx: float in [-0.45, 0.45]:
+				for dz: float in [-0.45, 0.45]:
+					var pt := c.global_position + Vector3(dx, y, dz)
+					if cam.is_position_behind(pt):
+						continue
+					var sp := cam.unproject_position(pt)
+					box = Rect2(sp, Vector2.ZERO) if first else box.expand(sp)
+					first = false
+		if not first and box.intersects(rect):
+			return true
+	return false
+
 ## The portrait slot: the living puppet (PortraitPuppet, a child that rises above the card) for a commander with a rig;
 ## else a painted card in the faction's colours with the commander's silhouette (Puddifoot's bicorne and bathtub, Aunt
 ## Rook's bun and shawl); the announcer's is a radio grille
@@ -290,6 +323,23 @@ class Portrait extends Control:
 		puppet.offset_bottom = 0.0
 		puppet.visible = false
 		add_child(puppet)
+
+	## Lane fuse (calmhud F3: the HUD never covers an enemy): while a living enemy's on-screen box overlaps the puppet,
+	## the puppet ghosts to GHOST_ALPHA at once (under the 0.35 ink alpha a covering element counts from); it comes back
+	## over GHOST_BACK_S when the enemy has left. Display only.
+	const GHOST_ALPHA: float = 0.3
+	const GHOST_BACK_S: float = 0.25
+
+	func _process(delta: float) -> void:
+		if puppet == null:
+			return
+		if not puppet.visible:
+			puppet.modulate.a = 1.0
+			return
+		if RadioCard.enemy_under(self, puppet.get_global_rect()):
+			puppet.modulate.a = GHOST_ALPHA
+		else:
+			puppet.modulate.a = minf(1.0, puppet.modulate.a + delta * (1.0 - GHOST_ALPHA) / GHOST_BACK_S)
 
 	func show_speaker(who: String, for_team: int, mood: String = PortraitMoods.DEFAULT) -> void:
 		commander = who

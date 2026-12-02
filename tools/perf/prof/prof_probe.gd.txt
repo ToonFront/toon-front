@@ -1,0 +1,58 @@
+extends Node
+# Profile overlay only (an autoload the overlay adds). Measures every physics step (physics_frame to the next
+# physics_frame or process_frame) and prints, every EVERY_S seconds, one "[prof]" line: the step's median, the frame
+# count, and each timed section in ms a step (keys pp:* and b:*) or ms a frame (keys pr:*), biggest first.
+const EVERY_S := 5.0
+var _steps: Array[float] = []
+var _open := -1
+var _t0 := 0
+var _frames := 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().physics_frame.connect(_on_phys)
+	get_tree().process_frame.connect(_on_proc)
+	_t0 = Time.get_ticks_usec()
+
+func _on_phys() -> void:
+	var now := Time.get_ticks_usec()
+	if _open >= 0:
+		_steps.append((now - _open) / 1000.0)
+	_open = now
+
+func _on_proc() -> void:
+	var now := Time.get_ticks_usec()
+	if _open >= 0:
+		_steps.append((now - _open) / 1000.0)
+		_open = -1
+	_frames += 1
+	if now - _t0 >= int(EVERY_S * 1.0e6):
+		_report(now)
+
+func _report(now: int) -> void:
+	var steps := _steps.size()
+	_steps.sort()
+	var med := _steps[steps / 2] if steps > 0 else 0.0
+	var p95 := _steps[int(steps * 0.95)] if steps > 0 else 0.0
+	var sum := 0.0
+	for s in _steps:
+		sum += s
+	var alive := 0
+	var units := 0
+	for c in get_tree().get_nodes_in_group("characters"):
+		units += 1
+		if c.get("health_component") and not c.health_component.is_dead:
+			alive += 1
+	var keys := BotProf.us.keys()
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return int(BotProf.us[a]) > int(BotProf.us[b]))
+	var parts := PackedStringArray()
+	for k in keys:
+		var per := float(_frames) if String(k).begins_with("pr:") else float(steps)
+		parts.append("%s=%.3f/%d" % [k, int(BotProf.us[k]) / 1000.0 / maxf(1.0, per), int(BotProf.n[k])])
+	print("[prof] wall_s=%.1f steps=%d frames=%d units=%d alive=%d step_med=%.3f step_p95=%.3f step_mean=%.3f | %s" % [
+		(now - _t0) / 1.0e6, steps, _frames, units, alive, med, p95, sum / maxf(1.0, steps), " ".join(parts)])
+	BotProf.us.clear()
+	BotProf.n.clear()
+	_steps.clear()
+	_frames = 0
+	_t0 = now

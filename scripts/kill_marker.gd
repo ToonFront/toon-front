@@ -106,6 +106,21 @@ func word_rect(h: float) -> Rect2:
 	var baseline := word_cap(h) * 0.5
 	return Rect2(Vector2(WORD_X_SHARE * h, baseline - font.get_ascent(px)), sz)
 
+## Everything drawn at the pop's full size, round the node's own spot
+func bounds(h: float) -> Rect2:
+	var r := (RING_SHARE + TICK_SHARE + TICK_WIDTH_SHARE) * h
+	var all := Rect2(-r, -r, 2.0 * r, 2.0 * r).merge(word_rect(h))
+	return Rect2(all.position * POP, all.size * POP)
+
+## Where it draws now (the death screen's overlap check)
+func drawn_rects() -> Array:
+	if not is_showing():
+		return []
+	var h := get_viewport_rect().size.y
+	var r := (RING_SHARE + TICK_SHARE) * h
+	var at := get_global_rect().position
+	return [Rect2(at - Vector2(r, r) * scale, Vector2(r, r) * 2.0 * scale), Rect2(at + word_rect(h).position * scale, word_rect(h).size * scale)]
+
 func _draw() -> void:
 	var h := get_viewport_rect().size.y
 	var g := geometry(h)

@@ -70,6 +70,8 @@ func _rows() -> VBoxContainer:
 	return screen.get_node_or_null("Panel/VBoxContainer") as VBoxContainer
 
 func _show() -> void:
+	if Finale.defer(self, _show): # lane finale: the rows come after the reveal
+		return
 	var rows := _rows()
 	if rows == null:
 		return
@@ -170,6 +172,7 @@ func _on_stay() -> void:
 	stay_button.text = "Staying"
 	_tick_label()
 
+func stay() -> void: _on_stay() # public Stay: Save clip / Copy link count as Stay (lane shareclip, main's ruling 15)
 ## Nobody tapped Stay: Home, and nothing starts by itself
 func _go_home() -> void:
 	went_home = true
@@ -191,6 +194,8 @@ func _play_from_home() -> void:
 	screen.play_again_button.pressed.emit()
 
 func _autoplay() -> void:
+	if Finale.defer(self, _autoplay): # lane finale: the replay waits for the excuse
+		return
 	if not is_inside_tree() or autoplayed or went_home:
 		return
 	_pick_potm()

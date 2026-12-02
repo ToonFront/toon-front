@@ -91,6 +91,9 @@ func run() -> void:
 	_ground_dressing(map, def)
 	var holder := Node3D.new()
 	root.add_child(holder)
+	var gags_nodes := get_nodes_in_group("world_gags") # lane gags: hidden only for the spot check (a piece stands on its own spot)
+	for gags_node in gags_nodes:
+		gags_node.visible = false
 	var built := FrameProbe.build(map, holder)
 	await frames(3)
 	var space := root.get_world_3d().direct_space_state
@@ -98,6 +101,12 @@ func run() -> void:
 	check("the probe sees the map's art (over 100 meshes)", int(built["bodies"]) > 100, "%d meshes" % built["bodies"])
 	var landmark_names: Array = built["landmarks"]
 	_gag_spots(space, def)
+	var gag_bodies := 0 # lane gags: the S5 frames below measure the map WITH the gag pieces in it
+	for gags_node in gags_nodes:
+		gags_node.visible = true
+		gag_bodies += int(FrameProbe.build(gags_node, holder)["bodies"])
+	await frames(3)
+	check("the S5 frames include the world gag pieces (lane gags)", gag_bodies > 0, "%d gag meshes" % gag_bodies)
 	# the bounds as the eye reads them, and the mesh's rim
 	var read := FrameProbe.bounds_read(space, def)
 	var read_detail := PackedStringArray()

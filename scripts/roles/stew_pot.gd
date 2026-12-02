@@ -4,6 +4,8 @@ extends Node3D
 # team (the Cook too) inside RADIUS, a little each half second, in a fight or out of it: the crew holds a flag longer.
 # Enemies in the ring get nothing. One pot a Cook: a new one takes the old one's place.
 
+signal ticked(gave: float) ## a heal tick: what it gave in all (a net client reckons it from what it sees)
+
 const GROUP := &"role_stew_pots"
 const MODEL := "res://assets/roles/stew_pot.glb"
 const RADIUS: float = 4.0
@@ -54,37 +56,27 @@ func _ready() -> void:
 		var model := (load(MODEL) as PackedScene).instantiate() as Node3D
 		ToonKit.restyle(model, RoleWear.LOOK)
 		add_child(model)
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = RADIUS - 0.08
-	torus.outer_radius = RADIUS
-	torus.rings = 48
-	torus.ring_segments = 4
-	ring.mesh = torus
-	ring.material_override = ToonKit.flat(TeamPalette.color(team).lerp(CharacterVisual.HEAL_COLOR, 0.5), 0.0)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring.position = Vector3(0.0, 0.05, 0.0)
-	ring.scale = Vector3(1.0, 0.25, 1.0)
-	add_child(ring)
-	var steam := FxKit.emitter({"amount": 10, "lifetime": 1.2, "one_shot": false, "color": CharacterVisual.HEAL_COLOR, "direction": Vector3.UP,
-		"spread": 12.0, "speed": Vector2(0.6, 1.1), "gravity": Vector3(0, 0.6, 0), "size": Vector2(0.12, 0.22), "box": Vector3(0.25, 0.05, 0.25)})
-	steam.position = Vector3(0.0, 0.62, 0.0)
-	steam.emitting = true
-	add_child(steam)
+	HealZoneFX.open_for(self, team, RADIUS) # lane vfx: the ground disc, its pulses and its end
 
 # A heal every TICK, the last one as the pot goes (LIFETIME / TICK heals in all)
 func _physics_process(delta: float) -> void:
 	age += delta
 	_tick += delta
-	if _tick >= TICK - 0.0001 and not shown_only:
+	if _tick >= TICK - 0.0001:
 		_tick -= TICK
+		var gave := 0.0
 		for unit in mates_in_ring():
+			if shown_only: # the server heals: here only the picture of it
+				gave += minf(HEAL_PER_SECOND * TICK, unit.health_component.max_hp - unit.health_component.current_hp)
+				continue
 			var before := unit.health_component.current_hp
 			unit.health_component.heal(HEAL_PER_SECOND * TICK)
 			healed += unit.health_component.current_hp - before
+			gave += unit.health_component.current_hp - before
 			KitCharge.heal(by, unit.health_component.current_hp - before) # feature kits: heals charge the Cook's Q
 			if unit.health_component.current_hp > before:
 				KitFx.mark(unit, &"heal", TICK + 0.2)
+		ticked.emit(gave)
 	if age >= LIFETIME - 0.0001:
 		queue_free()
 

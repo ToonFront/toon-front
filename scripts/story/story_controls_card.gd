@@ -106,6 +106,9 @@ func card_scale() -> float:
 
 ## The card's rectangle: left edge, under the minimap, above the role picker of a respawn (the checks keep it clear
 ## of the aim box and the radio card)
+func drawn_rects() -> Array:
+	return [card_rect()]
+
 func card_rect() -> Rect2:
 	var k := card_scale()
 	var n := (touch_rows() if on_touch() else desktop_rows()).size()

@@ -23,7 +23,8 @@ static func flat(color: Color, rim: float = 0.0) -> ShaderMaterial:
 ## The toon version of an imported material: same colour, same texture (and normal map), banded light instead
 ## of PBR. `look` may carry rim, boost (colour gain), gamma (dark lift), fill (shade band) and glow (the world
 ## kit's glowing palette row), paint (the painted layer), soften and saturation (a baked texture pulled toward
-## the palette look) and tint (a Color multiplied in): see toon.gdshader.
+## the palette look), tint (a Color multiplied in), band (the lit edge's softness) and normal (the share of the
+## normal map's strength): see toon.gdshader.
 static func from_material(source: BaseMaterial3D, look: Dictionary = {}) -> ShaderMaterial:
 	var key := content_key(source, look)
 	if not _converted.has(key):
@@ -36,7 +37,8 @@ static func from_material(source: BaseMaterial3D, look: Dictionary = {}) -> Shad
 			material.set_shader_parameter("albedo_tex", source.albedo_texture)
 		if source.normal_enabled and source.normal_texture:
 			material.set_shader_parameter("normal_tex", source.normal_texture)
-			material.set_shader_parameter("normal_strength", source.normal_scale)
+			material.set_shader_parameter("normal_strength", source.normal_scale * float(look.get("normal", 1.0)))
+		material.set_shader_parameter("band_soft", look.get("band", 0.05))
 		material.set_shader_parameter("rim_amount", look.get("rim", 0.0))
 		material.set_shader_parameter("albedo_gamma", look.get("gamma", 1.0))
 		material.set_shader_parameter("shade_fill", look.get("fill", 0.0))

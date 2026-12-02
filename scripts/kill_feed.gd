@@ -36,6 +36,7 @@ func add_kill(victim: BaseCharacter, killer: BaseCharacter, is_headshot: bool) -
 		"mine": victim.is_player_controlled() or (killer != null and killer.is_player_controlled()),
 		"by_me": killer != null and killer != victim and killer.is_player_controlled(), # its own style (lane killmark)
 		"age": 0.0,
+		"verb": JuiceVerbs.pick(killer, is_headshot), # lane juice: a joke verb per weapon, never twice running
 	})
 	if entries.size() > MAX_ROWS:
 		entries = KillmarkFeed.trim(entries, MAX_ROWS) # the player's own kill stays >= 4 s
@@ -56,7 +57,7 @@ static func row_parts(entry: Dictionary) -> Array:
 		parts.append([entry["killer"], team_color(entry["killer_team"])])
 		if entry.get("killer_tag", "") != "":
 			parts.append([" " + entry["killer_tag"], TAG])
-		parts.append(["  headshot  " if entry["headshot"] else "  dropped  ", GOLD if entry["headshot"] else PLAIN])
+		parts.append(["  %s  " % entry.get("verb", "headshot" if entry["headshot"] else "dropped"), GOLD if entry["headshot"] else PLAIN])
 	parts.append([entry["victim"], team_color(entry["victim_team"])])
 	if entry.get("victim_tag", "") != "":
 		parts.append([" " + entry["victim_tag"], TAG])

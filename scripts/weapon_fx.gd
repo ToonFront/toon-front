@@ -1,7 +1,7 @@
 class_name WeaponFX
 extends Node3D
-# What a weapon's shot looks and sounds like: the report, the muzzle flash and its light, the kick of the model
-# in the hand, and (through CombatFX) the tracer and the impact. It only listens to its WeaponBase.
+# What a weapon's shot looks and sounds like: the report, the kick of the model in the hand, and (through CombatFX and
+# its ToonFX) the muzzle flash, the tracer and the impact. It only listens to its WeaponBase.
 # Set `enabled` false and the weapon fires silently and invisibly (mass simulations).
 #
 # The reload is drawn here too, over the weapon's own reload time, by moving the model and the grip markers: the
@@ -12,12 +12,9 @@ extends Node3D
 #      0.55-0.75  it seats there
 #      0.75-1.00  the left hand returns to the fore-end, the gun rolls level
 
-const FLASH_SECONDS: float = 0.05
-const FLASH_SIZE: float = 0.5
-const LIGHT_ENERGY: float = 0.9
 const KICK_RECOVER_PER_S: float = 0.6
-const FLASH_COLOR := Color(1.0, 0.82, 0.4)
 const OTHERS_VOLUME_DB: float = -5.0 # other units' guns sit under the player's own in the mix
+const ARMS_ID_META := &"arms_id" # Arms.ID_META (its name only: the arms load this script, a load cycle)
 const RELOAD_ROLL_DEG: float = 32.0
 const RELOAD_DIP_DEG: float = 12.0
 const POUCH := Vector3(-0.07, -0.38, 0.16) # belt pouch, from the right grip, in the weapon's space
@@ -38,9 +35,7 @@ var _left_frame := Transform3D.IDENTITY # weapon space -> the left marker's pare
 var _pivot := Vector3.ZERO # the right grip, in the weapon's space: the gun rolls about it
 var _mag: MeshInstance3D = null
 var _reload_t: float = -1.0 # 0..1 while the reload is drawn, -1: not reloading
-var _flash: MeshInstance3D = null
-var _light: OmniLight3D = null
-var _flash_left: float = 0.0
+var _flash := Node3D.new() # where the muzzle flash is drawn: it rides the weapon
 var _kick: float = 0.0
 var _rng := RandomNumberGenerator.new() # never the global generator: a seeded match must not shift
 
@@ -54,13 +49,14 @@ func _ready() -> void:
 		above = above.get_parent()
 	_wielder = above as BaseCharacter
 	_rng.seed = hash(_weapon.get_path())
-	_build_flash()
 	# this node is ready before its weapon is: the weapon's muzzle and grips are known only once it is ready too
 	_weapon.ready.connect(_bind_model, CONNECT_ONE_SHOT)
 	_weapon.model_swapped.connect(_bind_model)
 	_weapon.shot_resolved.connect(_on_shot_resolved)
+	_weapon.keg_launched.connect(_on_keg_launched)
 	_weapon.reload_started.connect(_on_reload_started)
 	_weapon.reload_finished.connect(_end_reload)
+	add_child(_flash)
 	set_process(false)
 
 # Takes hold of the weapon's model, grips and muzzle: at load, and again when a skin swaps the model
@@ -75,9 +71,7 @@ func _bind_model() -> void:
 	_left = _weapon.grip(&"LeftGrip")
 	if _left:
 		_build_mag()
-	var at := _weapon.to_local(_weapon.muzzle_point.global_position) if _weapon.muzzle_point else Vector3.ZERO
-	_flash.position = at + Vector3(0.0, 0.0, -0.08)
-	_light.position = at + Vector3(0.0, 0.05, -0.2)
+	_flash.position = (_weapon.to_local(_weapon.muzzle_point.global_position) if _weapon.muzzle_point else Vector3.ZERO) + Vector3(0.0, 0.0, -0.08)
 
 func _moving() -> bool:
 	return _kick > 0.0 or _reload_t >= 0.0
@@ -125,21 +119,6 @@ static func reload_pose(t: float) -> Dictionary:
 		pose["s"] = smoothstep(0.15, 0.35, t)
 	return pose
 
-func _build_flash() -> void:
-	_flash = MeshInstance3D.new()
-	_flash.mesh = FxKit.quad()
-	_flash.material_override = FxKit.own_glow(false, 4.0, true)
-	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_flash.visible = false
-	add_child(_flash)
-	_light = OmniLight3D.new()
-	_light.omni_range = 3.5
-	_light.light_color = FLASH_COLOR
-	_light.light_energy = 0.0
-	_light.shadow_enabled = false
-	_light.visible = false
-	add_child(_light)
-
 func _on_shot_resolved(from: Vector3, to: Vector3, normal: Vector3, surface: WeaponBase.Surface, is_blazing: bool) -> void:
 	if not enabled:
 		return
@@ -148,24 +127,31 @@ func _on_shot_resolved(from: Vector3, to: Vector3, normal: Vector3, surface: Wea
 		shoot_audio.pitch_scale = _rng.randf_range(0.95, 1.05)
 		shoot_audio.volume_db = stats.shot_volume_db + (0.0 if _wielder and _wielder.is_player_controlled() else OTHERS_VOLUME_DB)
 		shoot_audio.play()
-	var colour := CombatFX.BLAZING_COLOR if is_blazing else FLASH_COLOR
-	FxKit.tint(_flash, colour)
-	_flash.scale = Vector3.ONE * FLASH_SIZE * _rng.randf_range(0.8, 1.25) * (1.5 if is_blazing else 1.0)
-	_flash.visible = true
-	_light.light_color = colour
-	_light.light_energy = LIGHT_ENERGY
-	_light.visible = true
-	_flash_left = FLASH_SECONDS
-	VfxSheets.on_shot(get_tree(), _flash.global_position, to, surface, stats) # feature charm: the VFX sheets (flash, powder smoke, splash)
+	var own := _wielder != null and _wielder.is_player_controlled()
+	VfxSheets.on_shot(get_tree(), _flash.global_position, to, surface, stats, _flash, own, is_blazing, _weapon_id()) # the muzzle's shapes, the splash
 	_capture_rest()
 	_kick = stats.kick_back_m
 	set_process(true)
 	var pool := CombatFX.for_tree(get_tree())
 	pool.tracer(from, to, stats.tracer_color, is_blazing)
 	if surface != WeaponBase.Surface.NONE:
-		pool.impact(to, normal, surface, is_blazing)
+		var on_unit := surface == WeaponBase.Surface.CHARACTER
+		var struck := ToonFX.struck(get_tree(), to) if on_unit else {}
+		var damage := (stats.damage_head if struck.get("head", false) else stats.damage_torso) * ArmsRules.falloff(stats, from.distance_to(to))
+		pool.impact(to, normal, surface, is_blazing, (to - from).normalized(), damage, struck)
 	if surface == WeaponBase.Surface.WORLD:
 		BlockedShotFX.for_tree(get_tree()).on_shot(_wielder, from, to, normal) # cover took a round meant for an enemy
+
+# A lobbed keg resolves no round: its thump is drawn as it leaves
+func _on_keg_launched(burst_at: Vector3, _flight_s: float) -> void:
+	if enabled and _weapon.muzzle_point:
+		var from := _flash.global_position
+		VfxSheets.on_shot(get_tree(), from, Vector3(burst_at.x, from.y + 2.0, burst_at.z), WeaponBase.Surface.CHARACTER, _weapon.stats, _flash,
+			_wielder != null and _wielder.is_player_controlled(), false, _weapon_id())
+
+# The weapon in the hand (Arms.equip marks it; its stats are a copy that has no file), "" for one that never was equipped
+func _weapon_id() -> StringName:
+	return _weapon.get_meta(ARMS_ID_META, &"")
 
 func _on_reload_started() -> void:
 	if not enabled:
@@ -181,11 +167,6 @@ func _end_reload() -> void:
 		_reload_t = 1.0 # the last frame draws the rest pose
 
 func _process(delta: float) -> void:
-	if _flash_left > 0.0:
-		_flash_left -= delta
-		if _flash_left <= 0.0:
-			_flash.visible = false
-			_light.visible = false
 	_kick = move_toward(_kick, 0.0, KICK_RECOVER_PER_S * delta)
 	var back := Vector3(0.0, 0.0, _kick) # the weapon's forward is -Z: +Z is back into the hand
 	var tilt := Transform3D.IDENTITY
@@ -206,13 +187,11 @@ func _process(delta: float) -> void:
 		else:
 			_reload_t = minf(1.0, _reload_t + delta / maxf(_weapon.stats.reload_time, 0.1))
 	var kicked := Transform3D(Basis.IDENTITY, back)
-	if _flash_left > 0.0 and _kick <= 0.0 and _reload_t < 0.0:
-		return # only the flash is left: the model is at rest and stays as the visual set it
 	if _model:
 		_model.transform = kicked * tilt * _model_rest
 	if _hold:
 		_hold.transform = kicked * tilt * _hold_rest
-	if _flash_left <= 0.0 and _kick <= 0.0 and _reload_t < 0.0:
+	if _kick <= 0.0 and _reload_t < 0.0:
 		set_process(false)
 
 # Where the left grip marker is on leg `leg` at share `s`, in its parent's space (the Hold, or a skin gun's model).

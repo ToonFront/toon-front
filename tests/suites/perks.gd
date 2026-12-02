@@ -548,7 +548,7 @@ func _hud_and_seams() -> void:
 	await frames(2)
 	var bar: Node = main_node.get_node_or_null("HUD/PerkBar")
 	check("the crew bar is its own node under the HUD (HUD/PerkBar) and shows the crew's level and its fill",
-		bar != null and "LV 1" in bar.crew_label.text and absf(bar.bar.value - tl.bar_fill(BLUE)) < 0.01 and absf(tl.bar_fill(BLUE) - 0.5) < 0.01,
+		bar != null and "level 1" in bar.crew_label.text and absf(bar.bar.value - tl.bar_fill(BLUE)) < 0.01 and absf(tl.bar_fill(BLUE) - 0.5) < 0.01,
 		"%s, fill %.2f" % [bar.crew_label.text if bar else "-", bar.bar.value if bar else -1.0])
 	if bar:
 		tl.earned[BLUE] = 100.0

@@ -146,7 +146,7 @@ func run() -> void:
 		"uses %d -> %d, cooldown %.1f s, ticks %d" % [g0, st.gadget_uses, st.gadget_ready_in(), p.bandage_ticks_remaining])
 	await sim_seconds(3.5)
 	near("and it heals the player 40 hp (HUD bar follows)", p.health_component.current_hp, 90.0, 0.5, " hp")
-	check("HUD hp label says 90 / 100 HP", main_node.get_node("HUD").hp_label.text == "90 / 100 HP", main_node.get_node("HUD").hp_label.text)
+	check("HUD hp label says 90 / 100 HP", main_node.get_node("HUD").hp_label.text == "90 / 100", main_node.get_node("HUD").hp_label.text)
 	foe.health_component.reset()
 	await aim_at(p, head_point(foe))
 	var m0 := st.moment_uses

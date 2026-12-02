@@ -4,7 +4,9 @@
     "res://scenes/front/front_door.tscn",
     "res://scenes/loading.tscn",
     "res://data/audio/bus_layout.tres",
-    "res://data/ui/theme.tres"
+    "res://data/ui/theme.tres",
+    "res://scripts/shareclip/clip_view.tscn",
+    "res://scripts/shareclip/clip_stage.tscn"
   ],
   "match_roots": [
     "res://scenes/main.tscn"

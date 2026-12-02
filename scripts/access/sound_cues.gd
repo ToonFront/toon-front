@@ -25,6 +25,10 @@ const HEARING_FLOOR_DB: float = -33.0
 ## A stream in neither form counts as full scale (0 dBFS): its range is then its max_distance, and the suite fails
 ## until it is measured here (tests/suites/access.gd).
 const MEASURED_LOUDNESS_DB := {"res://assets/audio/blaster.ogg": -7.9, "res://assets/audio/blaster_repeater.ogg": -0.6,
+	# the finale: tools/make_finale_sounds.py prints these the same way
+	"res://assets/audio/finale_sting_victory.ogg": -4.6,
+	"res://assets/audio/finale_sting_defeat.ogg": -3.9,
+	"res://assets/audio/finale_outro.ogg": -20.5,
 	# the kill gags: tools/make_gag_sounds.py prints these from the decoded Ogg (same window) and fails when they drift
 	"res://assets/audio/gags/gag_plain_arc.ogg": -6.8,
 	"res://assets/audio/gags/gag_blunderbuss_blowback.ogg": -7.8,
@@ -220,6 +224,11 @@ func _hear(unit: BaseCharacter, kind: StringName, at: Vector3, reach: float) -> 
 	cues.append({"kind": kind, "at": at, "age": 0.0})
 	if cues.size() > MAX_CUES:
 		cues.pop_front()
+
+## Where it draws now: the ring the marks sit on
+func drawn_rects() -> Array:
+	var r := size.y * RING_SHARE + 24.0
+	return [Rect2(size * 0.5 - Vector2(r, r), Vector2(r, r) * 2.0)] if AccessSettings.show_sounds and not cues.is_empty() else []
 
 func _draw() -> void:
 	if not AccessSettings.show_sounds or cues.is_empty():

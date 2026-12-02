@@ -117,6 +117,16 @@ const FX_CAP: Array[int] = [160, 96, 96, 96]
 const KEG_REACH_M: float = GagKeg.REACH_M
 const KEG_FRAMES: int = GagKeg.FRAMES
 const LOG_MAX: int = 256
+## Lane gags (brief item 3, the close kill reads): a kill this near the lens (flat metres, the viewer is the killer or
+## stands by it) flies the body AT the lens instead of away: it swings past the viewer's shoulder on LENS_SIDE_M to the
+## side of the lens, LENS_BACK_M behind it, so at 5 m the gag fills 30 % of the screen or more for a moment while the
+## aim point is clear again within 0.5 s (tests/suites/gags_tools.gd). Past it the arc goes away as before (10 m: F3).
+const LENS_NEAR_M: float = 7.0
+const LENS_SIDE_M: float = 1.1
+const LENS_BACK_M: float = 0.6
+const LENS_LIFT_M: float = 1.6
+## A close kill's body swells toward the lens to this many times its size (the "splat on the glass" read)
+const LENS_GROW: float = 1.7
 ## The sounds (tools/make_gag_sounds.py): gag_<id>.ogg (Vorbis mono; .wav only where that is smaller). The bus, and the short duck of the world under a gag near the
 ## listener: the gag is the loudest non-voice sound for DUCK_S (rubric B3)
 const SOUND_DIR := "res://assets/audio/gags/"
@@ -175,6 +185,8 @@ var _played_at: Dictionary = {} # sound player -> this node's _time when its gag
 var _rng := RandomNumberGenerator.new()
 var _band: float = -1.0 # the HUD's top band (px), read at _band_at
 var _band_at: float = -INF
+## Lane gags: the role tools' punchline words (scripts/gags/tool_words.gd), one Label a word made at the start
+var words: ToolWords = null
 
 static func make() -> KillGags:
 	var node := KillGags.new()
@@ -240,6 +252,8 @@ static func path_at(gag: StringName, u: float) -> Vector3:
 func _ready() -> void:
 	add_to_group(GROUP)
 	_rng.seed = 20261125
+	words = ToolWords.make()
+	add_child(words)
 	_body_material = StandardMaterial3D.new() # the fallback figure's (a unit with no skinned body)
 	_body_material.vertex_color_use_as_albedo = true
 	_body_material.vertex_color_is_srgb = true
@@ -310,7 +324,9 @@ func on_packed(victim: Node, killer: Node, at: Vector3, from: Vector3, frame: in
 	if quiet:
 		return -1
 	play_sound(gag, accent, at)
-	return launch(at, dir.normalized(), team, gag, victim)
+	if words and accent != &"":
+		words.show_word(accent, at)
+	return launch(at, dir.normalized(), team, gag, victim, lens_target(at))
 
 ## The gag of this unit's last kill: {gag, accent, dir}, empty when it has none
 func last_for(victim: Node) -> Dictionary:
@@ -330,6 +346,8 @@ func replay_gag(at: Vector3, dir: Vector3, team: int, gag: StringName, accent: S
 	if not enabled:
 		return -1
 	play_sound(gag, accent, at)
+	if words and accent != &"":
+		words.show_word(accent, at)
 	return launch(at, dir, team, gag, model)
 
 ## Takes every flight, blob and star out of the air (the killcam starts: the live match's gags are not its picture)
@@ -343,7 +361,20 @@ static func _name_of(unit: Node) -> String:
 
 ## A body leaves `at` along `dir` (flat, unit length) on the gag's arc, looking like `model` (a unit; null: a plain
 ## figure in the team's coat).
-func launch(at: Vector3, dir: Vector3, team: int, gag: StringName, model: Node = null) -> int:
+## Where a close kill's body flies (beside and just behind the lens, on the side of the screen the victim is on), or
+## INF: the kill is not close to the lens (or no lens), so the body takes its arc away
+func lens_target(at: Vector3) -> Vector3:
+	var cam := eye_camera if is_instance_valid(eye_camera) else (get_viewport().get_camera_3d() if is_inside_tree() else null)
+	if cam == null or Vector2(cam.global_position.x - at.x, cam.global_position.z - at.z).length() > LENS_NEAR_M:
+		return Vector3.INF
+	var b := cam.global_transform.basis
+	var right := b.x.normalized()
+	var side := 1.0 if right.dot(at - cam.global_position) >= 0.0 else -1.0
+	return cam.global_position + right * side * LENS_SIDE_M + b.z.normalized() * LENS_BACK_M
+
+## A body leaves `at` along `dir` (flat, unit length) on the gag's arc, looking like `model` (a unit; null: a plain
+## figure in the team's coat). `lens` (not INF): it flies at the lens to that point instead (lens_target).
+func launch(at: Vector3, dir: Vector3, team: int, gag: StringName, model: Node = null, lens: Vector3 = Vector3.INF) -> int:
 	launched += 1
 	if AccessSettings.reduced_motion:
 		return -1
@@ -361,6 +392,8 @@ func launch(at: Vector3, dir: Vector3, team: int, gag: StringName, model: Node =
 	flights.append({"id": launched, "gag": gag, "team": clampi(team, 0, 1), "origin": at, "dir": dir,
 		"side": dir.cross(Vector3.UP).normalized(), "t": 0.0, "pos": at, "scale": BODY_SCALE.x, "next_trail": 0.0,
 		"slot": slot, "fit": look.fit, "mesh": look.mesh})
+	if lens.is_finite():
+		flights[-1]["lens"] = lens
 	_add_fx(at + Vector3.UP * 0.4, KICK_RADIUS, KICK_LIFE_S, 0, 0.9, DUST)
 	_draw()
 	return launched
@@ -414,7 +447,7 @@ func _physics_process(delta: float) -> void:
 		if u >= 1.0: # the apex: the star has it
 			continue
 		f.pos = _world(f, u)
-		f.scale = lerpf(BODY_SCALE.x, BODY_SCALE.y, pow(u, 1.5))
+		f.scale = BODY_SCALE.x * lerpf(1.0, LENS_GROW, u * u) if f.has("lens") else lerpf(BODY_SCALE.x, BODY_SCALE.y, pow(u, 1.5))
 		while float(f.next_trail) <= float(f.t) - TRAIL_LAG_S:
 			_add_fx(_world(f, float(f.next_trail) / FLIGHT_S), TRAIL_RADIUS * (lerpf(1.0, 0.55, u) * float(SHAPES[f.gag].get("trail", 1.0))), TRAIL_LIFE_S, 0, 0.8, DUST.lerp(coat(int(f.team)), TRAIL_TEAM))
 			f.next_trail += step
@@ -430,6 +463,12 @@ func _physics_process(delta: float) -> void:
 	last_update_us = Time.get_ticks_usec() - t0
 
 func _world(f: Dictionary, u: float) -> Vector3:
+	if f.has("lens"): # a close kill: a bow from the victim's chest, up and over, to beside the lens
+		var w := warp(u)
+		var p0 := (f.origin as Vector3) + Vector3.UP * 0.9
+		var p2: Vector3 = f.lens
+		var p1 := (p0 + p2) * 0.5 + Vector3.UP * LENS_LIFT_M
+		return p0.lerp(p1, w).lerp(p1.lerp(p2, w), w)
 	var p := path_at(f.gag, warp(u))
 	return (f.origin as Vector3) + (f.dir as Vector3) * p.x + Vector3.UP * p.y + (f.side as Vector3) * p.z
 
@@ -445,6 +484,8 @@ static func fx_now(x: Dictionary) -> Vector2:
 ## Draws the gag now for `cam` (null: the viewport's camera again)
 func draw_for(cam: Camera3D) -> void:
 	eye_camera = cam
+	if words:
+		words.eye_camera = cam
 	_draw()
 
 func _draw() -> void:

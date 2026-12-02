@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 			carts.erase(cart)
 			continue
 		if cart.driver() == null and cart.stepped_frame != Engine.get_physics_frames():
-			cart.drive(0.0, 0.0, delta)
+			_idle_drive(cart, delta)
 		if cart.wrecked:
 			if now >= _clear_at.get(cart, INF):
 				remove(cart)
@@ -179,6 +179,27 @@ func _physics_process(delta: float) -> void:
 				continue
 			_respawn_at.erase(team)
 			spawn(team, pad as Transform3D)
+
+# A parked cart sleeps (lane botcost): nobody aboard, no speed, on the ground, its tilt at rest for SLEEP_AFTER steps.
+# Its drive moved nothing and cost a body move and four height samples a step. It is awake in the same step as a
+# mount, a push (any speed or velocity) or a reset, and a sleeping cart still drives every SLEEP_CHECK-th step, so
+# ground that goes from under it, or a body put into it, wakes it. Counted in the cart's own steps: no clock.
+const SLEEP_AFTER := 30
+const SLEEP_CHECK := 8
+const SLEEP_TILT_RATE := 0.0001 # rad/s: under this the tilt spring has landed
+
+func _idle_drive(cart: MuleCart, delta: float) -> void:
+	var parked := cart.riders().is_empty() and cart.speed == 0.0 and cart.velocity == Vector3.ZERO
+	if parked and cart.still_steps >= SLEEP_AFTER and cart.still_steps % SLEEP_CHECK != 0:
+		cart.still_steps += 1
+		return
+	var at := cart.global_position
+	cart.drive(0.0, 0.0, delta)
+	if (parked and cart.global_position == at and cart.speed == 0.0 and cart.is_on_floor()
+			and absf(cart.pitch_rate) < SLEEP_TILT_RATE and absf(cart.roll_rate) < SLEEP_TILT_RATE):
+		cart.still_steps += 1
+	else:
+		cart.still_steps = 0
 
 ## The respawn pad when nothing stands on it, else the camp's pad, else null. A cart put into another cart is pushed
 ## out of it in one frame, up: the Cove's red cart, respawned at a side flag where the blue cart stood parked, flew.

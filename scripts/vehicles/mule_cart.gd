@@ -67,6 +67,8 @@ var seats: Array = [null, null, null]
 var pad: Transform3D = Transform3D.IDENTITY
 ## The physics frame of the last step (an empty cart is stepped by the depot once a frame)
 var stepped_frame: int = -1
+## Steps in a row in which a drive with no input changed nothing: CartDepot lets a parked cart sleep (lane botcost)
+var still_steps: int = 0
 ## What the client draws (CartNet): an interpolated cart is placed, not stepped
 var puppet: bool = false
 ## Seats bots are walking to (CartBot): seat -> [unit, match time the claim runs out]
@@ -230,6 +232,7 @@ func tilt_toward_ground(delta: float) -> void:
 ## Puts the cart somewhere at rest (a spawn, a test, a correction)
 func reset_at(at: Vector3, yaw: float) -> void:
 	global_position = at
+	still_steps = 0
 	rotation = Vector3(0.0, yaw, 0.0)
 	velocity = Vector3.ZERO
 	speed = 0.0

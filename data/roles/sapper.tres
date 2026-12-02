@@ -11,6 +11,9 @@ icon_text = "KEG"
 hint = "a mine at your feet; a foe who steps on it is launched"
 cooldown = 18.0
 charge = 0.0
+verb = "Set a mine"
+line = "Arms in 1.5 seconds"
+hand = Vector3(-0.2, 0.6, -0.5)
 
 [sub_resource type="Resource" id="Kit_moment"]
 script = ExtResource("2_kit")
@@ -20,6 +23,9 @@ icon_text = "BAR"
 hint = "a burning barrel rolled down the lane: foes burn and fly aside"
 cooldown = 0.0
 charge = 240.0
+verb = "Roll a burning barrel"
+line = "Burns what it hits"
+hand = Vector3(-0.2, 1.0, -0.65)
 
 [resource]
 script = ExtResource("1_role")
@@ -38,5 +44,10 @@ blast_damage_scale = 0.5
 commander_target = &"blow_route"
 tool_clip = &"sandbag"
 tool_clip_speed = 1.5
+tool_clip_in = 1.3
+tool_clip_out = 2.4
+tool_hand = Vector3(-0.1, 0.55, -0.6)
+tool_verb = "Build a wall"
+tool_line = "Stands for 25 seconds"
 gadget = SubResource("Kit_gadget")
 moment = SubResource("Kit_moment")

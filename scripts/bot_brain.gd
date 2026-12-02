@@ -74,6 +74,12 @@ var _stuck_anchor: Vector3 = Vector3.INF # where the bot stood when its long stu
 var _stuck_long: float = 0.0
 ## B8: how often this bot was moved on unseen (the checks and the sims read it)
 var recoveries: int = 0
+# lane botcost: the full scan runs every BotCost.scan_every-th step of this brain's own count (scripts/botcost/)
+var _scan_tick: int = 0
+var _scan_due: bool = true # scan on the next step whatever the count says: a new life, a hit taken
+var _seen: BaseCharacter = null # the last scan's pick
+var _clear_of: BaseCharacter = null # the unit a ray of step _clear_tick found in clear sight
+var _clear_tick: int = -1
 
 @onready var nav_agent: NavigationAgent3D = $"../NavigationAgent3D"
 
@@ -84,6 +90,7 @@ func _ready() -> void:
 	# the body's own @onready references are not set yet (children are readied first): fetch the node itself
 	(bot_character.get_node("HealthComponent") as HealthComponent).damage_taken.connect(_on_damage_taken)
 	shuffle_turn_order()
+	_scan_tick = BotCost.slot(bot_character)
 
 # A respawned bot forgets its last life's target, burst and plan
 func reset() -> void:
@@ -103,6 +110,8 @@ func reset() -> void:
 	_threat_timer = 0.0
 	_stuck_anchor = Vector3.INF
 	_stuck_long = 0.0
+	_seen = null
+	_scan_due = true
 	if RideHooks.bot_forget.is_valid(): RideHooks.bot_forget.call(self) # and its claim on a cart seat (feature cart, M13)
 	BotUnwedge.release(self)
 	BotPinNet.forget(self)
@@ -139,7 +148,7 @@ func _physics_process(delta: float) -> void:
 			and bot_character.bandage_cooldown_timer <= 0.0 and bot_character.can_bandage() and current_state != State.RETREAT_BANDAGE):
 		_enter_retreat()
 
-	var seen := pick_target()
+	var seen := _look()
 	if SiegeHooks.think(self, seen, delta): return # a Harbour Siege carrier or reviver (scripts/siege/siege_hooks.gd)
 	if RideHooks.think(self, seen, delta): # on or bound for the mule cart (scripts/vehicles/cart_bot.gd)
 		return
@@ -198,20 +207,36 @@ func _on_damage_taken(_amount: float, _is_headshot: bool, attacker: Node) -> voi
 	if source and source.team != bot_character.team:
 		_alert_source = source
 		_alert_timer = difficulty.alert_seconds
+		_scan_due = true
 		_note_threat(source.global_position)
+
+## What the bot sees this step. The full scan (pick_target) runs every BotCost.scan_every-th step of this brain, and
+## at once after a hit or a new life; on the steps between, the last pick stands while it is alive and in reach.
+func _look() -> BaseCharacter:
+	_scan_tick += 1
+	if _scan_due or _scan_tick % BotCost.scan_every == 0:
+		_scan_due = false
+		_seen = pick_target()
+	elif _seen != null and (not is_instance_valid(_seen) or _seen.health_component.is_dead
+			or _seen.global_position.distance_to(bot_character.global_position) > RoleBot.reach(self)):
+		_seen = pick_target() # the pick is gone: look again at once, as a bot that scans every step would
+	return _seen
 
 ## The enemy this bot would fight right now, or null: alive, in range, noticed, in line of sight; the nearest
 ## wins, with a bias toward whoever is shooting it and toward a target that is nearly down.
+## The ray is the dear part, so it is cast last and only for a unit that would win (the same pick as a ray for each).
 func pick_target() -> BaseCharacter:
 	var best: BaseCharacter = null
 	var best_score := -INF
+	var here := bot_character.global_position
+	var reach := RoleBot.reach(self)
 	for node in get_tree().get_nodes_in_group("characters"):
 		var other := node as BaseCharacter
 		if other == null or other == bot_character or other.team == bot_character.team or other.health_component.is_dead:
 			continue
-		var offset := other.global_position - bot_character.global_position
+		var offset := other.global_position - here
 		var dist := offset.length()
-		if dist > RoleBot.reach(self) or not _notices(other, offset, dist) or not has_line_of_sight(other):
+		if dist > reach or not _notices(other, offset, dist):
 			continue
 		var score := -dist
 		if other == current_target:
@@ -222,19 +247,23 @@ func pick_target() -> BaseCharacter:
 		var weight := TargetWeight.of(other) # 1.0 but for the beginner room's newcomer (scripts/story/target_weight.gd)
 		if weight < 1.0 and other != _alert_source:
 			score -= (1.0 - weight) * TargetWeight.BEHIND_M
-		if score > best_score:
+		if score > best_score and has_line_of_sight(other):
 			best_score = score
 			best = other
+	if best != null:
+		_clear_of = best
+		_clear_tick = _scan_tick
 	return best
 
 # Seen inside the view cone, heard inside the awareness radius, or known because it just shot this bot
 func _notices(other: BaseCharacter, offset: Vector3, dist: float) -> bool:
-	if SpotBoard.noticed(other, bot_character.team): return true # a Lookout of the team spotted it (scripts/roles/)
 	if dist <= difficulty.awareness_radius or other == _alert_source or other == current_target:
 		return true
 	var facing := -bot_character.global_transform.basis.z
 	var flat := Vector3(offset.x, 0.0, offset.z).normalized()
-	return facing.dot(flat) >= cos(deg_to_rad(difficulty.view_cone_deg) * 0.5)
+	if facing.dot(flat) >= cos(deg_to_rad(difficulty.view_cone_deg) * 0.5):
+		return true
+	return SpotBoard.noticed(other, bot_character.team) # a Lookout of the team spotted it (scripts/roles/)
 
 func has_line_of_sight(target: BaseCharacter) -> bool:
 	return _sight_clear(bot_character.global_position + Vector3(0.0, EYE_HEIGHT, 0.0), target.global_position + Vector3(0.0, 1.2, 0.0))
@@ -460,7 +489,9 @@ func execute_combat(delta: float) -> void:
 	var to_target := target_pos - bot_character.global_position
 	to_target.y = 0.0
 	var dist := to_target.length()
-	if dist > RoleBot.reach(self) + TARGET_DROP_MARGIN or not has_line_of_sight(current_target):
+	# this step's scan already cast the ray to the unit it picked: no second ray for it
+	var in_sight := (_clear_tick == _scan_tick and _clear_of == current_target) or has_line_of_sight(current_target)
+	if dist > RoleBot.reach(self) + TARGET_DROP_MARGIN or not in_sight:
 		_leave_combat()
 		return
 	_note_threat(target_pos)
@@ -514,6 +545,8 @@ static func sample_aim_point(target: BaseCharacter, sheet: BotDifficulty) -> Vec
 
 func _leave_combat() -> void:
 	current_target = null
+	_seen = null # the pick that stood between scans is the unit just dropped: it comes back only through a scan
+	_scan_due = true # and that scan is the next step's, so a bot that lost its target turns to the next at once
 	current_state = State.DECIDE_GOAL
 
 # ---- cover and retreat ------------------------------------------------------------------

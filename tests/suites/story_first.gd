@@ -32,6 +32,20 @@ func _tick() -> void:
 	_last_ms = now
 	clock += wall if wall > HITCH_S else TICK
 
+## Lane finale: a wait only. The results' rows come after the quiet beat (Finale: R + 1 s); two ticks on a tree with
+## no finale, as before; at most 8 s
+func _to_results() -> void:
+	await _tick()
+	await _tick()
+	var t0 := clock
+	while clock - t0 < 8.0:
+		var r := main_node.get_node_or_null("ArcResults")
+		var o := main_node.get_node_or_null("GameOverScreen") as Control
+		var stay = r.get("stay_button") if r else null
+		if o and o.visible and stay is Control and (stay as Control).is_visible_in_tree():
+			return
+		await _tick()
+
 func _wait(seconds: float) -> void:
 	var until := clock + seconds
 	while clock < until:
@@ -131,9 +145,9 @@ func run() -> void:
 func _next_match(rng: RandomNumberGenerator) -> void:
 	var old := main_node
 	var old_map := str(MapRegistry.active().id)
+	var ended_at := clock
 	gm.end_match(true)
-	await _tick()
-	await _tick()
+	await _to_results()
 	var results := main_node.get_node_or_null("ArcResults")
 	var over := main_node.get_node_or_null("GameOverScreen") as Control
 	if not check("next match: the results are up with a Stay button", results != null and over != null and over.visible and results.get("stay_button") != null):
@@ -179,10 +193,13 @@ func _next_match(rng: RandomNumberGenerator) -> void:
 	Input.action_release("shoot")
 	metric("stay_to_control_s", control_at - tapped_at)
 	metric("results_to_control_s", control_at - shown_at)
+	metric("end_to_control_s", control_at - ended_at)
+	print("STORY next match: control %.2f s after the match ended (the finale's beat and rows: results %.2f s after the end)" % [control_at - ended_at, shown_at - ended_at])
 	check("next match: one tap on Stay starts a new match on the next map (%s after %s), and the player shoots in it" % [MapRegistry.active().id, old_map],
 		p != null and next != old and str(MapRegistry.active().id) != old_map and not shots.is_empty())
-	check("next match: control %.2f s after the tap on Stay (the bar: %.0f s) and %.1f s after the results appeared (the bar: %.0f s; the tap came after %.1f s)" % [control_at - tapped_at,
-		STAY_TO_CONTROL_S, control_at - shown_at, RESULTS_TO_CONTROL_S, pause], p != null and control_at - tapped_at <= STAY_TO_CONTROL_S and control_at - shown_at <= RESULTS_TO_CONTROL_S)
+	# lane finale (ruling 1c): the 25 s bar counts from the match's end, so the quiet beat and the later rows count too
+	check("next match: control %.2f s after the tap on Stay (the bar: %.0f s) and %.1f s after the match ended (the bar: %.0f s; the results came %.1f s after the end, the tap %.1f s after them)" % [control_at - tapped_at,
+		STAY_TO_CONTROL_S, control_at - ended_at, RESULTS_TO_CONTROL_S, shown_at - ended_at, pause], p != null and control_at - tapped_at <= STAY_TO_CONTROL_S and control_at - ended_at <= RESULTS_TO_CONTROL_S)
 	var story2 := layer_of(next)
 	check("next match: no second fly-in in the same launch", story2 != null and not story2.get("flew"))
 	MapRegistry.select(StringName(old_map))
@@ -192,8 +209,7 @@ func _next_match(rng: RandomNumberGenerator) -> void:
 func _no_tap() -> void:
 	var old := main_node
 	gm.end_match(true)
-	await _tick()
-	await _tick()
+	await _to_results()
 	var results := main_node.get_node_or_null("ArcResults")
 	if results == null:
 		check("no tap: the results", false, "no ArcResults")

@@ -5,11 +5,11 @@
 # shorts use the procedural gestures only, and the tests that need these files print a SKIP line that names them.
 # One file a line, in the sha256sum format ("<sha256>  <path>", the path relative to the project root):
 # tools/fetch_assets.sh checks every file against it. scripts/private_assets.gd reads the paths.
-6a61dbf7f7646a0351d1ad7d286ec24301c4b2324631ccbbf295e2172e85f7a8  assets/characters/marine/marine.glb
-b363a328b7a484923a705b7944d9ba0e4472f361d22f9868f5e5d00b9594c882  assets/characters/marine/marine_boarder.glb
-05a8188a5a155ce2721b2ee64767acb60113bf2712a4feb792df27797afc5619  assets/characters/marine/marine_lookout.glb
-d4579b2fb8d75bbd4fbac3e921e7c2265b446041d05221862ffe1c271ee7837e  assets/characters/marine/marine_sapper.glb
-8bdac5514b6aef3dc557146d473c218b9d1551bb739ceedc7991c660a046f091  assets/characters/smuggler/smuggler.glb
-db83ec4df56bd60462ad9df5f858218bf06c176b0db80e1c4ef35a3f1174b6be  assets/characters/smuggler/smuggler_boarder.glb
-4ae425dcf5930bcec95a96498f14b436d4ee9d7ff6329ddb56b130e81dea7ea6  assets/characters/smuggler/smuggler_lookout.glb
+976e1172e261ea8e54cadfa3b668ef16216481bbb1dee927be30c73c34d52b29  assets/characters/marine/marine.glb
+5b11423a84f18a61db00a3a8a991fb8bf2dacfe62f51cdb273c1fa1cef5dff60  assets/characters/marine/marine_boarder.glb
+8b4988abc4308671fe0c490a1c32d67d3aa15e4f00acb7113726dd778abe5fb8  assets/characters/marine/marine_lookout.glb
+0ad04b656393007a9261c7e94c13d47e6a6331d839894447881d2dedf83977f7  assets/characters/marine/marine_sapper.glb
+51d96136d0658513966a16a05e40f2551ed678b43c5ffdbb299f21023767c6dd  assets/characters/smuggler/smuggler.glb
+71d6c8723c1ac4469089f5053dce4cc30626f6e602bf86b9b3615c6d02b33a3a  assets/characters/smuggler/smuggler_boarder.glb
+61928b77d3770353ab1528b8fe3a4d72badb38220e7fa15c72b0ca2398f8cea9  assets/characters/smuggler/smuggler_lookout.glb
 578adb9617c7893a25800536c6a96015b41549e7f4c3f80b37e3dbd079ce53fb  assets/cinema/acting/acting.glb

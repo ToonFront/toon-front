@@ -64,7 +64,7 @@ func setup(actor_spec: Dictionary, char_sheet: Dictionary, scene_origin: Vector3
 	height_scale = float(build[1])
 	var fit := skin.fit_height_m / _rest_height()
 	_visual.basis = Basis(Vector3.UP, PI).scaled(Vector3(float(build[0]), float(build[1]), float(build[2])) * fit)
-	var look := {"rim": 0.6, "boost": skin.albedo_boost, "gamma": skin.albedo_gamma, "fill": skin.shade_fill}
+	var look := skin.unit_look()
 	if character.has("tint"):
 		look["tint"] = Color(character["tint"])
 	ToonKit.restyle(model, look)

@@ -551,7 +551,10 @@ func _events(events: Array, at_tick: int, fresh: bool) -> void:
 			140, 141, 142, 143, 144, 145, 146, 147, 148, 149: # Harbour Siege's block (scripts/siege/siege_net.gd)
 				SiegeNet.client_event(self, e, fresh)
 			_:
-				RoleNet.on_event(units, e) # ids 100-109: the crew roles (scripts/roles/role_net.gd)
+				if RoleNet.on_event(units, e) and int(e.unit) == seat: # ids 100-109: the crew roles (scripts/roles/role_net.gd)
+					for guess: Dictionary in _predicted.values(): # the own guns changed: no pending guess is the old gun's
+						if guess.weapon >= 0 and guess.weapon < player.weapons.size():
+							guess.ammo = player.weapons[guess.weapon].current_ammo
 
 func _seen(event_id: int) -> bool:
 	if _seen_events.has(event_id):
@@ -577,7 +580,7 @@ func _confirmed(e: Dictionary) -> void:
 		stats.confirmed_off_screen += 1
 	if player and is_instance_valid(player):
 		player.enemy_hit.emit(e.headshot)
-	FloatingDamageLabel.spawn(get_tree(), e.pos, e.damage, e.headshot)
+	if not JuiceDealt.show(get_tree(), e.pos, e.damage, e.headshot): FloatingDamageLabel.spawn(get_tree(), e.pos, e.damage, e.headshot) # lane juice: a confirmed own hit shows on the juice layer
 
 # ---- the own unit: prediction and reconciliation ------------------------------------------
 
@@ -668,7 +671,7 @@ func _read_devices(cmd: NetCmd, p: Player, delta: float) -> void:
 		b |= NetCmd.BANDAGE
 	elif Input.is_action_just_pressed("ability_blazing") or (by_touch and p.touch.take(&"blazing")):
 		b |= NetCmd.BLAZING
-	if Input.is_action_just_pressed(RoleLayer.ACTION):
+	if ToolHold.tick(Roles.state(p), has_focus): # play-test 2 (b): a placement tool on the release (scripts/roles/tool_hold.gd)
 		cmd.actions |= NetCmd.TOOL # button 1, the role's tool (scripts/roles/)
 	if Input.is_action_just_pressed("use"):
 		cmd.actions |= NetCmd.USE # on or off the mule cart, a keg (the server runs it: scripts/vehicles/cart_depot.gd)
@@ -911,8 +914,9 @@ func _draw_shot(e: Dictionary) -> void:
 	if shooter == null or not is_instance_valid(shooter) or shooter.current_weapon == null:
 		return
 	var w := shooter.current_weapon
-	var from := w.muzzle_point.global_position if w.muzzle_point else w.global_position
 	w.shot_fired.emit(e.blazing)
+	# after shot_fired, as WeaponBase.fire reads it: the shot ends a tool's gesture, and the gun with it (lane kitfeel, K4)
+	var from := w.muzzle_point.global_position if w.muzzle_point else w.global_position
 	w.shot_resolved.emit(from, e.to, e.normal, e.surface as WeaponBase.Surface, e.blazing)
 
 # The own weapon's ray: walls from the world, bodies where this screen shows them. It damages nothing (the

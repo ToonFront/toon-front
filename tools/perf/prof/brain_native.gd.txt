@@ -1,0 +1,36 @@
+extends "res://tests/lib/test_case.gd"
+# Profile overlay only: a headless all-bot match (the hosted server's bot load), run by hand on an overlay snapshot:
+#   _slot.sh timeout 600 godot --headless --fixed-fps 60 --path . --script tools/perf/brain_native.gd -- seconds=180 seed=61 bots=12
+# The overlay's autoload prints "[prof]" lines (tools/perf/prof_read.mjs reads them); this prints the process CPU a step.
+
+func _cpu_s() -> float:
+	var f := FileAccess.open("/proc/self/stat", FileAccess.READ)
+	if f == null:
+		return -1.0
+	var s := f.get_line()
+	var parts := s.substr(s.rfind(")") + 2).split(" ")
+	return (parts[11].to_float() + parts[12].to_float()) / 100.0
+
+func run() -> void:
+	timeout_sec = 900.0
+	var seconds: int = arg("seconds", 60)
+	await boot(int(arg("seed", 61)))
+	await replace_player_with_bot()
+	var bots := 0
+	for c in characters():
+		if brain_of(c):
+			bots += 1
+	var want: int = arg("bots", 12) # the default match has 10; the hosted server's full room is 12
+	while bots < want:
+		var team := BaseCharacter.Team.BLUE if bots % 2 == 0 else BaseCharacter.Team.RED
+		gm.spawn_bot(team, "Extra%d" % bots, gm.base_position(team))
+		bots += 1
+	await frames(120)
+	var cpu0 := _cpu_s()
+	var w0 := Time.get_ticks_usec()
+	var n := seconds * 60
+	for i in n:
+		await physics_frame
+		gm.blue_tickets = maxi(gm.blue_tickets, 100)
+		gm.red_tickets = maxi(gm.red_tickets, 100)
+	print("NATIVE bots=%d steps=%d cpu_ms_per_step=%.4f wall_ms_per_step=%.4f" % [bots, n, 1000.0 * (_cpu_s() - cpu0) / n, (Time.get_ticks_usec() - w0) / 1000.0 / n])

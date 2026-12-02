@@ -33,7 +33,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT) # and offsets: on a 0x0 node in the tree the bare call keeps it 0x0 (lane calmhud)
 	get_tree().node_added.connect(_on_node_added)
 	for node in get_tree().get_nodes_in_group("characters"):
 		_listen_below(node)
@@ -167,6 +167,19 @@ func _process(delta: float) -> void:
 		elif arc.shooter != null and is_instance_valid(arc.shooter) and not (arc.shooter as BaseCharacter).health_component.is_dead:
 			arc.source = (arc.shooter as BaseCharacter).global_position
 	queue_redraw()
+
+## Where it draws now: each arc's box
+func drawn_rects() -> Array:
+	var out: Array = []
+	var radius := minf(size.x, size.y) * RADIUS_SHARE
+	for arc in arcs():
+		var box := Rect2()
+		for i in 9:
+			var a := deg_to_rad(float(arc.bearing_deg) - 90.0 + lerpf(-HALF_SPAN_DEG, HALF_SPAN_DEG, i / 8.0))
+			var p := size * 0.5 + Vector2.from_angle(a) * radius
+			box = Rect2(p, Vector2.ZERO) if i == 0 else box.expand(p)
+		out.append(box.grow(float(arc.width) * 0.5 + 1.5))
+	return out
 
 func _draw() -> void:
 	if _player == null or not is_instance_valid(_player):

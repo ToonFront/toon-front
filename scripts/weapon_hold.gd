@@ -41,6 +41,12 @@ var _chest: int = -1
 var _chest_home := Vector3.ZERO # where the chest bone is in the hold stance (skeleton space)
 ## The aim pitch drawn this pass, radians (+ up): AimPitch sets it before this modifier runs
 var pitch: float = 0.0
+## Lane kitfeel: a tool's gesture sends the left hand to one key pose (`reach_for`, unit space: x right, y up, -z ahead)
+## and back. `freed` is how far it has gone (0: on the grip, 1: at the pose); it eases over FREE_SECONDS each way.
+var freed: float = 0.0
+var _goal := Vector3.ZERO
+var _goal_left: float = 0.0
+const FREE_SECONDS: float = 0.1
 
 ## Call once this node is a child of the skeleton, while the skeleton stands in the hold stance (the first frame of
 ## idle): that is the pose stance_reach() measures from. False: the model has no such arm bones, nothing is solved.
@@ -146,6 +152,8 @@ func _follow_chest(skeleton: Skeleton3D) -> void:
 ## The hands leave the gun this frame: the arms show the clip's own pose again
 func release() -> void:
 	active = false
+	freed = 0.0 # lane kitfeel (K6): a death ends the hand's gesture, the respawn resumes none
+	_goal_left = 0.0
 	if _unit.weapon_carry:
 		_unit.weapon_carry.transform = Transform3D.IDENTITY
 	# an idle skeleton keeps the last pose it drew, hands on the gun and all: touching a bone makes it draw again
@@ -178,21 +186,64 @@ func _process_modification() -> void:
 	_follow_chest(skeleton)
 	for i in 2:
 		var found: Variant = _grip(_unit.current_weapon, i)
-		if found == null:
+		var away: bool = i == 1 and _eases_away()
+		if found == null and not away:
 			_gap[i] = INF # no grip for this hand: the arm stays on the clip
 			_reach[i] = 0.0
 			_last[i] = null
 			continue
-		var grip: Transform3D = found
+		var grip: Transform3D = found if found != null else _palm_of(skeleton, i, _palm_m / metres)
 		var target := grip
 		if _blend < 1.0 and _from[i] != null:
 			target = (_from[i] as Transform3D).interpolate_with(grip, smoothstep(0.0, 1.0, _blend))
+		if away:
+			target = target.interpolate_with(_goal_frame(skeleton), smoothstep(0.0, 1.0, freed))
 		_last[i] = target
 		_solve(skeleton, i, target, _palm_m / metres)
 		# measured on the skeleton as it now stands, against the marker itself
 		var hand := skeleton.get_bone_global_pose(_arms[i]["Hand"])
 		var palm: Vector3 = hand.origin + (hand.basis.orthonormalized() * (_arms[i]["fix"] as Basis)) * Vector3.FORWARD * (_palm_m / metres)
 		_gap[i] = palm.distance_to(grip.origin) * metres
+
+## Sends the left hand to `goal` (unit space) for `seconds`, the way there and back inside them (lane kitfeel)
+func reach_for(goal: Vector3, seconds: float) -> void:
+	_goal = goal
+	_goal_left = seconds
+
+## Seconds of the hand's gesture left (0: the hand is on its grip, or on its way back)
+func reach_left() -> float:
+	return _goal_left
+
+# Eases the left hand off its grip while a gesture wants it, and back for the gesture's last FREE_SECONDS
+func _eases_away() -> bool:
+	if _goal_left <= 0.0 and freed <= 0.0:
+		return false
+	var delta := get_process_delta_time()
+	_goal_left = maxf(0.0, _goal_left - delta)
+	freed = move_toward(freed, 1.0 if _goal_left > FREE_SECONDS else 0.0, delta / FREE_SECONDS)
+	return freed > 0.0
+
+# The gesture's goal as a grip frame: the palm there, the fingers along the arm (skeleton space)
+func _goal_frame(skeleton: Skeleton3D) -> Transform3D:
+	var at := skeleton.global_transform.affine_inverse() * (_unit.global_transform * _goal)
+	var fingers := (at - skeleton.get_bone_global_pose(_arms[1]["Arm"]).origin).normalized()
+	var back := Vector3.UP - fingers * fingers.y
+	back = back.normalized() if back.length_squared() > 0.0001 else Vector3.BACK
+	return Transform3D(Basis(back.cross(-fingers), back, -fingers), at)
+
+# Where the clip has the palm of hand `i` now, as a grip frame (skeleton space)
+func _palm_of(skeleton: Skeleton3D, i: int, palm: float) -> Transform3D:
+	var hand := skeleton.get_bone_global_pose(_arms[i]["Hand"])
+	var basis := hand.basis.orthonormalized() * (_arms[i]["fix"] as Basis)
+	return Transform3D(basis, hand.origin - basis.z * palm)
+
+## The gesture is over now (lane kitfeel: a shot ends it): the left hand is on its grip and the gun rides the chest as
+## the skeleton stands, so the round leaves the muzzle this frame draws
+func snap_back() -> void:
+	freed = 0.0
+	_goal_left = 0.0
+	if active and get_skeleton() and _unit:
+		_follow_chest(get_skeleton())
 
 func _solve(skeleton: Skeleton3D, i: int, target: Transform3D, palm: float) -> void:
 	var arm := _arms[i]

@@ -7,7 +7,8 @@ extends "res://tests/lib/test_case.gd"
 #   carry's feet  the lowest foot bone stays within FOOT_BAND_M of its rest height over CARRY_PHASES phases (the brief's
 #                 3 cm; walk and strafe allow -4 / +12 cm because a run lifts the support heel)
 #   short clips   drive and victory last SHORT_S seconds: a loop of 2-3 s (a 3 s loop is 90 frames at 30 fps)
-#   victory       a winner's hands are above its head 1 s after the result (arms up reads from 30 m), the clip moves;
+#   victory       (lane finale: counted from the reveal) a winner plays the big cheer within 0.2 s of the reveal, the
+#                 victory loop queued after it; its hands are above its head 1 s after the reveal (arms up reads from 30 m), the clip moves;
 #                 under reduced motion it holds one still pose (no bone moves more than STILL_DEG over 1 s)
 #   seated boxes  a seated rider's drawn head stays within SEAT_GAP_M of its head box (D19's rule, as the crouch keeps
 #                 it): the head bone's height over the head box's centre, seated against standing; a shot at the drawn
@@ -474,6 +475,16 @@ func pose_turn(a: Array, b: Array) -> float:
 		worst = maxf(worst, rad_to_deg((a[i] as Quaternion).angle_to(b[i] as Quaternion)))
 	return worst
 
+## Lane finale (main's ruling 1, 2026-11-28): the results count from the reveal (Finale.reveal_at, after the quiet
+## beat). Read by group and property, so the suite still parses on a tree with no finale. False: no reveal in 6 s.
+func to_reveal() -> bool:
+	for i in 360:
+		var f := root.get_tree().get_first_node_in_group(&"finale")
+		if f and float(f.get("reveal_at")) >= 0.0:
+			return true
+		await frames(1)
+	return false
+
 func victory_checks(reduced: bool) -> void:
 	var tag := "reduced motion" if reduced else "full motion"
 	AccessSettings.reduced_motion = reduced
@@ -485,17 +496,22 @@ func victory_checks(reduced: bool) -> void:
 	beaten.health_component.take_damage(100000.0, false)
 	await frames(2)
 	gm.end_match(winners_team == BaseCharacter.Team.BLUE)
+	var revealed: bool = await to_reveal()
+	check("%s: the result is revealed after the finale's quiet beat (Finale.reveal_at)" % tag, revealed)
 	await frames(12)
 	var winners: Array = team_all.filter(func(u: BaseCharacter) -> bool: return not u.health_component.is_dead)
 	var losers: Array = team_units(BaseCharacter.Team.BLUE if reduced else BaseCharacter.Team.RED)
 	var clips := winners.map(clip_of)
-	check("%s: on the result every standing winner plays victory within 0.2 s" % tag, winners.size() >= 3 and clips.all(func(c: StringName) -> bool: return c == &"victory"), str(clips))
-	check("%s: no loser and no beaten winner plays victory" % tag, losers.all(func(u: BaseCharacter) -> bool: return clip_of(u) != &"victory") and clip_of(beaten) != &"victory",
-		"losers %s, beaten %s" % [str(losers.map(clip_of)), clip_of(beaten)])
+	var queued := winners.map(func(u: BaseCharacter) -> bool: return Array(u.visual.animation_player.get_queue()).has(&"victory"))
+	print("VICTORY %s: revealed %s, winners play %s, victory queued %s" % [tag, str(revealed), str(clips), str(queued)])
+	check("%s: on the reveal every standing winner plays the big cheer within 0.2 s%s" % [tag, "" if reduced else ", the victory loop queued after it"],
+		winners.size() >= 3 and clips.all(func(c: StringName) -> bool: return c == &"cheer") and (reduced or queued.all(func(q: bool) -> bool: return q)), "%s, queued %s" % [str(clips), str(queued)])
+	check("%s: no loser and no beaten winner cheers or plays victory" % tag, losers.all(func(u: BaseCharacter) -> bool: return not clip_of(u) in [&"victory", &"cheer"])
+		and not clip_of(beaten) in [&"victory", &"cheer"], "losers %s, beaten %s" % [str(losers.map(clip_of)), clip_of(beaten)])
 	check("%s: the winners put their guns away" % tag, winners.all(func(u: BaseCharacter) -> bool: return u.weapon_holder == null or not u.weapon_holder.visible))
-	await frames(48) # 1 s after the result, the match paused behind the results screen
+	await frames(48) # 1 s after the reveal, the match paused behind the results screen
 	var before := winners.map(pose_of)
-	check("%s: 1 s after the result every winner's hands are above its head (the tree is paused: %s)" % [tag, str(paused)], winners.all(hands_up),
+	check("%s: 1 s after the reveal every winner's hands are above its head (the tree is paused: %s)" % [tag, str(paused)], winners.all(hands_up),
 		str(winners.map(func(u: BaseCharacter) -> String: return "%.2f/%.2f vs head %.2f" % [bone_y(u, "LeftHand"), bone_y(u, "RightHand"), bone_y(u, "Head")])))
 	await frames(60)
 	var turns := []
@@ -512,9 +528,10 @@ func draw_check() -> void:
 	await boot(4)
 	await freeze_ai()
 	gm.end_match(false, true)
+	await to_reveal() # lane finale: a wait only (the results come after the quiet beat)
 	await frames(12)
 	var clips := characters().map(clip_of)
-	check("a draw: nobody plays victory", not clips.has(&"victory"), str(clips))
+	check("a draw: nobody plays victory", not clips.has(&"victory") and not clips.has(&"cheer"), str(clips))
 	await unboot()
 
 ## A client that never connects: the check hands it the server's snapshot itself
@@ -539,6 +556,7 @@ func online_draw_check() -> void:
 	var buf := NetProtocol.reader(NetProtocol.snapshot(1, 100, 0, roundi(gm.match_time * 1000.0), shared, own, []))
 	buf.get_u8()
 	client._match_state(NetProtocol.read_snapshot(buf))
+	await to_reveal() # lane finale: a wait only (the results screen comes after the quiet beat)
 	await frames(12)
 	var title := main_node.get_node("GameOverScreen/Panel/VBoxContainer/TitleLabel") as Label
 	var clips := characters().map(clip_of)

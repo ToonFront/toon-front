@@ -200,13 +200,7 @@ static func sound_for(lines: Array, line: Dictionary, announcer: bool) -> Dictio
 	return {"stream": stream, "seconds": stream.get_length(), "clips": found, "gibberish": gibberish, "parts": parts.size()}
 
 static func _gibberish(text: String, voice: Dictionary) -> AudioStreamWAV:
-	var stream := GibberishVoice.stream_for(text, voice)
-	var gain := db_to_linear(GIBBERISH_GAIN_DB)
-	var data := stream.data
-	for at in range(0, data.size(), 2):
-		data.encode_s16(at, int(data.decode_s16(at) * gain))
-	stream.data = data
-	return stream
+	return GibberishVoice.stream_for(text, voice, GIBBERISH_GAIN_DB) # shared by every caller: the gain is made there
 
 static func _join(streams: Array) -> AudioStreamPlaylist:
 	var list := AudioStreamPlaylist.new()

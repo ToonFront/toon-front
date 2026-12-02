@@ -546,7 +546,7 @@ func _frame() -> void:
 		if not foes.is_empty():
 			var victim: BaseCharacter = foes[0]
 			if head_hit:
-				place = place_victim(me, float(shot[2]), float(shot[3]), bool(shot[4]))
+				place = plant_hat(me, victim, float(shot[2]), float(shot[3]), bool(shot[4]))
 				victim.global_position = place["pos"]
 				victim.velocity = Vector3.ZERO
 			else:
@@ -619,7 +619,9 @@ func _frame() -> void:
 			str((st.get("aim", {}) as Dictionary).get("closer", "the poster aim"))])
 		var sm: Dictionary = CardSight.measure(cam, target.get("box", AABB()), target.get("exclude", [])) if cam else {"seen": 0.0, "near": 1.0, "dist": 0.0}
 		sight_ok += 1 if float(sm["seen"]) >= SIGHT_SEEN_MIN and float(sm["near"]) <= SIGHT_NEAR_MAX and float(sm["tallest"]) <= 1.0 else 0
-		rows5.append("seed %d %s: seen %.2f, near wall %.2f, largest other unit by area %.2f, %.1f m; lens: %s" % [s, "hat" if hat_shot else "body", sm["seen"], sm["near"], sm["tallest"], sm["dist"],
+		rows5.append("seed %d %s%s: seen %.2f, near wall %.2f, largest other unit by area %.2f, %.1f m; lens: %s" % [s, "hat" if hat_shot else "body",
+			(" (planted at heading %.0f deg, %s)" % [float(place.get("heading", -1.0)), "frame free" if place.get("framed_free", false) else "NO free heading"]) if head_hit else "",
+			sm["seen"], sm["near"], sm["tallest"], sm["dist"],
 			str((st.get("aim", {}) as Dictionary).get("closer", "the poster aim"))])
 		var aim: Dictionary = st.get("aim", {})
 		# main's LOOK 2026-11-26, fixes 1-3, read off what is drawn at the picture (after stage)
@@ -822,7 +824,58 @@ func place_victim(me: BaseCharacter, dist: float, heading: float, wall: bool) ->
 	return {"ok": false, "pos": from + Vector3(12.0, 0.0, 0.0), "dist": 12.0, "heading": 0.0, "wall_m": INF,
 		"row": "NO free place %.0f m off (asked heading %.0f deg, wall %s): the unit stands 12 m off along +X" % [dist, heading, wall]}
 
-## Loose hats in the world: SentPacking's fallen and carried hats, and the clip's own popped hat (not the card's poster hat)
+## main's ruling F3b (2026-11-29): a hat case's plant tries 8 headings, 45 deg apart from the case's own, and keeps the
+## first where no other unit stands in the card's frame: a probe eye where the poster's tight camera stands (POSTER_EYE_M
+## from the victim toward the shooter, POSTER_EYE_UP m up, looking at the victim's middle, the scene camera's fov), and
+## no other live unit's box (0.6 x 1.8 x 0.6 m, as CardSight) drawn in the wide card's clear area. No heading
+## qualifies: not ok (the case FAILS). place_victim()'s dict plus {framed_free, tried}.
+const POSTER_EYE_M := 3.0
+const POSTER_EYE_UP := 1.5
+func plant_hat(me: BaseCharacter, victim: BaseCharacter, dist: float, heading: float, wall: bool) -> Dictionary:
+	var probe := Camera3D.new()
+	var live := root.get_camera_3d()
+	probe.fov = live.fov if live else 75.0
+	root.add_child(probe)
+	var tried: Array = []
+	var out := {}
+	for i in 8:
+		var h := fposmod(heading + 45.0 * float(i), 360.0)
+		var p := place_victim(me, dist, h, wall)
+		if not p["ok"]:
+			tried.append("%.0f: no place" % h)
+			continue
+		var feet: Vector3 = p["pos"]
+		var to_me := Vector3(me.global_position.x - feet.x, 0.0, me.global_position.z - feet.z).normalized()
+		probe.global_position = feet + to_me * POSTER_EYE_M + Vector3.UP * POSTER_EYE_UP
+		probe.look_at(feet + Vector3.UP * 0.9, Vector3.UP)
+		var clear := ShareCard.clear_area("wide")
+		var by := ""
+		for u: BaseCharacter in team_units(BaseCharacter.Team.RED) + team_units(BaseCharacter.Team.BLUE):
+			if u == victim or u.health_component.is_dead or Vector2(u.global_position.x - feet.x, u.global_position.z - feet.z).length() < 0.8:
+				continue
+			if probe.is_position_behind(u.global_position + Vector3.UP * 0.9):
+				continue
+			var ur := ShareCard.points_rect(probe, ShareCard.corners(AABB(u.global_position - Vector3(0.3, 0.0, 0.3), Vector3(0.6, 1.8, 0.6))))
+			if ur.size.y > 0.0 and ur.intersects(clear):
+				by = "%s %.1f m from the victim" % [u.name, Vector2(u.global_position.x - feet.x, u.global_position.z - feet.z).length()]
+				break
+		tried.append("%.0f -> %.0f: %s" % [h, p["heading"], ("unit in frame (%s)" % by) if by != "" else "frame free"])
+		if by == "":
+			out = p
+			break
+	probe.queue_free()
+	if out.is_empty():
+		out = place_victim(me, dist, heading, wall)
+		out["ok"] = false
+		out["framed_free"] = false
+	else:
+		out["framed_free"] = true
+	out["tried"] = "; ".join(tried)
+	out["row"] = "chosen heading %.0f deg (%s) [%s], %s" % [out["heading"], "no other unit in the card's frame" if out["framed_free"] else "NO heading with the frame free",
+		out["tried"], out["row"]]
+	return out
+
+## Loose hats in the world:## Loose hats in the world: SentPacking's fallen and carried hats, and the clip's own popped hat (not the card's poster hat)
 func loose_hats(moment: Node) -> int:
 	var packing := get_first_node_in_group(SentPacking.GROUP) as SentPacking
 	var n: int = (packing.hats.size() + packing.carried.size()) if packing else 0
@@ -1047,6 +1100,29 @@ func _old_replay() -> void:
 
 # ---- seeded sims ---------------------------------------------------------------------------------
 
+## The SEEDS plant's flag (ruling F3b): the nearest flag to the player whose state would not turn a kill on it into
+## flag_save. {flag (flag_info entry, {} = none), row: every flag's distance and state, the nearest one, the chosen one}
+func stage_flag(me: BaseCharacter) -> Dictionary:
+	var mine := CapturePoint.owner_for_team(me.team)
+	var info := ReplayWorld.flag_info(self)
+	var points := ReplayWorld.flags(self)
+	var nearest := -1
+	var chosen := -1
+	var states: Array = []
+	for i in info.size():
+		var pt: CapturePoint = points[i]
+		var gone := pt.current_owner == mine and absf(pt.capture_progress) <= DeedWatch.SAVE_PROGRESS
+		var dist := me.global_position.distance_to(info[i]["pos"])
+		states.append("%s %.1f m %s %.1f%s" % [pt.point_id, dist, CapturePoint.OwnerTeam.keys()[pt.current_owner], pt.capture_progress,
+			" NEARLY GONE (a kill there is flag_save)" if gone else ""])
+		if nearest < 0 or dist < me.global_position.distance_to(info[nearest]["pos"]):
+			nearest = i
+		if not gone and (chosen < 0 or dist < me.global_position.distance_to(info[chosen]["pos"])):
+			chosen = i
+	var row := "flags [%s]; nearest %s; staged at %s" % [", ".join(states), info[nearest]["id"] if nearest >= 0 else "none",
+		("%s (%s, progress %.1f)" % [info[chosen]["id"], CapturePoint.OwnerTeam.keys()[points[chosen].current_owner], points[chosen].capture_progress]) if chosen >= 0 else "NO flag that is not nearly gone"]
+	return {"flag": info[chosen] if chosen >= 0 else {}, "row": row}
+
 func _sims() -> void:
 	var rows: Array = []
 	var good := 0
@@ -1066,13 +1142,17 @@ func _sims() -> void:
 		var foes := team_units(BaseCharacter.Team.RED).filter(func(c: BaseCharacter) -> bool: return not c.health_component.is_dead)
 		var victim: BaseCharacter = foes[0] if not foes.is_empty() else null
 		var death := Vector3.INF # read from the unit itself at the kill: the guard against a stale recorded position
+		# main's ruling F3b (2026-11-29): the stage is the nearest flag that is NOT nearly gone, so the kill stays a hat
+		# shot (a kill on a flag of the player's team at |progress| <= DeedWatch.SAVE_PROGRESS is rightly flag_save,
+		# which outranks kill_head). No such flag in the match: the case FAILS, never skips.
+		var pick := stage_flag(me)
+		var flag: Dictionary = pick["flag"]
+		rows.append("seed %d stage: %s" % [s, pick["row"]])
+		if flag.is_empty():
+			victim = null
 		if victim:
-			# A fixed point inside the zone of the flag nearest the player's spawn (STAGE_IN_M toward the player), so the
-			# hat shot earns the stage points by the rule; then one recorder sample, so the recording holds the new spot
-			var flag: Dictionary = {}
-			for f: Dictionary in ReplayWorld.flag_info(self):
-				if flag.is_empty() or me.global_position.distance_to(f["pos"]) < me.global_position.distance_to(flag["pos"]):
-					flag = f
+			# A fixed point inside the zone of that flag (STAGE_IN_M toward the player), so the hat shot earns the stage
+			# points by the rule; then one recorder sample, so the recording holds the new spot
 			var to_me := Vector3(me.global_position.x - flag["pos"].x, 0.0, me.global_position.z - flag["pos"].z).normalized()
 			victim.global_position = (flag["pos"] as Vector3) + to_me * STAGE_IN_M
 			me.global_position = victim.global_position + to_me * SHOT_M # the hat shot stays a hat shot, not a long shot

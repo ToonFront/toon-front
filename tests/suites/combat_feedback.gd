@@ -5,6 +5,28 @@ extends "res://tests/lib/test_case.gd"
 const FOE_HP := 10000.0 # a punching bag: it must not die and respawn at its base mid-test
 const VIEW_CENTRE := Vector2(640, 360)
 
+## Lane juice (main's ruling 6): a hit the player DEALS shows as a number on the juice layer, in screen space. Its
+## spot (the projected hit point it is drawn from) must lie within NUMBER_SPOT_PX of the target's projected point, and
+## its drawn box within NUMBER_BOX_SHARE of the screen height of it (the box rises and keeps out of the aim box).
+const NUMBER_SPOT_PX := 12.0
+const NUMBER_BOX_SHARE := 0.10
+
+func juice_numbers(hud: HUD) -> Array:
+	var layer: Node = hud.get("juice")
+	return layer.call("number_rects") if layer and layer.has_method("number_rects") else []
+
+func juice_count(hud: HUD) -> int:
+	var layer: Node = hud.get("juice")
+	return int(layer.call("number_count")) if layer and layer.has_method("number_count") else 0
+
+## The juice numbers made since `n0` sat on the layer, each as {amount, head, spot_px, box_px} against `target`
+func made_numbers(hud: HUD, n0: int, target: Vector3) -> Array:
+	var cam := hud.get_viewport().get_camera_3d()
+	var at := cam.unproject_position(target)
+	var all := juice_numbers(hud)
+	return all.slice(maxi(0, all.size() - (juice_count(hud) - n0))).map(func(n: Dictionary) -> Dictionary:
+		return {"amount": n.amount, "head": n.head, "spot_px": (n.anchor as Vector2).distance_to(at), "box_px": (n.rect as Rect2).get_center().distance_to(at)})
+
 func labels() -> Array:
 	return root.get_children().filter(func(n): return n is FloatingDamageLabel and not n.is_queued_for_deletion())
 
@@ -142,15 +164,16 @@ func run() -> void:
 	# crosshair on the head (the skin decides how high that is; level aim is chest height on a human-sized skin)
 	await aim_at(p, foe_head)
 	p.camera_pivot.trauma = 0.0
-	var n0 := labels().size()
+	var n0 := juice_count(hud)
 	await shot(p)
 	check("a shot with the crosshair on the head hits the head: enemy_hit(true), once", hits == [true], str(hits))
 	check("the HUD marker answers with the red X and the ping", marker.is_headshot and marker.modulate.a > 0.5 and hud.ping_player.playing, "head=%s a=%.2f" % [marker.is_headshot, marker.modulate.a])
-	var made := labels().slice(n0)
+	var h := hud.get_viewport().get_visible_rect().size.y
+	var made := made_numbers(hud, n0, foe_head)
 	var head_txt := "%d!" % int(smg.stats.damage_head)
 	var torso_txt := "%d" % int(smg.stats.damage_torso)
-	check("one number appears for the player's hit: %s in gold (the SMG's head damage)" % head_txt, made.size() == 1 and made[0].text == head_txt and same_rgb(made[0].modulate, FloatingDamageLabel.HEADSHOT_COLOR), str(made.map(func(l): return l.text)))
-	check("it spawns where the bullet landed, on the head", made.size() == 1 and made[0].position.distance_to(foe_head) < 0.35, "%.2f m off" % (made[0].position.distance_to(foe_head) if made.size() else -1.0))
+	check("one number appears for the player's hit: %s, a headshot (the SMG's head damage; juice layer)" % head_txt, made.size() == 1 and made[0].amount == int(smg.stats.damage_head) and made[0].head, str(made))
+	check("it shows where the bullet landed, on the head: spot within %.0f px, box within %.0f %% of the height" % [NUMBER_SPOT_PX, NUMBER_BOX_SHARE * 100.0], made.size() == 1 and made[0].spot_px <= NUMBER_SPOT_PX and made[0].box_px <= NUMBER_BOX_SHARE * h, str(made))
 	check("one shot adds firing trauma (%.1f, minus two frames of decay)" % CameraRig.TRAUMA_PER_SHOT, p.camera_pivot.trauma > 0.1 and p.camera_pivot.trauma <= CameraRig.TRAUMA_PER_SHOT, "%.3f" % p.camera_pivot.trauma)
 	await sim_seconds(0.7)
 
@@ -158,13 +181,14 @@ func run() -> void:
 	hits.clear()
 	await aim_at(p, foe_torso)
 	smg.fire_cooldown = 0.0
-	n0 = labels().size()
+	n0 = juice_count(hud)
 	await shot(p)
 	check("aiming lower hits the torso: enemy_hit(false)", hits == [false], str(hits))
 	check("the HUD marker answers with the white X and the tick", not marker.is_headshot and hud.tick_player.playing)
-	made = labels().slice(n0)
-	check("the torso number is %s, white (the SMG's torso damage)" % torso_txt, made.size() == 1 and made[0].text == torso_txt and same_rgb(made[0].modulate, FloatingDamageLabel.NORMAL_COLOR), str(made.map(func(l): return l.text)))
-	check("it spawns on the torso, not the head", made.size() == 1 and made[0].position.distance_to(foe_torso) < 0.45 and made[0].position.y < foe_head.y, "%.2f m off" % (made[0].position.distance_to(foe_torso) if made.size() else -1.0))
+	made = made_numbers(hud, n0, foe_torso)
+	var head_px := hud.get_viewport().get_camera_3d().unproject_position(foe_head).distance_to(hud.get_viewport().get_camera_3d().unproject_position(foe_torso))
+	check("the torso number is %s, not a headshot (the SMG's torso damage; juice layer)" % torso_txt, made.size() == 1 and made[0].amount == int(smg.stats.damage_torso) and not made[0].head, str(made))
+	check("it shows on the torso, not the head: spot within %.0f px of the torso point (the head is %.0f px away)" % [NUMBER_SPOT_PX, head_px], made.size() == 1 and made[0].spot_px <= NUMBER_SPOT_PX and made[0].spot_px < head_px * 0.5 and made[0].box_px <= NUMBER_BOX_SHARE * h, str(made))
 	await sim_seconds(0.7)
 
 	# a miss: sky
@@ -228,10 +252,11 @@ func run() -> void:
 	# burn tick on an enemy the player set alight: no hit point, so the number floats above the head
 	foe.health_component.reset()
 	foe.apply_burn_debuff(p)
-	n0 = labels().size()
+	n0 = juice_count(hud)
+	var labels0 := labels().size()
 	foe.process_abilities_and_buffs(BaseCharacter.BURN_TICK_INTERVAL)
-	made = labels().slice(n0)
-	check("a burn tick the player caused shows a small number above the head", made.size() == 1 and made[0].text == "3" and made[0].position.distance_to(foe.global_position + Vector3(0, BaseCharacter.DAMAGE_LABEL_HEIGHT, 0)) < 0.01, str(made.map(func(l): return "%s @ %s" % [l.text, l.position])))
+	made = made_numbers(hud, n0, foe.global_position + Vector3(0, BaseCharacter.DAMAGE_LABEL_HEIGHT, 0))
+	check("a burn tick the player caused shows a small number above the head (juice layer, spot within %.0f px; no 3D label)" % NUMBER_SPOT_PX, made.size() == 1 and made[0].amount == 3 and not made[0].head and made[0].spot_px <= NUMBER_SPOT_PX and labels().size() == labels0, str(made))
 	foe.burn_ticks_remaining = 0
 	await sim_seconds(0.7)
 	var stranger := Node.new()
@@ -254,7 +279,7 @@ func run() -> void:
 		await frames(1)
 		peak_trauma = maxf(peak_trauma, p.camera_pivot.trauma)
 		peak_fire_angle = maxf(peak_fire_angle, maxf(absf(p.camera.rotation.x), maxf(absf(p.camera.rotation.y), absf(p.camera.rotation.z))))
-		peak_labels = maxi(peak_labels, labels().size())
+		peak_labels = maxi(peak_labels, labels().size() + juice_count(hud)) # lane juice: dealt numbers live on the juice layer
 		moved = moved or p.camera.rotation != Vector3.ZERO
 		if smg.current_ammo < 5:
 			smg.current_ammo = 30

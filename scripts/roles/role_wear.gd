@@ -4,8 +4,10 @@ extends RefCounted
 # The prop (tools/world_kit/roles.py) is modelled in body space: origin at the feet, facing the unit's forward, for a
 # 1.80 m body. On a skinned model it rides the upper spine (a BoneAttachment3D), so it leans with the body, flinches
 # with a hit and goes down with the death clip; a model with no skeleton carries it on its visual node. It wears the
-# body's own outline material, so the team colour, a colour preset and a burn reach it too.
+# body's own outline material, so the team colour, a colour preset and a burn reach it too. RolePropGuard hides it while
+# it is tipped over (100 deg), and the own view never draws it (OwnView).
 
+const Guard := preload("res://scripts/roles/role_prop_guard.gd")
 const NODE_NAME := "RoleProp"
 const MOUNT_NAME := "RolePropMount"
 ## The bone it rides (after the skin's bone prefix)
@@ -45,6 +47,7 @@ static func dress(unit: BaseCharacter, role: RoleDef) -> Node3D:
 		var holder: Node3D = visual if visual else unit
 		holder.add_child(prop)
 		prop.global_transform = body
+	prop.add_child(Guard.new())
 	return prop
 
 static func undress(unit: BaseCharacter) -> void:

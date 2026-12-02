@@ -131,43 +131,18 @@ func run() -> void:
 ## pitch level -> PITCH_MAX -> level on R and L: every frame's own screen share stays <= SCREEN, OwnView hides the own
 ## unit at least once (the subject ran: the shortest arm is printed) and shows it again, and it toggles at most twice per
 ## sweep (no pop: the 1.0 / 1.2 m hysteresis holds).
-## The own-view carry never drags the prop on the floor (2026-11-25: the lookout's cloth clears the floor by
-## >= 0.15 m): in the walk's own stand and run samples on R0/L0 (no frames of its own, so the walk's timing is the
-## base's), every prop vertex stays PROP_FLOOR_M above the feet. The subject ran: prop vertices were read.
-const PROP_FLOOR_M: float = 0.15
-static func prop_low(p: Player, acc: Dictionary) -> void:
-	for mi in Probe.own_meshes(p):
-		if Probe.kind_bit(mi, p) != Probe.BIT_PROP or mi.mesh == null:
-			continue
-		var xf := mi.global_transform
-		for v in mi.mesh.get_faces():
-			acc.low = minf(acc.low, (xf * v).y - p.global_position.y)
-			acc.verts += 1
-	acc.samples += 1
-
-## The upright prop stays seen (2026-11-25, item 3): standing on R0/L0 the role prop keeps PROP_SEEN of its pixel
-## share at the full-size carry (PROP_BASE), so a later scale or drop cannot shrink it away. The share is the worst
-## sample of the three screens; a lensed pixel counts at its lens weight. Measured by this suite (PROPBASE lines) with
-## framing=own_up_scale:1,own_up_drop_m:0 (.runs/pb_base.log); a body missing here fails the check.
-const PROP_SEEN: float = 0.30
-const PROP_BASE := {
-	"marine_boarder": 0.00919, "marine_lookout": 0.00724, "marine_cook": 0.01260, "marine_sapper": 0.00803,
-	"smuggler_boarder": 0.00986, "smuggler_lookout": 0.00892, "smuggler_cook": 0.01368, "smuggler_sapper": 0.00797,
-}
-func prop_share(aspect: String) -> float:
-	var pr: Probe = st.probe
-	var half := Probe.GRID_H * 0.5
-	var sx0 := int(round(pr.grid_w * 0.5 - Probe.ASPECT_OF[aspect] * half))
-	var sx1 := int(round(pr.grid_w * 0.5 + Probe.ASPECT_OF[aspect] * half))
-	var px := 0.0
-	for y in Probe.GRID_H:
-		for x in range(sx0, sx1):
-			var m: int = pr.mask[y * pr.grid_w + x]
-			if m & Probe.BIT_PROP:
-				px += 1.0
-			elif m & Probe.BIT_PROP << Probe.DITHERED:
-				px += pr.lens_weight(x, y)
-	return px / float((sx1 - sx0) * Probe.GRID_H)
+## W2 (2026-11-29): no role prop is drawn in the own view, and it is there for every other camera. Replaces the two
+## checks of 2026-11-25 that read own prop pixels (the prop stays seen, the carry clears the floor: nothing is drawn now).
+## The subject ran: the unit wears a prop and samples were taken.
+static func prop_drawn(p: Player) -> Vector2i: # (prop meshes the own camera draws, meshes a default-mask camera draws)
+	var out := Vector2i.ZERO
+	var prop := RoleWear.prop_of(p)
+	for node in prop.find_children("*", "MeshInstance3D", true, false) if prop else []:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null and mi.is_visible_in_tree():
+			out.x += 1 if mi.layers & p.camera.cull_mask else 0
+			out.y += 1 if mi.layers & 0xFFFFF else 0
+	return out
 
 ## check() for a check KNOWN_RED lists under `key`: a miss inside the listed bars reads KNOWN, anything else as usual
 func own_check(key: String, label: String, ok: bool, detail: String = "", fails: Array = []) -> void:
@@ -359,21 +334,18 @@ func check_body(p: Player, body: String, role: StringName, states: Array, cams: 
 	for mi in Probe.own_meshes(p):
 		kinds[Probe.kind_bit(mi, p)] = true
 	var wears := String(visual.skin.role_bodies.get(role, "faction body")).get_file()
-	check("ownview: %s: the own meshes are measured (a skinned body, the role prop, the gun), body %s" % [body, wears],
-		kinds.has(Probe.BIT_BODY) and kinds.has(Probe.BIT_PROP) and kinds.has(Probe.BIT_GUN), "kinds %s" % [kinds.keys()])
+	check("ownview: %s: the own meshes are measured (a skinned body, the gun; the role prop is worn, not drawn), body %s" % [body, wears],
+		kinds.has(Probe.BIT_BODY) and not kinds.has(Probe.BIT_PROP) and RoleWear.prop_of(p) != null and kinds.has(Probe.BIT_GUN), "kinds %s" % [kinds.keys()])
 	var culls: Array = []
 	var steady_samples := 0
-	var floor_acc := {"low": INF, "verts": 0, "samples": 0}
+	var prop_acc := {"own": 0, "other": 0, "samples": 0}
 	var ov := p.camera_pivot.get_node("OwnView")
 	var tool_acc := {"max": 0.0, "samples": 0}
-	var seen_acc := {"min": INF, "samples": 0}
 	st.on_sample = func(state: String, cam: String, _frame: int, _by_aspect: Dictionary) -> void:
-		if (state == "stand" or state == "run") and cam.ends_with("0"):
-			prop_low(p, floor_acc)
-		if state == "stand" and cam.ends_with("0"):
-			for a in Probe.ASPECTS:
-				seen_acc.min = minf(seen_acc.min, prop_share(a))
-			seen_acc.samples += 1
+		var pd := prop_drawn(p)
+		prop_acc.own += pd.x
+		prop_acc.other += 1 if pd.y > 0 else 0
+		prop_acc.samples += 1
 		if state == "tool":
 			tool_acc.max = maxf(tool_acc.max, ov.tool_lens)
 			tool_acc.samples += 1
@@ -469,16 +441,9 @@ func check_body(p: Player, body: String, role: StringName, states: Array, cams: 
 	if tool_acc.samples > 0: # the tool's ring is clear by the lens (OwnView.tool_needs_lens): the subject ran
 		check("ownview: %s tool: the body and the prop take the lens while the tool clip plays" % body, tool_acc.max >= 0.99,
 			"tool lens max %.2f over %d samples" % [tool_acc.max, tool_acc.samples])
-	if floor_acc.samples > 0:
-		check("ownview: %s: the own-view carry keeps the role prop >= %.2f m above the floor (stand, run; R0/L0)" % [body, PROP_FLOOR_M],
-			floor_acc.verts > 0 and floor_acc.low >= PROP_FLOOR_M, "lowest prop point %.3f m above the feet (%d samples, %d vertices read)" % [floor_acc.low, floor_acc.samples, floor_acc.verts])
-	if seen_acc.samples > 0:
-		var pb: float = PROP_BASE.get(body, -1.0)
-		print("PROPBASE %s share=%.5f (%d samples)" % [body, seen_acc.min, seen_acc.samples])
-		check("ownview: %s: the role prop stays seen: >= %d %% of its full-size pixel share (stand; R0/L0)" % [body, int(PROP_SEEN * 100.0)],
-			pb > 0.0 and seen_acc.min >= PROP_SEEN * pb, "prop share %.3f %% of the screen (full size %s, %.0f %% of it; %d samples)" % [
-				seen_acc.min * 100.0, "%.3f %%" % (pb * 100.0) if pb > 0.0 else "none", seen_acc.min / pb * 100.0 if pb > 0.0 else 0.0, seen_acc.samples])
-		metric("ownview_%s_prop_share" % body, seen_acc.min)
+	if prop_acc.samples > 0:
+		check("ownview: %s: the own camera draws no role prop on any sample; another camera does (W2)" % body,
+			prop_acc.own == 0 and prop_acc.other > 0, "own camera drew %d prop meshes, another camera sees the prop on %d of %d samples" % [prop_acc.own, prop_acc.other, prop_acc.samples])
 	# Design note (00:20 2026-11-25): on open ground the short-arm cull never hides the body in a steady state; it is for
 	# a wall behind or the pitch-up floor only. The subject ran: steady samples were taken.
 	check("ownview: %s: on open ground no steady state culls the own body (level and pitch-down cameras)" % body,

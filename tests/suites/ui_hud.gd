@@ -22,7 +22,7 @@ func run() -> void:
 	# ---------- numbers on screen ----------
 	check("tickets show 160 / 160 after the 10 spawns", hud.blue_ticket_label.text == "160" and hud.red_ticket_label.text == "160", "%s / %s" % [hud.blue_ticket_label.text, hud.red_ticket_label.text])
 	check("ticket bars match the numbers", hud.blue_progress_bar.value == 160.0 and hud.red_progress_bar.value == 160.0 and hud.blue_progress_bar.max_value == float(GameManager.STARTING_TICKETS))
-	check("hp 100 / 100 HP, ammo 30 / 30, weapon Musketoon", hud.hp_label.text == "100 / 100 HP" and hud.ammo_label.text == "30 / 30" and hud.weapon_label.text == "Musketoon" and hud.hp_bar.value == 100.0)
+	check("hp 100 / 100 HP, ammo 30 / 30, weapon Musketoon", hud.hp_label.text == "100 / 100" and hud.ammo_label.text == "30 / 30" and hud.weapon_label.text == "Musketoon" and hud.hp_bar.value == 100.0)
 	# feature kits: E and Q are the role's gadget and big moment (RoleLayer's cells); the shared Bandage and Blazing cells
 	# are hidden for a kit role. A Cook: its E is the Field Bandage (14 s), its Q the Pepper Pot (charged from play)
 	var st: RoleState = Roles.assign(p, &"cook")
@@ -46,7 +46,7 @@ func run() -> void:
 
 	p.health_component.take_damage(35.0, false, null)
 	await frames(2)
-	check("taking 35 damage shows 65 / 100 HP and moves the bar", hud.hp_label.text == "65 / 100 HP" and hud.hp_bar.value == 65.0)
+	check("taking 35 damage shows 65 / 100 HP and moves the bar", hud.hp_label.text == "65 / 100" and hud.hp_bar.value == 65.0)
 	st.add_charge(charge)
 	var aim := p.global_position + Vector3(0.0, 1.5, 0.0)
 	var used := [st.use_gadget(aim, -p.global_basis.z), st.use_moment(aim, -p.global_basis.z)]
@@ -119,7 +119,9 @@ func run() -> void:
 	var letters := []
 	for b in hud.get_node("TopBanner/FlagsContainer").get_children():
 		letters.append((b as FlagBadge).letter)
-	check("the top banner reads: tickets, VS, flags A / B / C", "VS" in top_text and letters == ["A", "B", "C"], "%s %s" % [top_text, letters])
+	# calmhud: the "VS" label is gone (the two ticket bars face each other); both ticket counts still read as numbers
+	var counts_shown := [hud.blue_ticket_label.text, hud.red_ticket_label.text]
+	check("the top banner reads: both ticket counts, flags A / B / C", counts_shown[0].is_valid_int() and counts_shown[1].is_valid_int() and counts_shown[0] in top_text and counts_shown[1] in top_text and letters == ["A", "B", "C"], "%s %s" % [top_text, letters])
 	# ---------- game over ----------
 	var over: GameOverScreen = main_node.get_node("GameOverScreen")
 	check("the game-over screen is hidden during play", not over.visible)
@@ -136,8 +138,21 @@ func run() -> void:
 	await sim_seconds(1.0)
 	gm.red_tickets = 0
 	await frames(3)
+	await to_reveal_of_finale() # lane fuse, ruling R1: the screen and its sting come at the finale's reveal
 	check("victory: title VICTORY!, blue text, the Marines subtitle", over.visible and over.title_label.text == "VICTORY!" and over.subtitle_label.text.begins_with("The Marines"))
-	check("victory plays one jingle player that frees itself", over.find_children("*", "AudioStreamPlayer", true, false).size() == 1)
+	# lane fuse, ruling R3: with a Finale the jingle player is the finale's sting player; still one, and it frees itself
+	var fin := get_first_node_in_group(&"finale")
+	var jingles: Array = over.find_children("*", "AudioStreamPlayer", true, false) + (fin.find_children("*", "AudioStreamPlayer", true, false).filter(
+		func(n: AudioStreamPlayer) -> bool: return n.playing and n.stream == load("res://assets/audio/finale_sting_victory.ogg")) if fin else [])
+	var jingle_ref: WeakRef = weakref(jingles[0]) if jingles.size() == 1 else null
+	var gone_after := -1
+	if jingle_ref:
+		for i in 180:
+			if jingle_ref.get_ref() == null:
+				gone_after = i
+				break
+			await frames(1)
+	check("victory plays one jingle player that frees itself", jingles.size() == 1 and gone_after >= 0, "%d players, freed after %d frames" % [jingles.size(), gone_after])
 	check("the crosshair is not drawn over the game-over panel", not hud.visible or not hud.crosshair.visible or hud.layer < 1, "hud.visible=%s crosshair=%s layer=%d" % [hud.visible, hud.crosshair.visible, hud.layer])
 	var snap := positions()
 	var tickets_b: int = gm.blue_tickets

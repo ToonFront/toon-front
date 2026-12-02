@@ -573,7 +573,7 @@ func _tags() -> void:
 	var drawn: Array = []
 	if hud.kill_feed.has_method("row_parts"):
 		drawn = (hud.kill_feed.call("row_parts", player_down) as Array).map(func(part: Array) -> String: return str(part[0]))
-	check("B12 kill feed: the drawn row reads killer, tag, verb, victim", drawn == [red_bot.character_name, " BOT", "  headshot  ", p.character_name], str(drawn))
+	check("B12 kill feed: the drawn row reads killer, tag, verb, victim", drawn.size() == 4 and drawn[0] == red_bot.character_name and drawn[1] == " BOT" and JuiceVerbs.verbs_for(red_bot, true).has(str(drawn[2]).strip_edges()) and drawn[3] == p.character_name, str(drawn)) # lane juice: a joke verb from the killer's own list
 
 	# a server: the seat a client takes is a human's (no tag); when the client leaves, the bot is back (tag)
 	var server := NetServer.new({"lean": "0"})

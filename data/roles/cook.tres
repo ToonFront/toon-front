@@ -11,6 +11,9 @@ icon_text = "+"
 hint = "40 HP over 3 s to you and the nearest hurt mate"
 cooldown = 14.0
 charge = 0.0
+verb = "Heal you and mate"
+line = "Heals for 3 seconds"
+hand = Vector3(0.05, 1.05, -0.3)
 
 [sub_resource type="Resource" id="Kit_moment"]
 script = ExtResource("2_kit")
@@ -20,6 +23,9 @@ icon_text = "PEP"
 hint = "a thrown cloud: foes in it slow down and spray wide"
 cooldown = 0.0
 charge = 240.0
+verb = "Slow enemies"
+line = "Slows and shakes aim"
+hand = Vector3(-0.2, 1.8, -0.5)
 
 [resource]
 script = ExtResource("1_role")
@@ -37,5 +43,10 @@ order_kinds = PackedInt32Array(4)
 self_heal_scale = 1.5
 commander_target = &""
 tool_clip = &"stew"
+tool_clip_in = 0.45
+tool_clip_out = 1.0
+tool_hand = Vector3(-0.15, 0.55, -0.6)
+tool_verb = "Heal mates here"
+tool_line = "Stand in the ring"
 gadget = SubResource("Kit_gadget")
 moment = SubResource("Kit_moment")

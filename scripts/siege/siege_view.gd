@@ -35,9 +35,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_banner = Label.new()
-	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_banner.position.y = 56.0
-	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.position = Vector2(20.0, 152.0) # under the minimap, in two lines: the top middle is the tickets' and the announcer's
 	_banner.add_theme_color_override("font_color", TEXT)
 	layer.add_child(_banner)
 	_shop = Label.new()
@@ -79,7 +77,7 @@ func _process(delta: float) -> void:
 		take(SiegeNet.run_event(mode))
 	if run.is_empty():
 		return
-	_banner.text = banner_text(run)
+	_banner.text = banner_text(run).replace("  |  Salvage", "\nSalvage")
 	_shop.visible = shop_open()
 	if _shop.visible:
 		_shop.text = shop_text(run)
@@ -92,8 +90,9 @@ static func banner_text(r: Dictionary) -> String:
 	var phase: String = ("Wave %d" % int(r.wave)) if p == SiegeRun.Phase.WAVE else (PHASES[p] if p < PHASES.size() else "")
 	var t := int(r.tier)
 	var tier: String = str(SiegeTuning.TIERS[t]).capitalize() if t >= 0 and t < SiegeTuning.TIERS.size() else ""
-	var left := ceili(float(r.left))
-	return "%s  |  Round %d  %s  %d:%02d  |  Salvage %d  |  Revives %d" % [tier, int(r.round), phase, left / 60, left % 60, int(r.pot), int(r.revives)]
+	var left := maxi(0, ceili(float(r.left))) if is_finite(float(r.left)) else -1
+	var clock := "  %d:%02d" % [left / 60, left % 60] if left >= 0 else ""
+	return "%s  |  Round %d  %s%s  |  Salvage %d  |  Revives %d" % [tier, int(r.round), phase, clock, int(r.pot), int(r.revives)]
 
 static func shop_text(r: Dictionary) -> String:
 	var lines: Array[String] = ["Shop: salvage %d" % int(r.pot)]

@@ -128,7 +128,7 @@ static func kit_bytes(state: RoleState) -> Array:
 	var full: float = state.role.moment.charge if state.role and state.role.moment else 1.0
 	return [clampi(roundi(state.gadget_ready_in() * 10.0), 0, 255), clampi(floori(state.moment_charge / full * 100.0), 0, 100)]
 
-## A client picked its next role on the death screen (packet PICK)
+## A client picked a role (packet PICK): its next life's, or, up in its own camp, the one it holds now (RoleCamp)
 static func on_pick(seats: Array, seat: int, buf: StreamPeerBuffer) -> void:
 	var index := buf.get_u8() if buf.get_available_bytes() > 0 else NO_ROLE
 	if seat < 0 or seat >= seats.size() or index >= Roles.ORDER.size() or not is_instance_valid(seats[seat]):
@@ -137,6 +137,8 @@ static func on_pick(seats: Array, seat: int, buf: StreamPeerBuffer) -> void:
 	if state:
 		state.auto_pick = false # a human's seat: the human picks
 		state.next_role = Roles.def(Roles.ORDER[index])
+		if state.next_role != state.role and RoleCamp.allowed(seats[seat]):
+			RoleCamp.take(seats[seat], state.next_role)
 
 ## The events of this snapshot, as NetServer keeps them: [[until_tick, event], ...]
 static func server_events(seats: Array, tick: int, reliable_ticks: int) -> Array:
@@ -147,6 +149,11 @@ static func server_events(seats: Array, tick: int, reliable_ticks: int) -> Array
 		var role := Roles.of(unit) if is_instance_valid(unit) else null
 		out.append([tick + 1, {"type": EV_ROLE, "unit": _next_role_seat, "role": Roles.ORDER.find(role.id) if role else NO_ROLE}])
 		_next_role_seat += 1
+		for i in seats.size(): # a change in the camp: now, not in its turn
+			var state := Roles.state(seats[i]) if is_instance_valid(seats[i]) else null
+			if state and state.announce:
+				state.announce = false
+				out.append([tick + reliable_ticks, {"type": EV_ROLE, "unit": i, "role": Roles.ORDER.find(state.role.id)}])
 		_next_kit_seat = _next_kit_seat % seats.size()
 		var kit_unit: BaseCharacter = seats[_next_kit_seat]
 		var kit_state := Roles.state(kit_unit) if is_instance_valid(kit_unit) else null
@@ -233,22 +240,26 @@ static func spots_sent_count() -> int:
 
 # ---- the client ------------------------------------------------------------------------------------------------
 
-## An event of ours in a snapshot. `units`: seat -> unit as the client draws them.
-static func on_event(units: Dictionary, e: Dictionary) -> void:
+## An event of ours in a snapshot. `units`: seat -> unit as the client draws them. True when it changed a unit's role
+## (its magazines carry their share, as on the server: RoleCamp).
+static func on_event(units: Dictionary, e: Dictionary) -> bool:
 	var unit: BaseCharacter = units.get(int(e.get("unit", NO_ROLE)))
 	match int(e.type):
 		EV_ROLE:
 			if unit == null or not is_instance_valid(unit) or int(e.role) >= Roles.ORDER.size():
-				return
+				return false
 			var id: StringName = Roles.ORDER[int(e.role)]
 			if not Roles.is_role(unit, id):
+				var carried := RoleCamp.shares(unit)
 				Roles.assign(unit, id)
+				RoleCamp.load_shares(unit, carried)
+				return true
 		EV_PLACE:
 			if _seen_once(e.id) or unit == null or not is_instance_valid(unit):
-				return
+				return false
 			if int(e.kind) >= KIND_BELL:
 				_show_kit_prop(unit, int(e.kind), e.pos, float(e.yaw))
-				return
+				return false
 			var tree := unit.get_tree()
 			var group: StringName = Sandbags.GROUP if int(e.kind) == KIND_SANDBAGS else StewPot.GROUP
 			for node in tree.get_nodes_in_group(group):
@@ -262,10 +273,10 @@ static func on_event(units: Dictionary, e: Dictionary) -> void:
 			placed.set_meta(&"placed_by", unit)
 			unit.get_parent().add_child(placed)
 			placed.global_transform = Transform3D(Basis(Vector3.UP, float(e.yaw)), e.pos)
-			ToolClips.play_for(unit, &"sapper" if int(e.kind) == KIND_SANDBAGS else &"cook") # feature install: the placer's clip
+			ToolClips.used(unit, &"sapper" if int(e.kind) == KIND_SANDBAGS else &"cook") # feature install: the placer's clip
 		EV_SPOT:
 			if _seen_once(e.id) or unit == null or not is_instance_valid(unit):
-				return
+				return false
 			SpotBoard.of(unit.get_tree()).spot(unit, int(e.team), float(e.seconds))
 		EV_KIT:
 			var kit := Roles.state(unit) if unit != null and is_instance_valid(unit) else null
@@ -274,8 +285,9 @@ static func on_event(units: Dictionary, e: Dictionary) -> void:
 				kit.moment_charge = int(e.charge) / 100.0 * kit.role.moment.charge
 		EV_FX:
 			if _seen_once(e.id) or unit == null or not is_instance_valid(unit) or int(e.kind) >= FX_KINDS.size():
-				return
+				return false
 			KitFx.mark(unit, FX_KINDS[int(e.kind)], float(e.seconds))
+	return false
 
 ## Client: a kit prop the server made, drawn here (shown_only: the server's copy rings, spots, burns)
 static func _show_kit_prop(unit: BaseCharacter, kind: int, pos: Vector3, yaw: float) -> void:

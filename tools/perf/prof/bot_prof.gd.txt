@@ -1,0 +1,10 @@
+class_name BotProf
+extends RefCounted
+# Profile overlay only (tools/perf/prof_overlay.py copies this into a snapshot; never part of the shipped tree).
+# Every timed section adds its microseconds and one call under its key.
+static var us: Dictionary = {}
+static var n: Dictionary = {}
+
+static func add(key: StringName, t0: int) -> void:
+	us[key] = int(us.get(key, 0)) + Time.get_ticks_usec() - t0
+	n[key] = int(n.get(key, 0)) + 1

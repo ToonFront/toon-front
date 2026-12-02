@@ -149,6 +149,17 @@ textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 
+[shader_globals]
+
+sky_cloud={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sky_cloud_tex={
+"type": "sampler2D",
+"value": ""
+}
+
 [toon_front]
 
 front/public_host="toonfront.ai-ag.dk"

@@ -1,0 +1,111 @@
+{
+ "why": "lane lamps bars. lit: both units 3 m from a blast gain >= 6 Lab L (LampLook.BAR_LIT_L; the base muzzle light gave +1 to +2). unchanged: 10 m away and after the beat the units' pixels equal the base shot. apart: teams at 14 m stay apart >= the adopted look's own value (the base, least of the far views). ko: the KO gold stays 25 L above a lit unit's body (median L; the base leaves 38.8 at least). muzzle (L-M1): the own gun's flash 0.6 m before the units, 1.2 m up: both units +6 L at the shot and mid-beat, and the beat moves >= 35 % of the near view by dE76 > 3 (agent 1's muzzle 24 %, a range-5 light 41-45 %). muzzlegun: the own gun stands about 3 m before the camera, 11 m from the units at 14 m: its flash leaves their pixels unchanged. muzzle apart (ruling L-M2b): INFO only, printed with its value: only the own gun makes a light, so an own flash beside units 14 m off is not drawn; it becomes a bar if enemy muzzle lights come. warm (ruling L-LOOK1): at the flash, on the units and their sand ring, the median chroma gain is at least the median lightness gain (a pale light at noon bleached: chroma up less than lightness). warm is a bar at noon only, an INFO line at dusk (ruling L-LOOK3: the design owner's bleach complaint is a noon one; dusk is warm already). redpush (ruling L-LOOK3, replaces L-LOOK2's hue rule): at the flash the Marine's median a* gains at most 7 (a red light pushes the blue team toward the Smuggler's red; red-orange 4acb268 gave +15).",
+ "rules": [
+  {
+   "variant": "blast3",
+   "what": "lit",
+   "min": 6.0,
+   "views": "near"
+  },
+  {
+   "variant": "blast3mid",
+   "what": "lit",
+   "min": 6.0,
+   "views": "near"
+  },
+  {
+   "variant": "blast10",
+   "what": "unchanged"
+  },
+  {
+   "variant": "blast3after",
+   "what": "unchanged"
+  },
+  {
+   "variant": "blast3",
+   "what": "warm",
+   "min": 0.0,
+   "views": "near",
+   "bar_at": [
+    "noon"
+   ]
+  },
+  {
+   "variant": "blast3",
+   "what": "redpush",
+   "max": 7.0,
+   "views": "near"
+  },
+  {
+   "variant": "blast3",
+   "what": "apart",
+   "views": "far"
+  },
+  {
+   "variant": "blast3",
+   "what": "ko",
+   "margin": 25.0
+  },
+  {
+   "variant": "lantern",
+   "what": "apart",
+   "views": "far"
+  },
+  {
+   "variant": "lantern",
+   "what": "ko",
+   "margin": 25.0
+  },
+  {
+   "variant": "muzzle",
+   "what": "lit",
+   "min": 6.0,
+   "views": "near"
+  },
+  {
+   "variant": "muzzlemid",
+   "what": "lit",
+   "min": 6.0,
+   "views": "near"
+  },
+  {
+   "variant": "muzzle",
+   "what": "seen",
+   "min": 35.0,
+   "views": "near"
+  },
+  {
+   "variant": "muzzle",
+   "what": "warm",
+   "min": 0.0,
+   "views": "near",
+   "info": "ruling L-LOOK3 step 4: no muzzle hue passes warm and redpush together (sweep .runs/m18); the muzzle's warm is printed, not a bar"
+  },
+  {
+   "variant": "muzzle",
+   "what": "redpush",
+   "max": 7.0,
+   "views": "near"
+  },
+  {
+   "variant": "muzzle",
+   "what": "apart",
+   "views": "far",
+   "info": "own-gun flash placed at the far units: the game lights the own gun only (toon_fx.gd muzzle), so this scene is not drawn; enemy muzzle lights would make it real"
+  },
+  {
+   "variant": "muzzle",
+   "what": "ko",
+   "margin": 25.0
+  },
+  {
+   "variant": "muzzleafter",
+   "what": "unchanged"
+  },
+  {
+   "variant": "muzzlegun",
+   "what": "unchanged",
+   "views": "far"
+  }
+ ]
+}

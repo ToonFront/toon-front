@@ -82,6 +82,7 @@ static func attach(main: Node) -> MatchArc:
 		ArcBanner.attach(main, arc)
 		MatchMusic.attach(main, arc)
 		ArcResults.attach(main, arc)
+		Finale.attach(main, arc) # lane finale: the quiet beat, the reveal and the rows after it (scripts/finale/)
 	return arc
 
 func _ready() -> void:

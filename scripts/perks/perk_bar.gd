@@ -51,19 +51,23 @@ func _ready() -> void:
 	crew.offset_top = CREW_RECT.position.y
 	crew.offset_bottom = CREW_RECT.position.y + CREW_RECT.size.y
 	add_child(crew)
-	crew_label.position = Vector2(0, 0)
+	crew_label.position = Vector2(0, 10) # drawn on the bar: one gauge (lane calmhud)
+	crew_label.size = Vector2(CREW_RECT.size.x, 26)
+	crew_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	crew_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	crew_label.add_theme_font_size_override("font_size", 14)
+	foe_label.visible = false
 	foe_label.position = Vector2(CREW_RECT.size.x - 110.0, 0)
 	foe_label.size = Vector2(110.0, 18.0)
 	foe_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	foe_label.add_theme_font_size_override("font_size", 12)
 	foe_label.add_theme_color_override("font_color", DIM)
-	bar.position = Vector2(0, 22)
-	bar.size = Vector2(CREW_RECT.size.x, 10)
+	bar.position = Vector2(0, 10)
+	bar.size = Vector2(CREW_RECT.size.x, 26)
 	bar.max_value = 1.0
 	bar.step = 0.0
 	bar.show_percentage = false
-	for c: Control in [crew_label, foe_label, bar]:
+	for c: Control in [bar, crew_label, foe_label]: # the bar first: the words draw over it
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		crew.add_child(c)
 
@@ -147,9 +151,8 @@ func refresh() -> void:
 		return
 	var mine: int = _levels.level[team]
 	var theirs: int = _levels.level[1 - team]
-	crew_label.text = "CREW LV %d" % mine + ("  (max)" if mine >= TeamLevels.MAX_LEVEL else "")
-	crew_label.add_theme_color_override("font_color", TeamPalette.color(team))
-	foe_label.text = "THEM LV %d" % theirs
+	crew_label.text = "Crew level %d%s   Them %d" % [mine, " (top)" if mine >= TeamLevels.MAX_LEVEL else "", theirs] # on the bar, in words (lane calmhud)
+	foe_label.text = "Them level %d" % theirs # kept for readers; hidden, the crew line says it
 	bar.value = _levels.bar_fill(team)
 	if cards_box.visible:
 		clock.value = clampf((_levels.offer_deadline[team] - _levels._match.match_time) / TeamLevels.PICK_TIMEOUT_S, 0.0, 1.0)

@@ -156,12 +156,22 @@ func check_why() -> void:
 	st = await stand(p, &"lookout", STRIP, enemy.global_position + Vector3(0.0, 1.1, 0.0))
 	await frames(2)
 	marks["lookout"] = [screen(layer)[2], "lens"]
-	st = await stand(p, &"sapper", STRIP, STRIP + Vector3(10.0, 0.5, 0.0))
-	await frames(2)
-	marks["sapper"] = [screen(layer)[2], "wall"]
-	st = await stand(p, &"cook", STRIP, STRIP + Vector3(10.0, 0.5, 0.0))
-	await frames(2)
-	marks["cook"] = [screen(layer)[2], "pot"]
+	var idle_marks := {}
+	for placed: Array in [[&"sapper", "wall"], [&"cook", "pot"]]: # play-test 2 (b): a placement tool shows while F is held
+		st = await stand(p, placed[0], STRIP, STRIP + Vector3(10.0, 0.5, 0.0))
+		var lm: Object = layer.get("mark") if layer else null
+		var g := lm.get("ghost") as Node3D if lm else null
+		var fp := lm.get("footprint") as Node3D if lm else null
+		idle_marks[String(placed[0])] = [screen(layer)[2], g != null and g.is_visible_in_tree(), fp != null and fp.is_visible_in_tree(), int(st.tool_cooldown * 10.0) == 0]
+		Input.action_press(&"role_tool")
+		await frames(2)
+		marks[String(placed[0])] = [screen(layer)[2], placed[1]]
+		ToolHold.clear() # cancelled: the release places nothing
+		Input.action_release(&"role_tool")
+		await frames(2)
+	print("  placement tools, F not held: %s" % str(idle_marks))
+	check("play-test 2 (b): F not held, tool ready, room in front: NO ghost wall and NO pot ring (Sapper, Cook)",
+		idle_marks.size() == 2 and idle_marks.values().all(func(v: Array) -> bool: return v[0] == &"" and not v[1] and not v[2] and v[3]), str(idle_marks))
 	var shown := 0
 	for role: String in marks:
 		if String(marks[role][0]) == marks[role][1]:
@@ -315,12 +325,15 @@ func check_frame() -> void:
 	var mark: Object = layer.get("mark") if layer else null
 	var hook_px: float = float(mark.get_script().get_script_constant_map().get("HOOK_PX", 0.0)) if mark else 0.0
 	await stand(p, &"sapper", STRIP, STRIP + Vector3(10.0, 0.3, 0.0))
+	Input.action_press(&"role_tool") # play-test 2 (b): the ghost shows while F is held
 	await frames(3)
 	var ghost := mark.get("ghost") as MeshInstance3D if mark else null
 	var foot := mark.get("footprint") as Node3D if mark else null
 	var mat := ghost.material_override as BaseMaterial3D if ghost else null
 	check("the hook is >= 24 px tall; the Sapper's wall is a depth-tested ghost in the world with a footprint on the ground", hook_px >= 24.0 and ghost != null and ghost.is_visible_in_tree() and mat != null and not mat.no_depth_test and foot != null and foot.is_visible_in_tree(),
 		"hook %.0f px, ghost %s, depth-tested %s, footprint %s" % [hook_px, ghost != null and ghost.is_visible_in_tree(), mat != null and not mat.no_depth_test, foot != null and foot.is_visible_in_tree()])
+	ToolHold.clear()
+	Input.action_release(&"role_tool")
 
 	# ---- online: the server runs E from the KIT bit; EV_KIT carries cooldown and charge ----
 	var net: GDScript = load("res://scripts/roles/role_net.gd")
@@ -416,6 +429,7 @@ func check_old_replay() -> void:
 		waited += 0.5
 	check("replay: it plays as recorded (states, not commands: the E/Q bits' new meaning does not enter it)", ended[0] and replay.puppets.size() == rec.units.size() and in_span > 0 and fired[0] >= in_span,
 		"%d puppets of %d units, %d fired of %d events in its span (%d in all), %d old Blazing shots, ended %s after %.1f s" % [replay.puppets.size(), rec.units.size(), fired[0], in_span, rec.events.size(), blazing, ended[0], waited])
+	await unboot() # the replay stage holds the Cove's nav regions: a later boot() beside it merges two maps' navmeshes
 
 ## Main's leak audit (2026-11-25): the server's record of the spots it sent (RoleNet._spots_sent) kept an entry for
 ## every unit ever spotted, for the server's whole life. After 3 matches with joins and leaves it must hold no entry

@@ -47,6 +47,7 @@ run_blender() {  # <log name> <script> <args...>; a Python error inside Blender 
 
 if [ ! -f "$work/raw.glb" ]; then
   [ -f "$image" ] || { echo "build.sh: image not found: $image" >&2; exit 1; }
+  [ "${MESH_BACKEND:-modal}" != modal ] || "$here/modal_cap.sh" || { echo "build: the monthly model cap stops this mesh (modal_cap.sh)" >&2; exit 1; }
   "$py" -I "$here/gen_mesh.py" "$image" "$work" 1024 300000 2048 "${SEED:-0}" "${MESH_BACKEND:-modal}"
   stem="$(basename "${image%.*}")"
   mv "$work/$stem.glb" "$work/raw.glb"

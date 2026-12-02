@@ -1,15 +1,50 @@
 {
- "note": "The offline game's numbers (tree b3c63f5 (one minute); full_match from 81c0f64, recorded 2026-11-25). one_minute: the default game, a scripted commander for each team; tests/suites/net_unit.gd replays those two minutes on every run. one_minute_uncommanded: the same with commander=off (the game before it had commanders); tests/suites/commander.gd replays them. tools/compare_offline_baseline.py holds a kept full run against full_match. Re-record with tools/record_offline_baseline.sh.",
+ "note": "The offline game's numbers (tree 4f986ce, recorded 2026-11-28). one_minute: the default game, a scripted commander for each team; tests/suites/net_unit.gd replays those two minutes on every run. one_minute_uncommanded: the same with commander=off (the game before it had commanders); tests/suites/commander.gd replays them. tools/compare_offline_baseline.py holds a kept full run against full_match. The minutes were played in a Debian 12 container; libm is that libm's fingerprint (tests/ci/libm.gd). Re-record with tools/record_offline_baseline.sh.",
+ "libm": "5d5b6609e34ab9a3",
  "one_minute": {
   "seed_1": {
    "seed": 1,
    "tickets": [
-    145,
+    148,
+    152
+   ],
+   "kills": [
+    10,
+    8
+   ],
+   "flips": 4,
+   "tickets_log": [
+    [
+     15,
+     160,
+     160
+    ],
+    [
+     30,
+     157,
+     158
+    ],
+    [
+     45,
+     152,
+     153
+    ],
+    [
+     60,
+     148,
+     152
+    ]
+   ]
+  },
+  "seed_2": {
+   "seed": 2,
+   "tickets": [
+    147,
     154
    ],
    "kills": [
     7,
-    11
+    8
    ],
    "flips": 3,
    "tickets_log": [
@@ -20,52 +55,18 @@
     ],
     [
      30,
-     157,
-     159
-    ],
-    [
-     45,
-     149,
+     158,
      158
-    ],
-    [
-     60,
-     145,
-     154
-    ]
-   ]
-  },
-  "seed_2": {
-   "seed": 2,
-   "tickets": [
-    153,
-    149
-   ],
-   "kills": [
-    8,
-    7
-   ],
-   "flips": 6,
-   "tickets_log": [
-    [
-     15,
-     160,
-     160
-    ],
-    [
-     30,
-     160,
-     156
     ],
     [
      45,
      155,
-     151
+     158
     ],
     [
      60,
-     153,
-     149
+     147,
+     154
     ]
    ]
   }
@@ -74,46 +75,12 @@
   "seed_1": {
    "seed": 1,
    "tickets": [
-    153,
+    151,
     153
    ],
    "kills": [
-    6,
+    9,
     7
-   ],
-   "flips": 7,
-   "tickets_log": [
-    [
-     15,
-     160,
-     160
-    ],
-    [
-     30,
-     159,
-     158
-    ],
-    [
-     45,
-     155,
-     157
-    ],
-    [
-     60,
-     153,
-     153
-    ]
-   ]
-  },
-  "seed_2": {
-   "seed": 2,
-   "tickets": [
-    151,
-    150
-   ],
-   "kills": [
-    6,
-    9
    ],
    "flips": 5,
    "tickets_log": [
@@ -125,17 +92,51 @@
     [
      30,
      158,
-     155
+     159
     ],
     [
      45,
-     156,
-     152
+     154,
+     157
     ],
     [
      60,
      151,
-     150
+     153
+    ]
+   ]
+  },
+  "seed_2": {
+   "seed": 2,
+   "tickets": [
+    152,
+    148
+   ],
+   "kills": [
+    8,
+    6
+   ],
+   "flips": 10,
+   "tickets_log": [
+    [
+     15,
+     160,
+     160
+    ],
+    [
+     30,
+     159,
+     155
+    ],
+    [
+     45,
+     155,
+     151
+    ],
+    [
+     60,
+     152,
+     148
     ]
    ]
   }

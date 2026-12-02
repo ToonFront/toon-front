@@ -3,7 +3,8 @@ extends Node3D
 # Feature charm, step 6 part 2: the generated VFX sheets (design note 3, 2026-11-23) in the matching effects.
 # One atlas (assets/vfx/vfx_atlas.png, 1024 x 768, cut by tools/charm/cut_vfx.py): a row of 8 sprites per effect.
 #   powder_smoke  every black-powder shot (musket, rifle, pistol, blunderbuss: the 1780s white cloud) and the keg blast
-#   muzzle_flash  every shot (a sprite burst at the muzzle, beside the weapon's own glow and light)
+#                 (at a muzzle: a sprite layer of its recipe, FxRecipes, drawn by ToonFX; wave 5)
+#   muzzle_flash  no gun draws it since wave 5 (a muzzle is ToonFX shapes); its row stays in the atlas
 #   keg_blast     every keg and mine burst
 #   water_splash  where a shot or a keg lands in the sea (at or below the map's sea level)
 #   starch_puff, tea_leaves  "sent packing" (SentPacking dresses its own puffs with dress())
@@ -17,16 +18,13 @@ const GROUP := &"charm_vfx"
 const ATLAS_PATH := "res://assets/vfx/vfx_atlas.png"
 const ROWS: Array[StringName] = [&"powder_smoke", &"starch_puff", &"tea_leaves", &"water_splash", &"keg_blast", &"muzzle_flash"]
 const COLS: int = 8
-const ADDITIVE: Array[StringName] = [&"keg_blast", &"muzzle_flash"]
-## The weapons that burn black powder (data/weapons/<id>.tres); the peashooter shoots peas and the mortar lobs a keg
-const BLACK_POWDER: Array[String] = ["pug_pistol", "long_rifle", "blunderbuss"]
+const ADDITIVE: Array[StringName] = [&"keg_blast"]
 const SEED: int = 1780
 ## Emitters per effect per device class (DeviceClass.Kind order: desktop, chromebook, android, ios)
-const POOL := {&"powder_smoke": [6, 2, 2, 2], &"muzzle_flash": [4, 1, 1, 1], &"keg_blast": [2, 1, 1, 1], &"water_splash": [2, 1, 1, 1]}
+const POOL := {&"powder_smoke": [6, 2, 2, 2], &"keg_blast": [2, 1, 1, 1], &"water_splash": [2, 1, 1, 1]}
 ## Particles a burst (desktop, weak), life (s), speed (m/s), spread (deg), gravity (m/s2 up), size (m)
 const LOOK := {
 	&"powder_smoke": {"amount": [6, 3], "life": 1.6, "speed": Vector2(0.4, 1.2), "spread": 25.0, "gravity": 0.35, "size": Vector2(0.35, 0.6)},
-	&"muzzle_flash": {"amount": [2, 1], "life": 0.08, "speed": Vector2(0.0, 0.3), "spread": 10.0, "gravity": 0.0, "size": Vector2(0.22, 0.32)},
 	&"keg_blast": {"amount": [5, 3], "life": 0.45, "speed": Vector2(1.0, 3.0), "spread": 90.0, "gravity": 0.0, "size": Vector2(0.9, 1.5)},
 	&"water_splash": {"amount": [4, 2], "life": 0.6, "speed": Vector2(1.5, 3.0), "spread": 25.0, "gravity": -6.0, "size": Vector2(0.3, 0.55)},
 }
@@ -51,15 +49,19 @@ static func for_tree(tree: SceneTree) -> VfxSheets:
 		tree.root.add_child(fx)
 	return fx
 
-## A shot left `muzzle` and landed at `to` (WeaponBase.shot_resolved; surface 2 is a character)
-static func on_shot(tree: SceneTree, muzzle: Vector3, to: Vector3, surface: int, stats: Resource) -> void:
+## A shot left `muzzle` and landed at `to` (WeaponBase.shot_resolved; surface 2 is a character). `id` is the weapon's
+## (data/weapons/<id>.tres); without it the stats' own file tells (a held weapon's stats are a copy with no file)
+static func on_shot(tree: SceneTree, muzzle: Vector3, to: Vector3, surface: int, stats: Resource, weapon: Node3D = null, own := false, blazing := false,
+		id := &"") -> void:
 	if tree == null or tree.root.has_node(^"NetServer"): # a match server draws nothing (nobody watches it)
 		return
 	var fx := for_tree(tree)
 	var aim := (to - muzzle).normalized() if to != muzzle else Vector3.FORWARD
-	fx.burst(&"muzzle_flash", muzzle, aim)
-	if stats and BLACK_POWDER.has(stats.resource_path.get_file().get_basename()):
-		fx.burst(&"powder_smoke", muzzle + aim * 0.25, aim)
+	if id == &"" and stats:
+		id = StringName(stats.resource_path.get_file().get_basename())
+	var toon := ToonFX.for_tree(tree)
+	if toon:
+		toon.muzzle(id, muzzle, aim, weapon, own, blazing)
 	if surface != 2 and to != muzzle and to.y <= sea_level() + SPLASH_ABOVE_SEA:
 		fx.burst(&"water_splash", to, Vector3.UP)
 
@@ -68,6 +70,7 @@ static func on_keg(tree: SceneTree, at: Vector3) -> void:
 	if tree == null or tree.root.has_node(^"NetServer"): # a match server draws nothing (nobody watches it)
 		return
 	GagKeg.note(at) # feature slapstick: a kill in this burst is the keg's gag
+	LampLook.blast(tree, at) # lane lamps: the burst lights the units, ground and walls near it for a beat
 	var fx := for_tree(tree)
 	fx.burst(&"keg_blast", at, Vector3.UP)
 	fx.burst(&"powder_smoke", at + Vector3.UP * 0.4, Vector3.UP)
@@ -108,6 +111,10 @@ static func material(additive: bool) -> StandardMaterial3D:
 func _enter_tree() -> void:
 	add_to_group(GROUP)
 	_rng.seed = SEED
+
+## A sprite of this sheet was drawn by a recipe (ToonFX)
+func note(effect: StringName) -> void:
+	used[effect] = int(used.get(effect, 0)) + 1
 
 func burst(effect: StringName, at: Vector3, dir: Vector3) -> void:
 	if not POOL.has(effect):

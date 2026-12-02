@@ -652,7 +652,10 @@ func section_volumes() -> void:
 	var layout := load("res://data/audio/bus_layout.tres") as AudioBusLayout
 	var design := {}
 	for i in range(1, AudioServer.bus_count):
-		design[str(AudioServer.get_bus_name(i))] = float(layout.get("bus/%d/volume_db" % i))
+		# a bus the code adds at run time (Radio, Gags: no edit of the shared layout) is not in the layout: it is made
+		# at 0 dB, its design level (a float(null) here was a script error that skipped the rest of this section)
+		var level = layout.get("bus/%d/volume_db" % i)
+		design[str(AudioServer.get_bus_name(i))] = float(level) if level != null else 0.0
 	await boot_with({"volume_weapons": 0.25, "volume_ambience": 0.5, "volume_ui": 0.0})
 	var weapons_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Weapons"))
 	var ambience_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Ambience"))

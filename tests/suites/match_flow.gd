@@ -140,7 +140,7 @@ func run() -> void:
 	await sim_seconds(3.0)
 	check("the countdown counts", hud.respawn_label.text.ends_with(" %d" % ceili(down_for - 3.0)), hud.respawn_label.text)
 	await sim_seconds(down_for - 2.8)
-	check("back up: the respawn is announced, the countdown is gone, the crosshair and full health are back", back.has(p) and not hud.respawn_label.visible and hud.crosshair.visible and hud.hp_label.text == "100 / 100 HP" and gm.respawn_time_left(p) == 0.0)
+	check("back up: the respawn is announced, the countdown is gone, the crosshair and full health are back", back.has(p) and not hud.respawn_label.visible and hud.crosshair.visible and hud.hp_label.text == "100 / 100" and gm.respawn_time_left(p) == 0.0)
 	check("and the screen edge is clear again", (hud.vignette.material as ShaderMaterial).get_shader_parameter("strength") == 0.0)
 
 	# ---------- pause menu ----------
@@ -227,6 +227,7 @@ func run() -> void:
 	# ---------- the end ----------
 	gm.red_tickets = 0
 	await frames(3)
+	await to_reveal_of_finale() # lane fuse, ruling R1: the screen shows at the finale's reveal
 	var over: GameOverScreen = main_node.get_node("GameOverScreen")
 	check("the game-over screen carries the final tickets and the player's own sheet", over.visible and over.stats_label.text.contains("Tickets") and over.stats_label.text.contains("You: 1 kills, 1 deaths, 1 flags"), over.stats_label.text)
 	key(KEY_ESCAPE, true)

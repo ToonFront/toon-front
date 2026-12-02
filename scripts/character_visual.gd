@@ -61,6 +61,11 @@ var _voice := AudioStreamPlayer3D.new()
 var silent: bool = false
 var _last_hurt_tick: int = -1000000 # long before the first hurt
 var _hold: WeaponHold = null
+## Lane kitfeel: seconds left after a shot in which no tool gesture starts; the clip a tool's gesture plays (&"": none).
+## ToolClips is not named here: it closes a load cycle (bot.tscn)
+const GUN_WINS_S: float = 0.2
+var shot_left: float = 0.0
+var tool_clip: StringName = &""
 var aim: AimPitch = null # feature aimpitch: the chest and the gun tilt with the aim (scripts/arms/aim_pitch.gd)
 var _contact: MeshInstance3D = null # the soft dark blob under the feet
 var _skeleton: Skeleton3D = null
@@ -176,7 +181,7 @@ func _dress() -> void:
 			mesh_instance.material_override = ToonKit.flat(colour, 0.35)
 	else:
 		# The model keeps its own textures; only the lighting model changes
-		ToonKit.restyle(model, {"rim": 0.6, "boost": skin.albedo_boost, "gamma": skin.albedo_gamma, "fill": skin.shade_fill})
+		ToonKit.restyle(model, skin.unit_look())
 	# Either way the team reads from the outline, at any distance and under any texture
 	_outline = ToonKit.outline(_team_color, skin.outline_width_px)
 	for node in model.find_children("*", "MeshInstance3D", true, false):
@@ -191,6 +196,7 @@ func _build_weapon_hand() -> void:
 		HeroArms.dress(weapon, &"", skin) # the skin's own model of the weapon it holds (scripts/arms/hero_arms.gd)
 		if weapon is PugPistol:
 			weapon.position = skin.pistol_offset
+		weapon.shot_fired.connect(_on_shot) # lane kitfeel: the gun wins over a tool's gesture
 	if skin.bone_prefix == "" or _skeleton == null:
 		return
 	if animation_player and animation_player.has_animation(&"idle"):
@@ -334,7 +340,7 @@ func _build_status_effects() -> void:
 ## Plays a one-shot on the unit's own voice. No node is created: the voice is one polyphonic player.
 ## Silent (a match server: nobody listens) plays nothing; the signal still goes out.
 func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> void:
-	var playback := _voice.get_stream_playback() as AudioStreamPlaybackPolyphonic
+	var playback := FxKit.voice(_voice)
 	if playback and not silent:
 		playback.play_stream(stream, 0.0, volume_db, pitch)
 	voiced.emit(stream)
@@ -342,6 +348,7 @@ func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -
 func _process(delta: float) -> void:
 	if _unit == null:
 		return
+	shot_left = maxf(0.0, shot_left - delta)
 	if _unit.has_meta(GESTURE_META):
 		var left := float(_unit.get_meta(GESTURE_META)) - delta
 		if left > 0.0: _unit.set_meta(GESTURE_META, left)
@@ -381,6 +388,39 @@ func _process(delta: float) -> void:
 		animation_player.play(clip, 0.12)
 	animation_player.speed_scale = speed_scale
 
+# Lane kitfeel: the round leaves the gun as the gun's hold draws it. Runs before shot_resolved (WeaponBase.fire,
+# NetClient._draw_shot), so the tracer starts at the muzzle this frame shows.
+func _on_shot(_is_blazing: bool) -> void:
+	if silent:
+		return
+	shot_left = GUN_WINS_S
+	end_gesture()
+
+## Lane kitfeel: the left hand's key pose (ToolClips). False: this model has no hold
+func reach_for(goal: Vector3, seconds: float) -> bool:
+	if _hold == null or not _hold.active:
+		return false
+	_hold.reach_for(goal, seconds)
+	return true
+
+## Lane kitfeel: ends a tool's gesture now: the clip, the hand and the gun in one frame. A shout's cheer plays on.
+func end_gesture() -> bool:
+	var hand := _hold != null and (_hold.reach_left() > 0.0 or _hold.freed > 0.0)
+	var body: bool = animation_player != null and _unit != null and _unit.has_meta(GESTURE_META) and tool_clip != &"" and animation_player.current_animation == tool_clip
+	if body:
+		_unit.remove_meta(GESTURE_META)
+		var clip := clip_for(_state, animation_player.has_animation)
+		if clip != &"":
+			animation_player.play(clip, 0.0)
+			animation_player.advance(0.0)
+		if aim:
+			aim.on = true
+			aim.drawn = aim.target()
+	if _hold and (body or hand):
+		_hold.pitch = aim.drawn if aim else 0.0
+		_hold.snap_back()
+	return body or hand
+
 func _on_damage_taken(_amount: float, _is_headshot: bool, _attacker: Node) -> void:
 	var now := Engine.get_physics_frames() # the game's ticks: a disabled visual (a match server's) still counts them
 	if now - _last_hurt_tick >= roundi(HURT_SFX_GAP_S * Engine.physics_ticks_per_second):
@@ -392,6 +432,7 @@ func _on_damage_taken(_amount: float, _is_headshot: bool, _attacker: Node) -> vo
 # A unit killed in the air is lowered to the ground while it falls.
 func _on_died(_killer: Node) -> void:
 	_state = &"death"
+	if _unit.has_meta(GESTURE_META): _unit.remove_meta(GESTURE_META) # lane kitfeel (K6): the gesture ends with the death
 	if _hold:
 		_hold.release()
 	if silent: # a lean server's visual (net_server._lean): Godot 4.3 never steps nor drops a tween bound to a disabled node (feature leaks)

@@ -29,13 +29,27 @@ func run() -> void:
 	FC = load("res://scripts/front/front_config.gd")
 	FD = load("res://scripts/front/front_door.gd")
 	FP = load("res://scripts/front/front_profile.gd")
+	_gate_off()
+	FC.phones_online = true
 	_devices()
 	_routes()
 	_options()
 	await _door("phone_refused", UA_ANDROID, false)
 	await _door("phone_offline1", UA_IPHONE, true)
 	await _door("desktop", UA_DESKTOP, false)
+	FC.phones_online = false
 	check_logs_clean()
+
+## The design owner's ruling (2026-11-27): the deploy keeps phones on the local beginner room. The gate is off by default, and
+## with it off an Android with a server set is not routed online.
+func _gate_off() -> void:
+	var has := FC.get("phones_online") != null
+	var default_off: bool = has and FC.get("phones_online") == false
+	var android: Variant = is_phone(UA_ANDROID) if has else null
+	if FC.get("device_override") != null:
+		FC.device_override = {}
+	check("the phones-online gate exists and is OFF by default; an Android then does not play online (gate %s, android %s)" % [str(FC.get("phones_online")), str(android)],
+		default_off and android == false, "gate %s android %s" % [str(FC.get("phones_online")), str(android)])
 
 # ---- helpers ---------------------------------------------------------------------------------
 

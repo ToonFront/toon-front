@@ -39,8 +39,8 @@ sky_material = SubResource("ProceduralSkyMaterial_fog")
 background_mode = 2
 sky = SubResource("Sky_fog")
 ambient_light_source = 3
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_sky_contribution = 1.0
+ambient_light_color = Color(0.94, 0.95, 0.97, 1)
+ambient_light_sky_contribution = 0.35
 ambient_light_energy = 0.62
 reflected_light_source = 2
 tonemap_mode = 2
@@ -72,7 +72,7 @@ script = ExtResource("1_light")
 environment = SubResource("Environment_fog")
 sun_basis = Basis(-1, 0, 0, 0, 0.927184, 0.374607, 0, 0.374607, -0.927184)
 sun_color = Color(1, 0.9, 0.72, 1)
-sun_energy = 1.0
+sun_energy = 0.8
 shadow_max_distance = 26.0
 sun_elevation_range = Vector2(16, 30)
 sea_params = {
@@ -84,3 +84,6 @@ sea_params = {
 "shallow": Color(0.38, 0.52, 0.54, 1)
 }
 ground_params = {}
+sun_travel = Vector2(6, 20)
+sun_travel_s = 600.0
+sun_step_s = 2.0

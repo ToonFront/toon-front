@@ -49,7 +49,7 @@ func _run() -> void:
 	check("blue trooper collision layer is 2, red is 4", blues[0].collision_layer == 2 and reds[0].collision_layer == 4)
 	check("player spawns facing +X (the enemy)", (-player.global_transform.basis.z).dot(Vector3.RIGHT) > 0.99)
 	check("camera pivot at shoulder height, arm over right shoulder", player.camera_pivot.position.is_equal_approx(Vector3(0, 1.45, 0)) and player.spring_arm.position.is_equal_approx(CameraRig.SHOULDER))
-	check("HUD ignores the mouse", main.get_node("HUD/TopBanner/Panel").mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	check("HUD ignores the mouse", main.get_node("HUD/TopBanner").mouse_filter == Control.MOUSE_FILTER_IGNORE) # lane fuse: calmhud took the banner's Panel out; the banner is the surface now
 
 	# --- player locomotion ---
 	Input.action_press("move_forward")
@@ -196,8 +196,14 @@ func _run() -> void:
 	# match end
 	gm.red_tickets = 0
 	await frames(3)
+	var over_at_once: bool = gm.is_game_over # lane fuse, ruling R4: the sim ends at once
+	for i in 360: # lane fuse, ruling R1: the screen shows at the finale's reveal (Finale.reveal_at, after its quiet beat)
+		var fin := get_first_node_in_group(&"finale")
+		if fin and float(fin.get("reveal_at")) >= 0.0:
+			break
+		await frames(1)
 	var over: Control = main.get_node("GameOverScreen")
-	check("0 tickets ends the match with the Victory screen", gm.is_game_over and over.visible and over.get_node("Panel/VBoxContainer/TitleLabel").text == "VICTORY!")
+	check("0 tickets ends the match with the Victory screen", over_at_once and gm.is_game_over and over.visible and over.get_node("Panel/VBoxContainer/TitleLabel").text == "VICTORY!")
 
 	print("---- %d failed ----" % fails)
 	quit(fails)

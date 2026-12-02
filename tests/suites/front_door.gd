@@ -547,6 +547,13 @@ func end_match(blue_wins: bool) -> void:
 	gm.tickets_updated.emit(gm.blue_tickets, gm.red_tickets)
 	gm.check_game_over()
 	await frames(3)
+	# lane fuse, rulings R1/R4: the count is sim and lands at once; the line is on the screen, shown at the reveal
+	var now = FP.current()
+	counted_at_once = [now.matches, now.beginner_matches, now.beginner_wins, now.graduated]
+	await to_reveal_of_finale()
+
+## The profile's [matches, beginner_matches, beginner_wins, graduated] 3 frames after the end (before the reveal)
+var counted_at_once: Array = []
 
 func graduation_line() -> String:
 	var line := main_node.find_child("GraduationLine", true, false)
@@ -560,7 +567,7 @@ func _graduation() -> void:
 	await end_match(true)
 	var said := graduation_line()
 	check("the first win in the beginner room graduates: counted, and the line is said (\"%s\")" % said, p.beginner_matches == 1 and p.beginner_wins == 1 and p.graduated
-		and p.graduation_said and said != "" and FD.room == "", "%d matches, %d wins" % [p.beginner_matches, p.beginner_wins])
+		and counted_at_once == [p.matches, 1, 1, true] and p.graduation_said and said != "" and FD.room == "", "%d matches, %d wins" % [p.beginner_matches, p.beginner_wins])
 	check("after graduating, PLAY goes to the public queue (or offline when there is no server)", FD.route_for(p, "wss://example.invalid", "") == "online")
 	await drop_scene()
 	p = profile()
@@ -576,7 +583,7 @@ func _graduation() -> void:
 	await wait_for_match(GameManager.NetRole.OFFLINE, 10.0, Time.get_ticks_msec())
 	check("Play Again in the beginner room is the beginner room again", FD.room == "beginner" and main_node.find_child("BeginnerTips", true, false) != null)
 	await end_match(false)
-	check("match 2 graduates even without a win, and says it", p.graduated and p.beginner_matches == 2 and graduation_line() != "")
+	check("match 2 graduates even without a win, and says it", p.graduated and p.beginner_matches == 2 and counted_at_once == [p.matches, 2, p.beginner_wins, true] and graduation_line() != "")
 	await drop_scene()
 	door = await new_door()
 	door.press_play()

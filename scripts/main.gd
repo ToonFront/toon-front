@@ -25,6 +25,7 @@ func _notification(what: int) -> void:
 func _ready() -> void:
 	DeviceClass.apply_detected(get_viewport()) # MSAA and pixel ratio for this device (scripts/device_class.gd)
 	StepCap.apply() # after the class: a weak device's offline match catches up fewer physics steps a frame (scripts/step_cap.gd)
+	WeakView.apply(get_node_or_null("Map")) # view-only cuts for the weak laptop class (scripts/botcost/weak_view.gd)
 	GameSettings.load_from_disk()
 	GameSettings.apply_audio()
 	hud.bind_match(game_manager)

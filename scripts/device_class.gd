@@ -98,6 +98,7 @@ static func apply_detected(viewport: Viewport) -> Kind:
 	probe = read_device()
 	var kind := apply(viewport, classify(probe), probe)
 	WebPerfProbe.attach_if_asked(viewport) # ?perf=1 only: where a slow device's frame goes (scripts/web_perf_probe.gd)
+	LampBench.attach_if_asked(viewport) # ?lamps=N|blasts only: what a point light costs (lane lamps)
 	print_rich("[device class] %s (msaa_3d %d, pixel ratio cap %s)" % [NAMES[kind], MSAA[kind], "none" if current_cap == 0.0 else str(current_cap)])
 	return kind
 

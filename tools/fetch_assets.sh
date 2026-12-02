@@ -19,7 +19,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LIST="$ROOT/data/private_assets.txt"
 ASSETS_REPO="${ASSETS_REPO:-https://github.com/ToonFront/toon-front-assets.git}"
-ASSETS_SHA="${ASSETS_SHA:-37a57a032876e721d1daa7dce3c60029619e85fa}"   # the pinned commit of the asset repository: set it when that repository has its first commit
+ASSETS_SHA="${ASSETS_SHA:-f83d2a94caae7bb240197dd8758e33b972a7f621}"   # the pinned commit of the asset repository: set it when that repository has its first commit
 
 entries() { grep -v '^#' "$LIST" | grep -v '^[[:space:]]*$'; }
 

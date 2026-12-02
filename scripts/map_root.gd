@@ -90,6 +90,7 @@ func _tell_the_shaders() -> void:
 		ground_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if def.light:
 		def.light.apply(sun, get_node_or_null("WorldEnvironment") as WorldEnvironment, sea_material, ground)
+		Lanterns.light_map(self, def.light) # lane lamps: lantern lights when the preset is dim
 	var spots := {}
 	for flag in get_tree().get_nodes_in_group("capture_points"):
 		spots[(flag as CapturePoint).point_id] = Vector2((flag as Node3D).global_position.x, (flag as Node3D).global_position.z)

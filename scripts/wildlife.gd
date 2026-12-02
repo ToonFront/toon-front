@@ -40,6 +40,7 @@ var _time: float = 0.0
 func _ready() -> void:
 	if not enabled:
 		return
+	WorldGags.attach(self) # lane gags: the Cove's world gags at its gag spots (scripts/gags/world_gags.gd); off with the animals
 	_rng.seed = 4711
 	for kind: StringName in COUNTS:
 		var path := MODEL_PATH % [kind, kind]

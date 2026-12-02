@@ -57,6 +57,15 @@ func banner_text() -> String:
 	var banner := main_node.get_node_or_null("HUD/ArcBanner") as Label
 	return banner.text if banner and banner.visible else "(no banner)"
 
+## Lane finale: a wait only. The arc's rows come at the reveal, after the quiet beat (Finale); at once on a tree with
+## no finale; at most 8 s
+func to_rows() -> void:
+	for i in 480:
+		var line := row("ArcResultLine")
+		if line and line.is_visible_in_tree():
+			return
+		await frames(1)
+
 func row(node_name: String) -> Control:
 	return main_node.get_node_or_null("GameOverScreen/Panel/VBoxContainer/" + node_name) as Control
 
@@ -225,6 +234,7 @@ func _overtime_reprieve_and_results() -> void:
 	await frames(3)
 	check("overtime and the reprieve are once a match: red at 0 again ends it at once, blue wins", gm.is_game_over and gm.get("winner_is_blue") == true, "over %s" % gm.is_game_over)
 	await frames(3)
+	await to_rows()
 	var stay := row("PlayAgainButton") as Button
 	check("results: Stay is the first choice and holds the focus", stay != null and stay.text == "Stay" and stay.has_focus(), stay.text if stay else "")
 	var result := row("ArcResultLine") as Label
@@ -271,6 +281,7 @@ func _overtime_lost_by_leaving() -> void:
 	check("the last red unit leaves the zone: the overtime ends at once and blue wins", in_overtime and gm.is_game_over and gm.get("winner_is_blue") == true and av("end_reason", "") == "overtime_left_zone",
 		"overtime %s, over %s, %s" % [in_overtime, gm.is_game_over, av("end_reason", "")])
 	await frames(3)
+	await to_rows()
 	var result := row("ArcResultLine") as Label
 	check("the results line says it went to overtime", result != null and result.text.ends_with("(after overtime)"), result.text if result else "(none)")
 
@@ -320,6 +331,7 @@ func _time_cap() -> void:
 	check("the 15-minute cap ends the match: the ticket leader (red, 60 to 50) wins",
 		gm.is_game_over and gm.get("winner_is_blue") == false and gm.get("is_draw") == false and av("end_reason", "") == "time_cap", "over %s at %.1f s" % [gm.is_game_over, gm.match_time])
 	await frames(3)
+	await to_rows()
 	var result := row("ArcResultLine") as Label
 	check("the results line says the time cap ended it", result != null and result.text.contains("time cap"), result.text if result else "(none)")
 	await fresh(26)
@@ -328,6 +340,7 @@ func _time_cap() -> void:
 	gm.match_time = 899.0
 	await sim_seconds(1.5)
 	await frames(3)
+	await to_rows()
 	var title := main_node.get_node("GameOverScreen/Panel/VBoxContainer/TitleLabel") as Label
 	check("equal tickets at the cap: a draw, and the results say DRAW", gm.is_game_over and gm.get("is_draw") == true and title.text == "DRAW", title.text)
 
@@ -348,6 +361,10 @@ func _play_of_match_plays() -> void:
 	await frames(3)
 	await sim_seconds(1.8)
 	var watch := main_node.get_node("MatchReplay") as MatchReplay
+	for i in 600: # lane finale: a wait only: the replay starts after the finale's excuse (reveal + 4.5 s); at most 10 s more
+		if watch.active:
+			break
+		await frames(1)
 	var line: String = watch._line.text if watch._line else ""
 	check("the Play of the Match plays by itself after the end: %s's triple kill" % hero.character_name,
 		watch.active and int(watch.hero.get("id", -1)) == hero_id and watch.hero.get("reason") == "multi_kill", "active %s, %s" % [watch.active, watch.hero])

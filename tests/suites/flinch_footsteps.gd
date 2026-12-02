@@ -83,7 +83,9 @@ func run() -> void:
 	# the head: the top of the bent spine, where a flinch shows most
 	var head := skel.find_bone(mate.visual.skin.bone_prefix + "Head") if skinned else -1
 	if skinned:
-		skel.skeleton_updated.connect(func() -> void: _chest_world.append(skel.global_transform * skel.get_bone_global_pose(head).origin))
+		# lane fuse: in the model's frame. The juice lurch (JuiceLurch, its own suite) hops the whole model on a hit;
+		# this check is the flinch's bend, so the lurch's offset comes off the head
+		skel.skeleton_updated.connect(func() -> void: _chest_world.append(skel.global_transform * skel.get_bone_global_pose(head).origin - _lurch_world(mate)))
 	freeze_clip(mate)
 	await frames(4)
 	var chest_rest: Vector3 = _chest_world.back() if not _chest_world.is_empty() else Vector3.ZERO
@@ -444,3 +446,10 @@ func footsteps_checks() -> void:
 		files_ok = files_ok and list.size() >= 3 and list.size() <= 4 and unique.size() == list.size()
 	check("every surface has 3 to 4 sound variants of its own", files_ok)
 	check("the player's own steps are quieter than another unit's on the same ground", Footsteps.OWN_STEP_DB <= -3.0)
+
+## The juice lurch's offset of `unit`'s model in world space (zero without a lurch)
+func _lurch_world(unit: BaseCharacter) -> Vector3:
+	var lurch := unit.visual.get_node_or_null("JuiceLurch") if is_instance_valid(unit) and unit.visual else null
+	if lurch == null:
+		return Vector3.ZERO
+	return (unit.visual.get_parent() as Node3D).global_basis * (lurch.get("_offset") as Vector3)

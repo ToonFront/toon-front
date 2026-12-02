@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/hit_marker.gd" id="2_hitmarker"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/kill_feed.gd" id="5_feed"]
 [ext_resource type="Script" path="res://scripts/scoreboard.gd" id="6_board"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="7_vignette"]
+[ext_resource type="Script" path="res://scripts/calmhud/roster_heads.gd" id="8_roster"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("7_vignette")
@@ -76,14 +77,6 @@ offset_right = 270.0
 offset_bottom = 106.0
 grow_horizontal = 2
 
-[node name="Panel" type="Panel" parent="TopBanner"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
 [node name="HBoxContainer" type="HBoxContainer" parent="TopBanner"]
 layout_mode = 1
 anchors_preset = 10
@@ -99,43 +92,33 @@ alignment = 1
 [node name="BlueContainer" type="VBoxContainer" parent="TopBanner/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 0
-
-[node name="BlueTickets" type="Label" parent="TopBanner/HBoxContainer/BlueContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.75, 1, 1)
-theme_override_font_sizes/font_size = 22
-text = "150"
-horizontal_alignment = 1
+theme_override_constants/separation = -26
 
 [node name="ProgressBar" type="ProgressBar" parent="TopBanner/HBoxContainer/BlueContainer"]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_blue")
 max_value = 150.0
 value = 150.0
 show_percentage = false
 
-[node name="VSLabel" type="Label" parent="TopBanner/HBoxContainer"]
+[node name="BlueTickets" type="Label" parent="TopBanner/HBoxContainer/BlueContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "VS"
+theme_override_colors/font_color = Color(0.5, 0.75, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "150"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="RedContainer" type="VBoxContainer" parent="TopBanner/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 0
-
-[node name="RedTickets" type="Label" parent="TopBanner/HBoxContainer/RedContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.5, 0.45, 1)
-theme_override_font_sizes/font_size = 22
-text = "150"
-horizontal_alignment = 1
+theme_override_constants/separation = -26
 
 [node name="ProgressBar" type="ProgressBar" parent="TopBanner/HBoxContainer/RedContainer"]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_red")
 max_value = 150.0
@@ -143,14 +126,27 @@ value = 150.0
 fill_mode = 1
 show_percentage = false
 
+[node name="RedTickets" type="Label" parent="TopBanner/HBoxContainer/RedContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.5, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "150"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="BlueBleed" type="Label" parent="TopBanner"]
 layout_mode = 1
-offset_left = 18.0
-offset_top = 48.0
-offset_right = 150.0
-offset_bottom = 64.0
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 116.0
+offset_bottom = 26.0
 theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 11
+vertical_alignment = 1
 text = "bleeding"
 
 [node name="RedBleed" type="Label" parent="TopBanner"]
@@ -158,13 +154,16 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -150.0
-offset_top = 48.0
-offset_right = -18.0
-offset_bottom = 64.0
+offset_left = -116.0
+offset_top = 8.0
+offset_right = -24.0
+offset_bottom = 26.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 11
+vertical_alignment = 1
 text = "bleeding"
 horizontal_alignment = 2
 
@@ -211,6 +210,18 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 
+[node name="RosterHeads" type="Control" parent="TopBanner"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 64.0
+offset_right = -18.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("8_roster")
+
 [node name="ZoneStatus" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 5
@@ -223,14 +234,21 @@ offset_bottom = 186.0
 grow_horizontal = 2
 
 [node name="Label" type="Label" parent="ZoneStatus"]
+z_index = 1
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 12
+anchor_top = 1.0
 anchor_right = 1.0
-offset_bottom = 22.0
+anchor_bottom = 1.0
+offset_top = -26.0
 grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 0.9)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 14
 text = "Pier Outpost: capturing"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Bar" type="ProgressBar" parent="ZoneStatus"]
 layout_mode = 1
@@ -238,7 +256,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -10.0
+offset_top = -26.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/fill = SubResource("StyleBoxFlat_zone")
@@ -255,28 +273,36 @@ offset_right = 300.0
 offset_bottom = -24.0
 grow_vertical = 0
 
-[node name="HPLabel" type="Label" parent="BottomLeft"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 36.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 24
-text = "100 / 100 HP"
-
 [node name="HPBar" type="ProgressBar" parent="BottomLeft"]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -22.0
+offset_top = -34.0
 offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/fill = SubResource("StyleBoxFlat_health")
 value = 100.0
 show_percentage = false
+
+[node name="HPLabel" type="Label" parent="BottomLeft"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -34.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BottomRight" type="Control" parent="."]
 layout_mode = 3

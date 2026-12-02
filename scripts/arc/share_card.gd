@@ -83,7 +83,7 @@ var face: Texture2D = null
 
 ## The card's words and pictures for a Play of the Match (PlayOfMatch.choose), or {} for none:
 ## {title, who, bot, bot_tag, team, commander, commander_name, portrait, quip, deed, deed_words, headline, caption,
-##  gag, yelp, line_id, key_time, fallback}
+##  gag, yelp, line_id, key_time, fallback, award}
 static func spec(potm: Dictionary) -> Dictionary:
 	if potm.is_empty():
 		return {}
@@ -107,7 +107,9 @@ static func spec(potm: Dictionary) -> Dictionary:
 		# no line: the caption tells it ("X sends Y packing"); the title stands once, in the byline (main's LOOK fix 4)
 		"headline": quip if quip != "" else (caption if caption != "" else str(potm.get("title", ""))), "caption": caption,
 		"gag": str(potm.get("gag", "")), "yelp": str(potm.get("yelp", "")), "line_id": str(potm.get("line_id", "")) if quip != "" else "",
-		"key_time": float(potm.get("key_time", 0.0)), "fallback": quip == ""}
+		"key_time": float(potm.get("key_time", 0.0)), "fallback": quip == "",
+		# lane finale: the hero's award line from closed facts (kind id + count; Finale puts them on the pick)
+		"award": FinaleAwards.card_line(str(potm.get("award_kind", "")), int(potm.get("award_count", 0)), who, bot)}
 
 ## The line under the headline: "A double  -  Bright Raft 79", "Triple kill  -  Richter  [BOT]"
 static func byline(s: Dictionary) -> String:
@@ -839,9 +841,23 @@ func _build() -> void:
 	var long := str(s["headline"]).length() > 70
 	_label("Top", "%s  -  %s" % [GAME_NAME, PlayOfMatch.SCREEN_NAME.to_upper()], 24 if phone else 22, CREAM, b["top"], HORIZONTAL_ALIGNMENT_LEFT)
 	_label("Byline", byline(s), 30 if phone else 28, GOLD, b["byline"], centre)
+	var hb: Rect2 = b["headline"]
+	if award_fits(str(s.get("award", ""))): # lane finale (main's ruling 2): the hero's award, one line under the byline
+		var by: Rect2 = b["byline"]
+		_label("Award", str(s["award"]), AWARD_SIZE, CREAM, Rect2(by.position.x, by.end.y, by.size.x, AWARD_SIZE + 8), centre)
+		hb = Rect2(hb.position.x, hb.position.y + AWARD_SIZE + 8, hb.size.x, hb.size.y - AWARD_SIZE - 8)
 	_label("Headline", ("\"%s\"" % s["headline"]) if not s["fallback"] else str(s["headline"]),
-		(40 if long else 52) if phone else (32 if long else 40), CREAM, b["headline"], centre)
+		(40 if long else 52) if phone else (32 if long else 40), CREAM, hb, centre)
 	_label("Play", play_line(), 26 if phone else 22, GOLD, b["play"], centre)
+
+## Lane finale: the award line's font size; it shows only when it fits on one line in both layouts' byline width
+const AWARD_SIZE := 20
+
+func award_fits(text: String) -> bool:
+	if text == "":
+		return false
+	var w := get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, AWARD_SIZE).x + 8.0
+	return SIZES.keys().all(func(l: String) -> bool: return w <= (boxes_of(l, Vector2(SIZES[l]))["byline"] as Rect2).size.x)
 
 ## The smallest headline size: a longer quip than fits at this size is cut with an ellipsis
 const HEADLINE_MIN := 22

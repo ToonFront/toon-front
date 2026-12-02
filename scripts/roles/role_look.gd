@@ -10,8 +10,6 @@ extends RefCounted
 # A skin without role_bodies (the robot fallback) is never touched.
 
 const META_FACTION := &"role_look_faction"
-## The look CharacterVisual._dress gives the faction body (the rim; the rest comes from the skin)
-const RIM: float = 0.6
 
 ## path -> [Mesh, Skin] of a role body, loaded once
 static var _bodies := {}
@@ -39,7 +37,7 @@ static func wear(unit: BaseCharacter, role_id: StringName) -> void:
 	mi.skin = want[1]
 	# set_mesh keeps the old surface override (the faction texture): clear it, then make the toon material from the
 	# new mesh's own material, as CharacterVisual._dress does. The team outline (material_overlay) stays.
-	var look := {"rim": RIM, "boost": visual.skin.albedo_boost, "gamma": visual.skin.albedo_gamma, "fill": visual.skin.shade_fill}
+	var look := visual.skin.unit_look()
 	for surface in mi.mesh.get_surface_count():
 		mi.set_surface_override_material(surface, null)
 		var source := mi.mesh.surface_get_material(surface) as BaseMaterial3D

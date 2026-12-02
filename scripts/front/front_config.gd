@@ -67,7 +67,13 @@ static var device_override: Dictionary = {}
 ## A phone (DeviceClass android or ios) plays online from its first PLAY, before the beginner room (lane phonenet,
 ## 2026-11-26): offline, the phone runs every bot itself (feature mobile measured 217 ms p95 / 6.6 fps offline against
 ## 127 ms / 10 fps online). A new player still queues at the bottom tier (RoomQueue.door_options).
+## Gate (2026-11-27): the deploy keeps today's live phone behaviour, so "phones online on first PLAY" is OFF
+## until he says otherwise. The suite phone_online turns it on for its own checks and back off at the end.
+static var phones_online := false
+
 static func phone_plays_online() -> bool:
+	if not phones_online:
+		return false
 	var kind := DeviceClass.classify(device_override if not device_override.is_empty() else DeviceClass.read_device())
 	return kind == DeviceClass.Kind.ANDROID or kind == DeviceClass.Kind.IOS
 

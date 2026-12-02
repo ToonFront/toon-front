@@ -4,12 +4,11 @@ extends Node
 # rules hold only while the unit's own camera is the current one: a killcam, replay or cinema camera makes its own
 # camera current, so every other view (and every other player) keeps the full look. Hit boxes, the shot line and the
 # server never see any of it: the prop is a visual child of a bone, and the cull is one bit of the own camera's mask.
-#   - PROP: the role prop (boarder ring and pole, cook pot, sapper shovel, lookout flag) is carried lower and leaned away
-#     from the crosshair, about its spine mount, so no prop is the tallest thing next to the crosshair (target zone).
-#     A pole or a shovel leaned flat reads as a broken rig (LOOK sheet, 2026-11-24): UPRIGHT_PROPS are re-mounted
-#     spine-down instead (rolled UP_DEG about UP_PIVOT on the back: the tall end by the hip, nothing above the shoulders).
-#   - LENS: only where framing cannot keep the own unit off the crosshair (the gun tip; the body and the role prop while
-#     the unit crouches, rolls, mantles or is in the air: in the other states the carry keeps the prop clear) the own meshes thin out round the crosshair (shaders/own_dither.
+#   - PROP: the role prop (boarder ring and pole, cook pot, sapper shovel, lookout flag) is not drawn (W2, 2026-11-29:
+#     the flag and the shovel were carried upside down). Its meshes sit on PROP_LAYER, which only the own camera drops, so
+#     every other view (another player, the killcam, the replay) still draws the prop.
+#   - LENS: only where framing cannot keep the own unit off the crosshair (the gun tip; the body while
+#     the unit crouches, rolls, mantles or is in the air) the own meshes thin out round the crosshair (shaders/own_dither.
 #     gdshaderinc: nothing kept inside the aim ring, all from 12 % of the screen height), so a target behind them shows.
 #     In stand, run, strafe, ADS, fire and reload the framing alone keeps the body clear: its lens is 0 there. The own
 #     meshes get their own copy of each toon material and outline (ToonKit's are shared with every other unit).
@@ -17,38 +16,6 @@ extends Node
 #     own camera stops drawing the own unit; it draws it again above SHOW_ARM_M (the usual third-person rule).
 # CameraRig adds one of these to itself in _ready (only the local player has a CameraRig).
 
-## The prop's carry in the own view, in the body frame of RoleWear (a 1.8 m body, feet at the origin)
-const PROP_PIVOT := Vector3(0.0, 1.3, 0.0)
-const PROP_LEAN_DEG: float = 70.0 # sweep 4 (c2): stand prop zone 14.7 -> 0.2 %, ads 32.5 -> 0.0 %, no prop px above the line
-const PROP_DROP_M: float = 0.3
-const PROP_SCALE: float = 1.0
-const UPRIGHT_PROPS: Array[String] = ["lookout", "sapper"]
-## Upright sweep (.runs/up_*.log, hip+ADS / crouch, both factions): kept pose prop zone 9.4-11.4 %, prop px above the
-## crosshair line 1343-1662; spine-down 180 deg at 1.3 m: prop zone 0.0 %, none above (drop 0.9 m: 0.4-1.4 %, pa 0-48;
-## tilted 160/200 deg: the shovel handle leans into the zone, 0.4-0.7 %). Look: .runs/look/up_abc_plain.png.
-const UP_DEG: float = 180.0
-const UP_PIVOT_M: float = 1.3
-## Item 3 (feature ownview2, 2026-11-25): in strafe the stub above the pivot rose over the crosshair line (lookout 1-20 px,
-## sapper 21-46 px on R0/L0), and the lookout's cloth hung 0.015-0.040 m above the feet (main's rule: >= 0.15 m). A drop
-## alone clears the line but puts the cloth on the floor; more tilt lifts the cloth but the sapper's stub rises (p13).
-## Scaled about the pivot, the stub comes down and the hanging end comes up: 0.7 and a 0.1 m drop clear the line on
-## every steady state and keep every prop >= 0.257 m off the floor (p14_b; 0.8: smuggler lookout 0.138 m).
-const UP_DROP_M: float = 0.1
-const UP_SCALE: float = 0.7
-## Per prop (scene file prefix): the spine-down roll stops this far short of up_deg, so the tall end swings toward the
-## far-side hip, away from the camera side (2026-11-25: the lookout's cloth clears the floor by >= 0.15 m; pole
-## y 0.98-2.62 in the body frame, its top 1.32 m above the pivot: ~30 deg lifts the end ~0.17 m). up_tilt_scale -1 flips it.
-const UP_TILT_DEG := {"lookout": 30.0}
-var up_tilt_scale: float = 1.0
-## Looking up, the camera sits low behind the back: what is carried on the back at shoulder height rises above the
-## crosshair line (the steady zone at the up cameras was the sapper's keg and the lookout's pole). The upright carry
-## drops by this much more at PITCH_DROP_AT_DEG up (linear from level, none looking down). Upright props only: on the
-## flat carry (the cook's pot, the boarder's ring) it pushed the pitch-up floor case's screen over 14 % (cook 13.1 ->
-## 15.0-15.6 %, feature ownview2 r2) and those props were clear of the up-camera zone without it.
-const PITCH_DROP_AT_DEG: float = 30.0
-var pitch_drop_m: float = 0.2
-var _up: float = 0.0
-var _tilt: float = 0.0
 ## The share of own pixels kept inside the target zone and the aim ring (one pixel of the 4x4 dither)
 ## Crouched, framing cannot clear the body (solid zone 17.5 % at the crouch framing, .runs/cr15_*.log; every pull-back
 ## inside origin 1.05 m leaves >= 6 % or puts the body in the aim ring): the body takes the lens while crouched, out to
@@ -70,13 +37,14 @@ const GUN_LENS_OUT: float = 0.50
 ## Ldown 2.1 % at 19.5:9, the gun's outline allowance at the down cams).
 const GUN_OUTLINE_FLOOR: float = 0.5
 const LENS_BLEND_S: float = 0.15 # the body's lens fades in and out over this, so a hop is not a pop
-const LEAN_SPEED: float = 6.0 # per second: a shoulder swap (R3) rolls the prop over in about 0.3 s
 ## The short-arm cull: arm lengths in metres (hysteresis, so a pitch at the edge does not flicker)
 const HIDE_ARM_M: float = 1.7 # pitch-up floor case: the arm bottoms at 1.58 m (screen 15-18 %); a wall 1.5 m behind a crouch: arm 1.30
 const SHOW_ARM_M: float = 1.9
 ## The only render layer the own meshes are on while the own camera drops it (every other camera keeps the default mask,
 ## so it still draws them: the shadow stays too, lights keep their own mask)
 const OWN_LAYER: int = 1 << 19
+## The own role prop's only render layer: the own camera never draws it (1 << 18 is ShareCard's, 1 << 19 OWN_LAYER)
+const PROP_LAYER: int = 1 << 17
 ## The gun's meshes dither too (main, 22:18 2026-11-24): the drawn weapon is own pixels in the target zone and the ring
 const GUN_PATH: String = "WeaponHolder"
 ## The own copies draw with a variant of the toon and outline shaders that holds the dither, built once from their code
@@ -101,19 +69,8 @@ const FRAGMENT: String = "void fragment() {"
 static var _own_shaders := {}
 
 var rig: CameraRig
-var lean_deg: float = PROP_LEAN_DEG
-var drop_m: float = PROP_DROP_M
-var prop_scale: float = PROP_SCALE
-var up_deg: float = UP_DEG
-var up_pivot_m: float = UP_PIVOT_M
-var up_drop_m: float = UP_DROP_M
-var up_scale: float = UP_SCALE
 var _prop: Node3D = null
-var _rest := Transform3D()
-var _lean: float = 0.0
 var _hidden: bool = false
-var _scan: int = 0
-var _upright: bool = false
 var _dither: Array[ShaderMaterial] = [] # the own copies and the own outlines
 var _dither_group: Array[StringName] = [] # per copy: &"body", &"prop" or &"gun"
 var _dither_set := PackedFloat32Array() # per copy: own_lens last written
@@ -136,47 +93,21 @@ func _process(delta: float) -> void:
 	if rig == null or rig.camera == null:
 		return
 	var own := rig.camera.is_current()
-	_carry_prop(own, delta)
+	_drop_prop()
 	_cull_short_arm(own)
 	_dither_own(own, delta)
 
-func _carry_prop(own: bool, delta: float) -> void:
-	if _prop == null or not is_instance_valid(_prop) or not _prop.is_inside_tree():
-		_prop = null
-		_scan -= 1
-		if _scan > 0:
-			return
-		_scan = 15 # a re-dress replaces the prop; look for the new one a few times a second, never every frame
-		var unit := rig.get_parent()
-		var found := unit.find_children(RoleWear.NODE_NAME, "Node3D", true, false) if unit else []
-		if found.is_empty():
-			return
-		_prop = found[0] as Node3D
-		_rest = _prop.transform
-		_lean = 0.0
-		var file := _prop.scene_file_path.get_file()
-		_upright = UPRIGHT_PROPS.any(func(p: String) -> bool: return file.begins_with(p))
-		_tilt = 0.0
-		for k in UP_TILT_DEG:
-			_tilt = UP_TILT_DEG[k] if file.begins_with(k) else _tilt
-	_lean = move_toward(_lean, rig.shoulder_side if own else 0.0, LEAN_SPEED * delta)
-	_up = clampf(rig.rotation.x / deg_to_rad(PITCH_DROP_AT_DEG), 0.0, 1.0)
-	_prop.transform = _rest * (carry_upright(_lean) if _upright else carry(_lean))
-
-## The own-view carry for a lean of `l` (1: over the right shoulder, -1: the left, 0: the full look): the top rolls
-## toward the body's side of the screen (away from the crosshair), the prop drops and shrinks about its mount.
-func carry(l: float) -> Transform3D:
-	var k := absf(l)
-	var s := lerpf(1.0, prop_scale, k)
-	var roll := Basis(Vector3.BACK, deg_to_rad(lean_deg) * l).scaled(Vector3.ONE * s)
-	return Transform3D(Basis.IDENTITY, PROP_PIVOT + Vector3(0.0, -drop_m * k, 0.0)) * Transform3D(roll, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -PROP_PIVOT)
-
-## The own-view carry of an upright prop: rolled up_deg * l about its spine pivot (180: hung spine-down) and scaled
-## about it, then dropped.
-func carry_upright(l: float) -> Transform3D:
-	var pivot := Vector3(0.0, up_pivot_m, 0.0)
-	var roll := Basis(Vector3.BACK, deg_to_rad(up_deg - _tilt * up_tilt_scale) * l).scaled(Vector3.ONE * lerpf(1.0, up_scale, absf(l)))
-	return Transform3D(Basis.IDENTITY, pivot + Vector3(0.0, -(up_drop_m + pitch_drop_m * _up) * absf(l), 0.0)) * Transform3D(roll, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -pivot)
+## The own camera drops the role prop: a re-dress brings a new one, caught in the frame it is worn (RolePropGuard's group).
+func _drop_prop() -> void:
+	if _prop != null and is_instance_valid(_prop) and _prop.is_inside_tree():
+		return
+	_prop = null
+	for node in get_tree().get_nodes_in_group(RoleWear.Guard.GROUP):
+		if rig.get_parent().is_ancestor_of(node):
+			_prop = node as Node3D
+			for mi in _prop.find_children("*", "GeometryInstance3D", true, false):
+				(mi as GeometryInstance3D).layers = PROP_LAYER
+			rig.camera.cull_mask &= ~PROP_LAYER
 
 func _cull_short_arm(own: bool) -> void:
 	var arm := rig.spring_arm.get_hit_length()
@@ -209,7 +140,7 @@ func _dither_own(own: bool, delta: float) -> void:
 	var tool_want := 1.0 if on and unit != null and tool_needs_lens(unit) else 0.0
 	tool_lens = move_toward(tool_lens, tool_want, delta / LENS_BLEND_S) if on else 0.0
 	var near := maxf(body_lens, tool_lens)
-	var want := {&"body": near, &"prop": near, &"gun": 1.0 if on else 0.0} # the carry keeps the prop clear
+	var want := {&"body": near, &"prop": near, &"gun": 1.0 if on else 0.0}
 	var want_arm := rig.spring_arm.spring_length # the arm with nothing behind (it eases with the crouch and the aim)
 	var pressed := clampf((want_arm - rig.spring_arm.get_hit_length()) / maxf(0.1, want_arm - SHOW_ARM_M), 0.0, 1.0)
 	var out := lerpf(LENS_OUT, lerpf(crouch_lens_out, wall_lens_out, pressed), smoothstep(0.0, 1.0, rig._crouch)) if on else LENS_OUT
@@ -239,9 +170,9 @@ func _dither_own(own: bool, delta: float) -> void:
 static func body_needs_lens(unit: BaseCharacter) -> bool:
 	return unit.crouching or not unit.is_on_floor() or Moves.of(unit) != null and (Moves.of(unit).is_rolling() or Moves.of(unit).is_mantling())
 
-## The role tool (feature ownview2, 2026-11-25): the tool clip takes the prop off the back into the hands and swings it
-## and the arms across the aim (the cook's pot at the crosshair: ring 0.44 %, the boarder's hook at Rup: 2.69 %), where
-## no carry reaches it. Like a move, the body and the prop take the lens while the clip plays.
+## The role tool (feature ownview2, 2026-11-25): the tool clip swings
+## the arms across the aim (the cook's pot at the crosshair: ring 0.44 %, the boarder's hook at Rup: 2.69 %), where
+## no framing reaches it. Like a move, the body takes the lens while the clip plays.
 static func tool_needs_lens(unit: BaseCharacter) -> bool:
 	var state = unit.get_node_or_null("RoleState") # RoleState.NODE_NAME; untyped: Roles here closes a load cycle (player_scene)
 	var clip: StringName = state.role.tool_clip if state and state.role else &""

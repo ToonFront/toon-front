@@ -7,7 +7,8 @@
 collision_mask = 0
 script = ExtResource("1_piece")
 paint = 0.25
-texture_soften = 0.35
+texture_soften = 0.1
+shade_fill = 0.12
 texture_saturation = 0.9
 texture_gamma = 0.9
 palette_glow = 0.0

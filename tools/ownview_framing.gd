@@ -7,7 +7,7 @@ extends "res://tests/lib/test_case.gd"
 #     cands='base:0.65,0,3,0.48,0.04,2.1;high:0.45,0.3,3,0.5,0.3,2.1' faction=marine roles=cook,boarder states=stand,ads cams=R0,L0
 #
 # A candidate is name:shoulder_x,shoulder_y,arm,ads_shoulder_x,ads_shoulder_y,ads_arm[,crouch_dx,crouch_dy[,lean_deg,
-# drop_m,prop_scale[,up_deg,up_pivot_m,up_drop_m[,crouch_dz[,crouch_lens_out]]]]] (OwnView's prop carry; the last three: upright props).
+# drop_m,prop_scale[,up_deg,up_pivot_m,up_drop_m[,crouch_dz[,crouch_lens_out]]]]] (OwnView's prop carry; the last three: upright props; OwnView dropped its upright carry and UP_* constants, so they default to 0).
 # origin_shake = the farthest honest ray start with full shake, every pitch (States.honest_origin); body share/rows =
 # the stand body on R0/L0 (the body floor). One FRAME line per candidate x
 # body x state: the worst over the cameras and the three screens.
@@ -32,8 +32,8 @@ func run() -> void:
 		st.framing = {"shoulder": Vector3(v[0], v[1], 0.0), "arm_length": v[2], "ads_shoulder": Vector3(v[3], v[4], 0.0), "ads_arm_length": v[5],
 			"crouch_shoulder": Vector3(v[6], v[7], v[14] if v.size() >= 15 else 0.0) if v.size() >= 8 else Vector3.ZERO,
 			"own_lean_deg": v[8] if v.size() >= 11 else 0.0, "own_drop_m": v[9] if v.size() >= 11 else 0.0, "own_prop_scale": v[10] if v.size() >= 11 else 1.0,
-			"own_up_deg": v[11] if v.size() >= 14 else OwnView.UP_DEG, "own_up_pivot_m": v[12] if v.size() >= 14 else OwnView.UP_PIVOT_M,
-			"own_up_drop_m": v[13] if v.size() >= 14 else OwnView.UP_DROP_M,
+			"own_up_deg": v[11] if v.size() >= 14 else 0.0, "own_up_pivot_m": v[12] if v.size() >= 14 else 0.0,
+			"own_up_drop_m": v[13] if v.size() >= 14 else 0.0,
 			"own_crouch_lens_out": v[15] if v.size() >= 16 else OwnView.CROUCH_LENS_OUT}
 		for k in st.framing:
 			if not str(k).begins_with("own_"):

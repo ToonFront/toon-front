@@ -20,6 +20,10 @@ extends Resource
 @export var albedo_gamma: float = 1.0
 ## Share of the model's colour that shows even in full shade, so a unit in shadow does not sink to black
 @export var shade_fill: float = 0.0
+## How soft the edge between the lit and the shaded band is (toon_light.gdshaderinc's band_soft)
+@export var band_soft: float = 0.05
+## The share of the model's own normal map strength it wears (a 12,000-triangle body shows the map's noise at the edge)
+@export var normal_share: float = 1.0
 
 @export_group("Proportions (fractions of the model's measured height)")
 @export var head_center: float = 0.9
@@ -49,6 +53,10 @@ extends Resource
 @export var weapon_models: Dictionary = {}
 ## A role's own body, by role id (&"boarder": the path of a GLB rigged on this skin's skeleton); RoleLook swaps it in
 @export var role_bodies: Dictionary = {}
+
+## The look ToonKit gives every model this skin wears: its own body, a role's, a cutscene's
+func unit_look() -> Dictionary:
+	return {"rim": 0.6, "boost": albedo_boost, "gamma": albedo_gamma, "fill": shade_fill, "band": band_soft, "normal": normal_share}
 
 func exists() -> bool:
 	return model_path != "" and ResourceLoader.exists(model_path)

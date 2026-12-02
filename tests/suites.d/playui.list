@@ -1,0 +1,4 @@
+# lane playui: death screen, crosshair, role change in the spawn (play-test 1)
+playui_death|400
+playui_crosshair|300
+playui_camp|360

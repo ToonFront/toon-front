@@ -106,7 +106,7 @@ func on_shot(shooter: BaseCharacter, from: Vector3, to: Vector3, normal: Vector3
 	if now - _last_sound_ms >= SOUND_GAP_MS:
 		_last_sound_ms = now
 		_voice.global_position = to
-		var playback := _voice.get_stream_playback() as AudioStreamPlaybackPolyphonic
+		var playback := FxKit.voice(_voice)
 		if playback:
 			playback.play_stream(SFX_THUD, 0.0, THUD_DB, THUD_PITCH)
 	return true

@@ -246,7 +246,7 @@ func _offline() -> void:
 	check("badge: the kill feed marks a human victim (%s) and not the bot that dropped it" % str(second.get("victim_badge", "<no such field>")),
 		str(second.get("victim_badge", "")) != "" and str(second.get("killer_badge", "")) == "" and second.killer_tag == BotTag.TEXT)
 	var texts: Array = KillFeed.row_parts(first).map(func(part: Array) -> String: return part[0])
-	check("badge: the feed's text is as before (name, verb, name, BOT): %s" % str(texts), texts == [pick, "  dropped  ", foe.character_name, " " + BotTag.TEXT])
+	check("badge: the feed's text is as before (name, verb, name, BOT): %s" % str(texts), texts.size() == 4 and texts[0] == pick and JuiceVerbs.verbs_for(me, false).has(str(texts[1]).strip_edges()) and texts[2] == foe.character_name and texts[3] == " " + BotTag.TEXT) # lane juice: a joke verb from the killer's own list
 	# the badge itself: a drawn mark, the same for a name every time, not the same for everyone
 	var badge: Script = load("res://scripts/front/crew_badge.gd") if ResourceLoader.exists("res://scripts/front/crew_badge.gd") else null
 	if check("badge: the crew badge is a drawn mark (scripts/front/crew_badge.gd)", badge != null and _has_static(badge, "style") and _has_static(badge, "draw")):

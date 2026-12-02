@@ -15,6 +15,13 @@ const ANNOUNCE_SECONDS: float = 3.5
 ## The opening line names the map being played (MapRegistry), then says what to do
 static func intro_text() -> String:
 	return "%s  -  hold the flags, drain their tickets" % MapRegistry.active().display_name.to_upper()
+## The HUD's one type family (lane calmhud): every Control the HUD holds, and every one added to it later, draws with it
+const HUD_THEME: Theme = preload("res://data/ui/hud_theme.tres")
+## Lane fuse: the score sheet and the kill feed set callsigns, and Comfortaa is wide: the same face 1 px tighter a
+## glyph, so the widest callsign keeps 14 px on the sheet and a two-callsign feed row stays right of the top banner
+const NAMES_THEME: Theme = preload("res://data/ui/hud_names_theme.tres")
+## The weapon's name shows on need: at a switch or a spawn, then it fades (lane calmhud: fewer elements in a fight)
+const WEAPON_NAME_SECONDS: float = 2.5
 const LOW_HP_SHARE: float = 0.35 # the screen edge starts to redden below this share of health
 const TEAM_NAMES := {CapturePoint.OwnerTeam.BLUE: "Marines", CapturePoint.OwnerTeam.RED: "Smugglers"}
 
@@ -58,6 +65,8 @@ var event_player := AudioStreamPlayer.new()
 ## The damage-direction arc and the kill marker (GAME_DESIGN 7.3), made in code
 var damage_arc := DamageArc.new()
 var kill_marker := KillMarker.new()
+var death := DeathLayout.new(self) # lane playui: the death screen's one layout
+var juice := JuiceLayer.new() # lane juice: hit numbers, blast flash, streak banner, death card
 
 var _player: Player = null
 var _match: GameManager = null
@@ -68,6 +77,9 @@ func _ready() -> void:
 	# The HUD is display-only: never swallow mouse clicks meant for the game
 	for node in find_children("*", "Control", true, false):
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for node in get_children():
+		_themed(node)
+	child_entered_tree.connect(_themed)
 	tick_player.stream = SFX_HIT_TICK
 	tick_player.volume_db = -8.0
 	ping_player.stream = SFX_HIT_PING
@@ -78,6 +90,9 @@ func _ready() -> void:
 		add_child(player)
 	add_child(damage_arc)
 	add_child(kill_marker)
+	add_child(juice)
+	add_child(death)
+	juice.death = death
 	bandage_cd_bar.max_value = BaseCharacter.BANDAGE_COOLDOWN
 	blazing_cd_bar.max_value = BaseCharacter.BLAZING_COOLDOWN
 	update_abilities(0.0, 0.0)
@@ -102,6 +117,7 @@ func bind_match(game_manager: GameManager) -> void:
 	game_manager.tickets_updated.connect(update_tickets)
 	game_manager.bleed_rates_updated.connect(update_bleed)
 	game_manager.unit_killed.connect(_on_unit_killed)
+	juice.bind_match(game_manager)
 	game_manager.unit_respawned.connect(_on_unit_respawned)
 	game_manager.player_spawned.connect(bind_player)
 	for node in get_tree().get_nodes_in_group("capture_points"):
@@ -115,7 +131,9 @@ func bind_match(game_manager: GameManager) -> void:
 ## The unit whose health, weapon and abilities are on screen
 func bind_player(player: Player) -> void:
 	_player = player
+	$TopBanner/RosterHeads.set_player(player) # roster heads: the own head gets a rim (lane calmhud)
 	damage_arc.bind_player(player)
+	juice.bind_player(player)
 	player.enemy_hit.connect(show_hit_marker)
 	player.health_component.health_changed.connect(update_hp)
 	player.weapon_switched.connect(func(_weapon_name: String) -> void: _show_current_weapon())
@@ -124,6 +142,7 @@ func bind_player(player: Player) -> void:
 		weapon.reload_started.connect(_show_current_weapon)
 		weapon.reload_finished.connect(_show_current_weapon)
 	update_hp(player.health_component.current_hp, player.health_component.max_hp)
+	weapon_label.set_meta(&"calmhud_last", "") # a new life shows the weapon's name again
 	_show_current_weapon()
 
 func _on_ammo_changed(_current: int, _max_mag: int, weapon: WeaponBase) -> void:
@@ -159,13 +178,19 @@ func update_bleed(blue_interval: float, red_interval: float) -> void:
 func update_hp(current: float, max_hp: float) -> void:
 	hp_bar.max_value = max_hp
 	hp_bar.value = current
-	hp_label.text = "%d / %d HP" % [int(current), int(max_hp)]
+	hp_label.text = "%d / %d" % [int(current), int(max_hp)] # drawn on the green bar: the bar says what it is
 	var share := current / maxf(1.0, max_hp)
 	_set_vignette(clampf(1.0 - share / LOW_HP_SHARE, 0.0, 1.0) if current > 0.0 else 0.0)
 
 func update_ammo(current: int, max_mag: int, weapon_name: String) -> void:
 	ammo_label.text = "%d / %d" % [current, max_mag]
 	weapon_label.text = weapon_name
+	OnNeed.on_change(weapon_label, weapon_name, WEAPON_NAME_SECONDS)
+
+## Gives a Control the HUD's theme (a CanvasLayer passes no theme down, so each top Control gets it)
+func _themed(node: Node) -> void:
+	if node is Control and (node as Control).theme == null:
+		(node as Control).theme = NAMES_THEME if (node is Scoreboard or node is KillFeed) else HUD_THEME
 
 func update_abilities(bandage_cd: float, blazing_cd: float) -> void:
 	bandage_cd_bar.value = clampf(BaseCharacter.BANDAGE_COOLDOWN - bandage_cd, 0.0, BaseCharacter.BANDAGE_COOLDOWN)
@@ -245,9 +270,11 @@ func _process(_delta: float) -> void:
 	if _player.current_weapon:
 		crosshair.show_spread(_player.current_weapon.get_current_spread_angle() * _player.current_spread_scale(), _player.camera.fov)
 	ArmsRangeCue.follow(crosshair, _player) # D20 out-of-range cue (feature arms)
+	crosshair.frame_enemy(null if dead else _player) # the ticks frame a far enemy, never draw on it (lane calmhud)
 	respawn_label.visible = dead and _match != null
 	if respawn_label.visible:
-		respawn_label.text = "Down. Back in the fight in %.0f" % ceilf(_match.respawn_time_left(_player))
+		var left := _match.respawn_time_left(_player)
+		respawn_label.text = "Down. Back at the next break or revive" if not is_finite(left) else "Down. Back in the fight in %d" % maxi(0, ceili(left))
 	_show_zone()
 
 # Inside a capture zone the player sees whose it is becoming and how far along it is
@@ -276,6 +303,6 @@ func _set_vignette(strength: float) -> void:
 # (a Main the web build's guard drops, scripts/front/match_loader.gd), it goes with this one instead of leaking
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for held: Variant in [tick_player, ping_player, event_player, damage_arc, kill_marker]:
+		for held: Variant in [tick_player, ping_player, event_player, damage_arc, kill_marker, juice, death]:
 			if is_instance_valid(held) and (held as Node).get_parent() == null:
 				(held as Node).free()

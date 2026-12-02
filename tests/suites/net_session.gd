@@ -69,9 +69,13 @@ func run() -> void:
 	var ann2 := start_client(port, ["name=Ann", "pilot=walk", "team=blue", "pilot_seed=3"], "ann_again")
 	var again := await wait_for(server, func(r: Dictionary) -> bool: return r.get("event") == "seated" and r.get("name") == "Ann" and r.get("peer") != ann_seat.get("peer"), 60.0)
 	check("Ann rejoins and takes over a blue bot again (%s)" % again.get("bot", "?"), again.get("team", -1) == 0)
-	await wall_wait(6.0)
-	var a2 := last_stats(ann2)
-	check("the rejoined client plays: snapshots in, its commands confirmed", a2.get("snaps", 0) > 60 and a2.get("acked", 0) > 200)
+	# 6 s of play on the client's own clock from its first confirmed command: the time before it (a cold process start,
+	# a map load and the seat's body placed, 3 to 16 s on a busy runner) is the machine's, not the rejoin's. A rejoin
+	# that never plays still fails (nothing confirmed within 30 s).
+	var first := await wait_for(ann2, func(r: Dictionary) -> bool: return r.get("event") == "stats" and r.get("acked", 0) > 0, 30.0)
+	var a2 := await wait_for(ann2, func(r: Dictionary) -> bool: return r.get("event") == "stats" and first.has("ms") and r.ms >= first.ms + 6000, 30.0) if first.has("ms") else {}
+	check("the rejoined client plays: snapshots in, its commands confirmed (6 s from its first confirmed command: %d snapshots, %d confirmed)" % [a2.get("snaps", 0), a2.get("acked", 0)],
+		a2.get("snaps", 0) > 60 and a2.get("acked", 0) > 200)
 
 	# a polite goodbye: Bob's client leaves on its own timer and says BYE
 	var bob_left := await wait_for(server, func(r: Dictionary) -> bool: return r.get("event") == "left" and r.get("seat") == bob_seat.get("seat"), 30.0)

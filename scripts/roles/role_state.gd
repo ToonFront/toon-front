@@ -30,6 +30,10 @@ var auto_pick: bool = false
 var bot_think: float = 0.0
 ## A bot's next look at its gadget and big moment (RoleBot._kit), on the same clock
 var kit_think: float = 0.0
+## Seconds until the next role change in the camp (RoleCamp)
+var respec_wait: float = 0.0
+## Server: this seat's role changed in the camp, tell every client now (RoleNet.server_events)
+var announce: bool = false
 
 # ---- feature kits: the gadget (E) and the big moment (Q) ----
 var gadget_cooldown: float = 0.0
@@ -56,7 +60,9 @@ func _ready() -> void:
 	unit.health_component.died.connect(func(_killer: Node) -> void:
 		pull = null
 		barge = null)
-	tool_used.connect(func(id: StringName) -> void: ToolClips.play_for(unit, id)) # feature install: the tool's body clip
+	tool_used.connect(func(id: StringName) -> void: ToolClips.used(unit, id)) # feature install, kitfeel: the gesture and the cue
+	gadget_used.connect(func(_id: StringName) -> void: ToolClips.used(unit, role.id, ToolClips.Slot.GADGET))
+	moment_used.connect(func(_id: StringName) -> void: ToolClips.used(unit, role.id, ToolClips.Slot.MOMENT))
 
 func set_role(def: RoleDef) -> void:
 	if unit == null:
@@ -88,6 +94,7 @@ func use_tool(origin: Vector3, direction: Vector3) -> bool:
 	return true
 
 func _physics_process(delta: float) -> void:
+	respec_wait = maxf(0.0, respec_wait - delta)
 	if unit.health_component.is_dead:
 		return
 	tool_cooldown = maxf(0.0, tool_cooldown - delta)
@@ -141,7 +148,9 @@ func _on_respawned() -> void:
 	knock_left = 0.0
 	party_left = 0.0
 	pepper_left = 0.0
-	if auto_pick:
+	# play-test 2 (a): only a bot picks for itself. A seat a human took online keeps the bot's flag until the human
+	# picks (RoleNet.on_pick), and was moved to the "missing" role at every respawn; a human keeps the role it played.
+	if auto_pick and BotTag.is_bot(unit):
 		next_role = RolePicker.pick(unit, unit.get_tree().get_nodes_in_group("characters"))
 	if next_role and next_role != role:
 		set_role(next_role)
