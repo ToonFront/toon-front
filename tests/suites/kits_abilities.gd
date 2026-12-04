@@ -51,7 +51,7 @@ func run() -> void:
 	await pepper()
 	await keg()
 	await barrel()
-	await bell()
+	# lane deadeye (2026-12-02): the Signal Bell is retired (the Lookout's E is Slip Away, suite `deadeye` (k)); its two cases went: await bell()
 	await flare()
 	if do_fx:
 		var lines: Array = []
@@ -249,21 +249,23 @@ func party() -> void:
 	var st := await fresh(&"boarder")
 	stand(p, STRIP)
 	stand(mate, STRIP + EAST * 5.0)
-	stand(mate2, STRIP + EAST * 12.0)
+	stand(mate2, STRIP + EAST * 19.0)
 	await frames(4)
 	var base_rate := Roles.capture_scale([p])
 	var mate_base := Roles.capture_scale([mate])
 	st.use_moment(RoleTools.eye(p), EAST)
-	await frames(3)
+	await sim_seconds(1.0) # lane moments: the call, then the 0.8 s wind-up
 	fx_on(mate, &"party")
 	var ms := Roles.state(mate)
 	var m2 := Roles.state(mate2)
 	var rate := Roles.capture_scale([p])
 	var mate_rate := Roles.capture_scale([mate])
 	if do_numbers:
-		check("party: 8 s for the Boarder and mates within 8 m (not one at 12 m): capture x2, move +15 %",
-			absf(st.party_left - 8.0) < 0.1 and absf(ms.party_left - 8.0) < 0.1 and m2.party_left == 0.0 and absf(rate / base_rate - 2.0) < 0.001 and absf(mate_rate - 2.0 * mate_base) < 0.001
-			and absf(p.kit_move_scale - 1.15) < 0.001 and absf(mate.kit_move_scale - 1.15) < 0.001 and mate2.kit_move_scale == 1.0,
+		# lane moments (main's ruling M-5, the design owner's picks p1 p2): the pins moved 8 m -> 15 m, capture x2 -> x1.5, move 1.15 -> 1.25
+		check("party: the Boarder and mates within 15 m (not one at 19 m), 0.8 s after the call: capture x1.5, move +25 %; the constants: 15 m, 8 s, x1.5, x1.25",
+			st.party_left > 0.0 and ms.party_left > 0.0 and m2.party_left == 0.0 and absf(rate / base_rate - 1.5) < 0.001 and absf(mate_rate - 1.5 * mate_base) < 0.001
+			and absf(p.kit_move_scale - 1.25) < 0.001 and absf(mate.kit_move_scale - 1.25) < 0.001 and mate2.kit_move_scale == 1.0
+			and KitAbilities.PARTY_RADIUS == 15.0 and KitAbilities.PARTY_SECONDS == 8.0 and KitAbilities.PARTY_CAPTURE == 1.5 and KitAbilities.PARTY_PACE == 1.25,
 			"left %.2f/%.2f/%.2f, capture x%.2f, move %.2f/%.2f/%.2f" % [st.party_left, ms.party_left, m2.party_left, rate / base_rate, p.kit_move_scale, mate.kit_move_scale, mate2.kit_move_scale])
 	await sim_seconds(8.2)
 	if do_numbers:
@@ -305,7 +307,9 @@ func pepper() -> void:
 	var eye := RoleTools.eye(p)
 	st.use_moment(eye, (foe.global_position - eye).normalized())
 	var cloud := get_first_node_in_group(PepperCloud.GROUP) as Node3D
-	await sim_seconds(PepperCloud.FLIGHT + 0.3)
+	# lane moments (M-11): the read moved from 0.8 s after the throw (FLIGHT + 0.3) to 1.45 s (FLIGHT + the 0.8 s wind-up +
+	# 0.15): the cloud's word lives 0.3 s from its first touch, so the read stands inside it, not on its last frame
+	await sim_seconds(PepperCloud.FLIGHT + 0.8 + 0.15)
 	fx_on(foe, &"pepper")
 	var fs := Roles.state(foe)
 	var f2 := Roles.state(foe2)
@@ -313,9 +317,10 @@ func pepper() -> void:
 		check("pepper: foes in the 5 m cloud move -25 % and spray +50 %; one 6.5 m out is not touched; no damage",
 			cloud != null and fs.pepper_left > 0.0 and absf(foe.kit_move_scale - 0.75) < 0.001 and absf(foe.kit_spread_scale - 1.5) < 0.001 and f2.pepper_left == 0.0 and hp(foe) == foe.health_component.max_hp,
 			"cloud %s at %.1f m, move %.2f, spread %.2f, outside %.2f, hp %.0f" % [cloud != null, flat_d(cloud.global_position, p.global_position) if cloud else -1.0, foe.kit_move_scale, foe.kit_spread_scale, f2.pepper_left, hp(foe)])
-	await sim_seconds(KitAbilities.PEPPER_SECONDS)
+	await sim_seconds(KitAbilities.PEPPER_SECONDS + 0.15)
 	if do_numbers:
-		check("pepper: the cloud lasts 5 s, then the foe moves and sprays as before", not is_instance_valid(cloud) and foe.kit_move_scale == 1.0 and foe.kit_spread_scale == 1.0, "cloud gone %s, move %.2f" % [not is_instance_valid(cloud), foe.kit_move_scale])
+		# lane moments (M-5, the design owner's pick r1): the pin moved 5 s -> 8 s
+		check("pepper: the cloud lasts 8 s, then the foe moves and sprays as before", KitAbilities.PEPPER_SECONDS == 8.0 and not is_instance_valid(cloud) and foe.kit_move_scale == 1.0 and foe.kit_spread_scale == 1.0, "cloud gone %s, move %.2f" % [not is_instance_valid(cloud), foe.kit_move_scale])
 	fx_off(foe, &"pepper")
 	# a throw at a point 40 m off lands within 20 m
 	st = await fresh(&"cook")
@@ -327,7 +332,7 @@ func pepper() -> void:
 	var land: Vector3 = cloud.get(&"land") if cloud else Vector3.INF
 	if do_numbers:
 		check("pepper: thrown along the crosshair, 20 m at most", cloud != null and flat_d(land, p.global_position) <= 20.3, "landed %.1f m out" % flat_d(land, p.global_position))
-	await sim_seconds(KitAbilities.PEPPER_SECONDS + 1.0)
+	await sim_seconds(KitAbilities.PEPPER_SECONDS + 2.0)
 
 # ---- Sapper -----------------------------------------------------------------------------------------------------
 
@@ -388,6 +393,7 @@ func barrel() -> void:
 	var foe_at := foe.global_position
 	var mate_hp := hp(mate)
 	st.use_moment(RoleTools.eye(p), EAST)
+	await sim_seconds(0.8) # lane moments: the call, then the 0.8 s wind-up; the barrel starts 1 m ahead of the place of the call
 	var b := get_first_node_in_group(BlazingBarrel.GROUP) as Node3D
 	var start := b.global_position if b else Vector3.ZERO
 	var far := 0.0
@@ -417,7 +423,7 @@ func barrel() -> void:
 		check("barrel: rolls on the ground it starts on, also across the heightmap's seams (strip flat: ground %.2f..%.2f m)" % [lo, hi],
 			hi - lo <= 0.1 and far >= 20.0 and off_ground <= 0.15, "rolled %.1f m along z %.2f, most off the ground %.2f m" % [far, start.z, off_ground])
 		check("barrel: rolls 25 m along the crosshair; a foe it touches burns and is knocked aside; a mate it passes takes no damage and does not burn",
-			absf(far - 25.0) <= 1.0 and burned_at >= 0 and aside >= 1.5 and hp(mate) == mate_hp and not mate.is_burning() and not is_instance_valid(b),
+			absf(far - 25.0) <= 1.0 and KitAbilities.BARREL_REACH == 2.0 and burned_at >= 0 and aside >= 1.5 and hp(mate) == mate_hp and not mate.is_burning() and not is_instance_valid(b),
 			"rolled %.1f m, burned %s, aside %.2f m, mate %.0f -> %.0f burning %s; nearest %.2f m, foe dead %s at %s, start %s" % [far, burned_at >= 0, aside, mate_hp, hp(mate), mate.is_burning(), nearest, foe.health_component.is_dead, str(foe_at), str(start)])
 	await sim_seconds(3.5)
 	fx_off(foe, &"burn")
@@ -463,26 +469,37 @@ func bell() -> void:
 	if do_numbers:
 		check("bell: one a Lookout (a second replaces the first), and it lasts 40 s", bells == 1 and at39 == 1 and at405 == 0, "%d, at 39 s %d, at 40.5 s %d" % [bells, at39, at405])
 
+## Lane cutlass: the Q is the CUTLASS RUN now; the parked Blackout is reached only with BLACKOUT_FOR_TESTS on (and off at
+## the end), as in deadeye blackout_cases.
 func flare() -> void:
+	var CR: GDScript = load("res://scripts/roles/kit/cutlass_run.gd") as GDScript
+	CR.set(&"BLACKOUT_FOR_TESTS", true)
+	await flare_body()
+	CR.set(&"BLACKOUT_FOR_TESTS", false)
+
+func flare_body() -> void:
 	var st := await fresh(&"lookout")
 	stand(p, STRIP)
 	await frames(6)
 	var eye := RoleTools.eye(p)
 	var aim_at_ground := STRIP + EAST * 20.0
 	var land := KitAbilities.landing(p, eye, (aim_at_ground - eye).normalized(), KitAbilities.FLARE_RANGE)
-	stand(foe, land + NORTH * 20.0)
-	stand(foe2, land + NORTH * 27.0)
+	stand(foe, land + NORTH * 8.0)
+	stand(foe2, land + NORTH * 12.0)
 	stand(mate, land)
 	await frames(3)
 	st.use_moment(eye, (aim_at_ground - eye).normalized())
-	await sim_seconds(Flare.FLIGHT + 0.2)
+	await sim_seconds(1.5)
+	var early := spotted(foe, p.team)
+	await sim_seconds(KitAbilities.FLARE_WINDUP - 1.5 + 0.2)
 	fx_on(foe, &"spot")
 	var near_spotted := spotted(foe, p.team)
 	var far_spotted := spotted(foe2, p.team)
 	var board := SpotBoard.of(main_node.get_tree())
 	var left: float = float(board.spots.get(foe, {}).get(p.team, 0.0)) - board.clock
 	if do_numbers:
-		check("flare: fired along the crosshair; foes within 25 m of where it lands are spotted for 6 s; one at 27 m is not; a mate is never spotted",
-			near_spotted and not far_spotted and absf(left - 6.0) <= 0.3 and not spotted(mate, p.team), "20 m %s, 27 m %s, left %.2f s, landed %.1f m out" % [near_spotted, far_spotted, left, flat_d(land, p.global_position)])
+		# lane deadeye, main's ruling D-11: the Flare became the Blackout (the id stays). Was: 25 m, spotted for 6 s at the landing.
+		check("flare (the Blackout): thrown along the crosshair; 2 s after the call foes within 10 m of where it lands are spotted while the smoke stands (1 s a spot, renewed); one at 12 m is not; a mate is never spotted",
+			not early and near_spotted and not far_spotted and left > 0.4 and left <= 1.0 and not spotted(mate, p.team), "at 1.5 s %s; 8 m %s, 12 m %s, left %.2f s, landed %.1f m out" % [early, near_spotted, far_spotted, left, flat_d(land, p.global_position)])
 	await sim_seconds(6.5)
 	fx_off(foe, &"spot")

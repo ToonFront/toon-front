@@ -23,6 +23,11 @@ const KINDS := {
 	&"heal": ["AHH...", Color("5f9e45"), &"voice_kit_heal"],
 	&"party": ["HEAVE HO!", Color("cfe6ee"), &"voice_kit_party"],
 	&"dash": ["", Color("e6dcc6"), &""], # the user's own cue while the barge runs: a trail, no word
+	&"glint": ["", Color("ffd98a"), &""], # lane deadeye: a charged Long Rifle's scope glints (RifleGlint draws it; no word, no sound)
+	&"cloak": ["", Color("e6dcc6"), &""], # lane deadeye: the Stealth's smoke and the faded body (CloakVeil; no word)
+	&"stab": ["", Color("e6dcc6"), &""], # lane deadeye: the Corsair's knife stab (KnifeSwing: the blade thrust; no word)
+	&"cutlass": ["", Color("ffd98a"), &""], # lane cutlass: the Q's run is on (KnifeSwing: the knife grows into a cutlass; no word)
+	&"lunge": ["", Color("ffd98a"), &""], # lane cutlass: a lunge of the run (the smear behind the body; no word)
 }
 ## The voice slots a person still has to record (empty on purpose: D8). The gibberish bank stands in.
 const VOICE_SLOTS: Array[StringName] = [&"voice_kit_burn", &"voice_kit_pepper", &"voice_kit_barge", &"voice_kit_launch",
@@ -30,7 +35,8 @@ const VOICE_SLOTS: Array[StringName] = [&"voice_kit_burn", &"voice_kit_pepper", 
 ## kind -> the non-voice sound (made by tools/make_kit_sounds.py; a missing file plays nothing)
 const SOUNDS := {&"burn": "res://assets/audio/kits/sizzle.ogg", &"pepper": "res://assets/audio/kits/pepper_puff.ogg",
 	&"barge": "res://assets/audio/kits/thud.ogg", &"launch": "res://assets/audio/kits/boing.ogg", &"spot": "res://assets/audio/kits/ting.ogg",
-	&"heal": "res://assets/audio/kits/chime.ogg", &"party": "res://assets/audio/kits/whoosh.ogg"}
+	&"heal": "res://assets/audio/kits/chime.ogg", &"party": "res://assets/audio/kits/whoosh.ogg",
+	&"stab": "res://assets/audio/kits/knife_swish.ogg"} # lane deadeye (tools/make_deadeye_sounds.py)
 const HEAD_Y: float = 2.15
 
 ## kind -> seconds left of the effect; kind -> seconds left of the word
@@ -195,6 +201,12 @@ func _build(kind: StringName) -> Node3D:
 			node.add_child(FxKit.emitter({"amount": 16, "lifetime": 0.35, "one_shot": false, "color": colour, "direction": Vector3.UP,
 				"spread": 20.0, "speed": Vector2(0.05, 0.2), "gravity": Vector3.ZERO, "size": Vector2(0.1, 0.18)}))
 			node.position = Vector3(0.0, 0.9, 0.0)
+		&"glint": # lane deadeye: the scope of a charged Long Rifle (it places itself at the muzzle, toward the camera)
+			node.add_child(RifleGlint.new())
+		&"cloak": # lane deadeye: Slip Away (the body fades for foes beyond 6 m, smoke at the feet, the knife in the hand)
+			node.add_child(CloakVeil.new())
+		&"stab": # lane deadeye: the Corsair's knife thrust
+			node.add_child(KnifeSwing.new())
 	node.name = "Fx_%s" % kind
 	add_child(node)
 	return node

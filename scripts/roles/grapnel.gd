@@ -68,7 +68,7 @@ static func plan(unit: BaseCharacter, origin: Vector3, direction: Vector3) -> Ar
 	var none: Array[Vector3] = []
 	var world := unit.get_world_3d()
 	var space := world.direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * RANGE, 1)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * RANGE, ShotSkin.unit_mask())
 	var hit := space.intersect_ray(query)
 	if hit.is_empty():
 		return none
@@ -82,7 +82,7 @@ static func plan(unit: BaseCharacter, origin: Vector3, direction: Vector3) -> Ar
 	var height := _height(unit)
 	# the top, just inside the face
 	var top_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
-		Vector3(face.x, feet.y + MAX_RISE + 1.0, face.z) - n * 0.06, Vector3(face.x, feet.y - 0.5, face.z) - n * 0.06, 1))
+		Vector3(face.x, feet.y + MAX_RISE + 1.0, face.z) - n * 0.06, Vector3(face.x, feet.y - 0.5, face.z) - n * 0.06, ShotSkin.unit_mask()))
 	if top_hit.is_empty() or (top_hit.normal as Vector3).y < 0.7:
 		return none
 	var top: float = (top_hit.position as Vector3).y
@@ -103,7 +103,7 @@ static func plan(unit: BaseCharacter, origin: Vector3, direction: Vector3) -> Ar
 			return path if _clear(unit, path, radius, height) else none
 	# over: find the far face, land a step beyond it
 	var probe_from := Vector3(face.x, top - 0.3, face.z) - n * (MAX_OVER + radius + 1.0)
-	var far := space.intersect_ray(PhysicsRayQueryParameters3D.create(probe_from, Vector3(face.x, top - 0.3, face.z), 1))
+	var far := space.intersect_ray(PhysicsRayQueryParameters3D.create(probe_from, Vector3(face.x, top - 0.3, face.z), ShotSkin.unit_mask()))
 	if far.is_empty():
 		return none
 	var thickness := ((far.position as Vector3) - face).dot(-n)
@@ -144,7 +144,7 @@ static func _capsule(radius: float, height: float) -> CapsuleShape3D:
 static func _fits(unit: BaseCharacter, feet: Vector3, radius: float, height: float) -> bool:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _capsule(radius, height)
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask()
 	query.transform = Transform3D(Basis.IDENTITY, feet + Vector3(0.0, height * 0.5 + 0.05, 0.0))
 	return unit.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
@@ -154,7 +154,7 @@ static func _clear(unit: BaseCharacter, path: Array[Vector3], radius: float, hei
 	var space := unit.get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _capsule(radius - 0.04, height - 0.1)
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask()
 	for i in path.size() - 1:
 		var a := path[i] + Vector3(0.0, height * 0.5 + 0.08, 0.0)
 		query.transform = Transform3D(Basis.IDENTITY, a)

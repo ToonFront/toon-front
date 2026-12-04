@@ -681,8 +681,8 @@ func carrier_rules() -> void:
 
 # ---- 5. the crew: downed, revives (6 a round), the boat brings the fallen back ------------------------------
 
-## Only a keg takes a flag, for the whole run. Team levels set each team's capture scale on every flag at each perk pick
-## (TeamLevels._pick): before feature siege-13's fix the enemy's first perk gave its bots conquest's capture back, and most
+## Only a keg takes a flag, for the whole run. A perk's capture speed is its holder's own (CapturePoint reads UnitPerks.best of
+## the occupants); before feature siege-13's fix the enemy's first perk gave its bots conquest's capture back, and most
 ## tries lost on flags were lost that way (keg probe, deckhand 8000 wave 1.3: two kegs delivered, six flags lost).
 func flag_rules() -> void:
 	var label := "an enemy standing on a flag for 25 s after the enemy team picked a perk: the flag stays the crew's (only a keg takes it)"
@@ -695,12 +695,13 @@ func flag_rules() -> void:
 		check(label, false, "no siege, team levels, flags or perks")
 		return
 	await frames(2) # the mode's deferred hookups
-	levels._pick(T.RED, PerkTable.of_tier(PerkDef.Tier.MINOR)[0], true) # the pick a level-up offer ends in (a bot team takes it at once)
 	var goal: CapturePoint = fl[0]
 	for c: BaseCharacter in m.crew: # nobody of the crew in the zone: a contested flag never moves
 		if flat(c.global_position, goal.global_position) < 15.0:
 			place(c, m.BOAT_ZONE + Vector3(0, 1, 0))
 	var unit := field_enemy(goal.global_position)
+	levels.offer_level[T.RED] = 2
+	levels._pick(unit, PerkTable.by_id(&"heave_ho"), true) # the pick a level-up offer ends in: the one perk that speeds a capture, on the unit that stands on the flag
 	brain_of(unit).set_physics_process(false) # it stands on the flag
 	goal.set_process(true) # boot_staged's freeze_ai() stops every capture zone: this one runs
 	await sim_seconds(25.0)

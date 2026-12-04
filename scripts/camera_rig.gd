@@ -31,6 +31,27 @@ const SHOULDER_SLIDE_SPEED: float = 5.0
 ## never knows which shoulder the view is over.
 const SWAP_BLOCKED_M: float = 0.5
 const SWAP_SLIDE_SPEED: float = 8.0
+## Camera mode (lane camview, the design owner 2026-12-02: an A/B against a camera straight behind and above the head, as in a
+## classic cartoon shooter). SHOULDER is the shipped view. CENTRED: the arm's root on the body's centre line (x = 0), so
+## the crosshair ray and the gun see round a corner alike (no side gap; ShotLine ray 1 vs ray 2), no swap, no auto swap;
+## the lens sits above the head so the head top is under the crosshair, and the arm orbits the pivot with the pitch
+## (aiming down it rises, aiming up it drops and the spring arm brings it closer at the ground). Framing chosen with
+## tools/camview_framing.gd (.runs/fr*.log, 2026-12-02): the R2 honest ray start (own view's ORIGIN_MAX 1.05 m, ShotLine
+## clamps at 1.2) caps the lens at ~1.05 m over the chest, and the head top is 0.79 m over the chest, so at the hip the
+## head top sits ~8 % of the screen height under the crosshair (0.62: origin 1.03 m; 0.72 gives 10 % but 1.13 m).
+## Aimed the arm is shorter, so 0.55 gives ~11 % at origin 0.96 m. Crouched the chest drops 0.8 m and the pivot 0.5
+## (Crouch.CAMERA_DROP_M): the root drops 0.3 more, so the crouched framing equals the standing one; no pull-back (the
+## body sits under the crosshair, not beside it). A dev key (CENTRED_KEY) flips it in a desktop dev build; never shown.
+enum Mode { SHOULDER, CENTRED }
+const CENTRED_OFFSET: Vector3 = Vector3(0.0, 0.62, 0.0)
+const CENTRED_ADS_OFFSET: Vector3 = Vector3(0.0, 0.55, 0.0)
+const CENTRED_ARM: float = 3.0
+const CENTRED_ADS_ARM: float = 2.1
+const CENTRED_CROUCH: Vector3 = Vector3(0.0, -0.3, 0.0)
+const CENTRED_KEY: Key = KEY_F9
+## The mode a new rig starts in (a respawn keeps what the dev key chose); `--camview=centred` after `--` starts there
+static var default_mode: Mode = Mode.SHOULDER
+static var _args_read: bool = false
 
 # Camera trauma: 0..1, decays linearly, and the shake is trauma squared so small hits stay subtle and big ones kick.
 # A firing burst builds only up to SHOT_TRAUMA_CAP (a rumble, not a flinch); taking damage can push it to 1.
@@ -68,6 +89,18 @@ var _crouch: float = 0.0
 var _shoulder_x: float = SHOULDER.x
 ## 1 = over the right shoulder, -1 = over the left (R3)
 var shoulder_side: float = 1.0
+## SHOULDER or CENTRED: setting it loads that mode's framing into the vars above
+var mode: Mode = Mode.SHOULDER:
+	set(m):
+		mode = m
+		var c := m == Mode.CENTRED
+		shoulder = CENTRED_OFFSET if c else SHOULDER
+		ads_shoulder = CENTRED_ADS_OFFSET if c else ADS_SHOULDER
+		arm_length = CENTRED_ARM if c else ARM_LENGTH
+		ads_arm_length = CENTRED_ADS_ARM if c else ADS_ARM_LENGTH
+		crouch_shoulder = CENTRED_CROUCH if c else CROUCH_SHOULDER
+		if c:
+			shoulder_side = 1.0 # the gun stays in the right hand (ShotLine.gun_point); R3 is off
 # Noise, not randf(): the global RNG feeds bot aim and spread, and the view must not shift a seeded match
 var _shake_noise := FastNoiseLite.new()
 var _shake_time: float = 0.0
@@ -80,6 +113,11 @@ func _ready() -> void:
 	var own := preload("res://scripts/own_view.gd").new() # the own-view rules: prop carry, short-arm cull
 	own.name = "OwnView"
 	add_child(own)
+	if not _args_read:
+		_args_read = true
+		if "--camview=centred" in OS.get_cmdline_user_args():
+			default_mode = Mode.CENTRED
+	mode = default_mode
 	spring_arm.spring_length = arm_length
 	spring_arm.position = shoulder
 	camera.fov = base_fov
@@ -145,6 +183,10 @@ func _physics_process(delta: float) -> void:
 	# The arm's root must not start inside a wall: slide the shoulder in when something is beside the player
 	_crouch = move_toward(_crouch, 1.0 if get_parent().get("crouching") == true else 0.0, delta / CROUCH_BLEND_SECONDS)
 	var want := shoulder.lerp(ads_shoulder, _eased_aim()) + crouch_shoulder * smoothstep(0.0, 1.0, _crouch)
+	if mode == Mode.CENTRED: # the root is on the body's centre line, inside the capsule: no wall beside it to slide from
+		_shoulder_x = 0.0
+		spring_arm.position = Vector3(0.0, want.y, 0.0)
+		return
 	var room := _side_room(want, shoulder_side)
 	if room < SWAP_BLOCKED_M and _side_room(want, -shoulder_side) >= want.x + SHOULDER_CLEARANCE:
 		shoulder_side = -shoulder_side # R3: blocked on this side, open on the other
@@ -158,11 +200,30 @@ func _physics_process(delta: float) -> void:
 
 ## R3: the arm goes over the other shoulder
 func swap_shoulder() -> void:
-	shoulder_side = -shoulder_side
+	if mode == Mode.SHOULDER:
+		shoulder_side = -shoulder_side
+
+## Dev only (desktop debug build, or `--camview` after `--`): CENTRED_KEY flips SHOULDER and CENTRED for this rig and the
+## next ones. Not in any menu or hint. On the web only when the page address carries `camview` (?camview), so the owner
+## can try CENTRED in a web build; a plain visit never gets the key (2026-12-03).
+static func dev_toggle_allowed() -> bool:
+	if OS.has_feature("mobile"):
+		return false
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("location.search", true)).contains("camview")
+	return OS.is_debug_build() or Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--camview"))
+
+func toggle_mode() -> void:
+	mode = Mode.CENTRED if mode == Mode.SHOULDER else Mode.SHOULDER
+	default_mode = mode
 
 func _unhandled_input(event: InputEvent) -> void:
 	if InputMap.has_action(MoveInput.SHOULDER_SWAP) and event.is_action_pressed(MoveInput.SHOULDER_SWAP) and not event.is_echo():
 		swap_shoulder()
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.physical_keycode == CENTRED_KEY and dev_toggle_allowed():
+		toggle_mode()
+		get_viewport().set_input_as_handled()
 
 # Metres free beside the pivot on `side` (1 right, -1 left), out to the arm's reach plus the clearance
 func _side_room(want: Vector3, side: float) -> float:

@@ -36,6 +36,7 @@ func run() -> void:
 		await check_silhouettes()
 	if part == "all" or parts.has("data"):
 		await check_data()
+		check_one_shot()
 	if part == "all" or parts.has("tools"):
 		await check_grapnel()
 		await check_spyglass()
@@ -169,6 +170,27 @@ func check_data() -> void:
 		unit.queue_free()
 	floor_body.queue_free()
 	await frames(2)
+
+## Lane deadeye, main's rulings R-3 and D-8: the one-shot rule (RoleCombat.MIN_HEALTH, GAME_DESIGN 7.1) and its TWO named
+## exceptions, read from the rules: the Long Rifle's full-charge head shot and the Corsair's knife stab from behind.
+func check_one_shot() -> void:
+	var combat := role_script("role_combat")
+	var charge := role_script("rifle_charge")
+	var knife := role_script("kit/knife")
+	if not check("the one-shot rule's files exist (role_combat, rifle_charge, kit/knife)", combat != null and charge != null and knife != null):
+		return
+	var floor_hp: float = combat.MIN_HEALTH
+	var rifle := load(combat.weapon_path(combat.LONG_RIFLE)) as WeaponStats
+	var top := 0.0
+	for id: StringName in combat.TABLE:
+		top = maxf(top, combat.TABLE[id].health)
+	var quick: Vector2 = charge.sheet(rifle, 0.0, top)
+	var nearly: Vector2 = charge.sheet(rifle, 0.99, top)
+	var full: Vector2 = charge.sheet(rifle, 1.0, top)
+	var under := [quick.x, quick.y, nearly.x, nearly.y, full.x, float(knife.FRONT), float(knife.FRONT) * 1.15]
+	check("the one-shot rule has exactly two named exceptions: (1) the Long Rifle's FULL-CHARGE HEAD shot and (2) the Corsair's knife stab FROM BEHIND are KOs on the heaviest role; the rifle's other rounds and the front stab (marked too) stay under %d" % int(floor_hp),
+		full.y >= top and float(knife.BACK_ARC_DEG) == 120.0 and under.all(func(v: float) -> bool: return v < floor_hp),
+		"the heaviest role %.0f; full-charge head %.0f; back arc %.0f deg; under the floor: %s" % [top, full.y, knife.BACK_ARC_DEG, under])
 
 ## A prop's meshes in world space as [vertices, indices] (no skin)
 func prop_triangles(prop: Node3D) -> Array:
@@ -487,25 +509,29 @@ func check_grapnel() -> void:
 func check_spyglass() -> void:
 	var floor_body := stage_floor()
 	var lookout := staged(BaseCharacter.Team.BLUE, &"lookout", Vector3.ZERO)
-	var in_cone := lone_character(BaseCharacter.Team.RED, Vector3(40.0, 0.0, 3.0))
+	var in_cone := lone_character(BaseCharacter.Team.RED, Vector3(35.0, 0.0, 3.0))
 	var off_cone := lone_character(BaseCharacter.Team.RED, Vector3(40.0, 0.0, 30.0))
 	var hidden := lone_character(BaseCharacter.Team.RED, Vector3(30.0, 0.0, -2.0))
 	var too_far := lone_character(BaseCharacter.Team.RED, Vector3(90.0, 0.0, 1.0))
-	var wall := stage_box(Vector3(20.0, 2.0, -2.5), Vector3(1.0, 4.0, 3.0)) # between the Lookout and `hidden`
-	await settle([lookout, in_cone, off_cone, hidden, too_far], 6)
+	var far_in_sight := lone_character(BaseCharacter.Team.RED, Vector3(60.0, 0.0, 6.0))
+	var far_hidden := lone_character(BaseCharacter.Team.RED, Vector3(45.0, 0.0, -5.0))
+	var wall := stage_box(Vector3(20.0, 2.0, -2.5), Vector3(1.0, 4.0, 3.0)) # between the Lookout and `hidden`, and `far_hidden`
+	await settle([lookout, in_cone, off_cone, hidden, too_far, far_in_sight, far_hidden], 6)
 	var state: Node = R.state(lookout) if R else null
 	if not check("a Lookout with its spyglass ready", state != null):
-		await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, wall])
+		await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, far_in_sight, far_hidden, wall])
 		return
 	var used: bool = state.use_tool(eye_of(lookout), Vector3(1.0, 0.0, 0.0))
 	await frames(1)
 	var board_script := role_script("spot_board")
 	var board: Node = board_script.of(self)
 	var blue := BaseCharacter.Team.BLUE
-	check("spyglass: the enemy in the cone and in sight at 40 m is spotted for the Lookout's team (not for the other team)",
+	check("spyglass: the enemy in the cone at 35 m is spotted for the Lookout's team (not for the other team)",
 		used and board.is_spotted(in_cone, blue) and not board.is_spotted(in_cone, BaseCharacter.Team.RED))
-	check("... not the one 37 deg off the crosshair, the one behind a wall, the one at 90 m",
-		not board.is_spotted(off_cone, blue) and not board.is_spotted(hidden, blue) and not board.is_spotted(too_far, blue))
+	check("... and the one behind a wall at 30 m (lane deadeye: the Spyglass Mark finds through cover up to 40 m); not the one 37 deg off the crosshair, not the one at 90 m",
+		not board.is_spotted(off_cone, blue) and board.is_spotted(hidden, blue) and not board.is_spotted(too_far, blue))
+	check("... main's ruling D-3: the one in free sight at 60 m is spotted (the old range holds in free sight); the one behind the wall at 45 m is not",
+		board.is_spotted(far_in_sight, blue) and not board.is_spotted(far_hidden, blue), "60 m in sight: %s, 45 m behind the wall: %s" % [board.is_spotted(far_in_sight, blue), board.is_spotted(far_hidden, blue)])
 	await sim_seconds(7.8)
 	var still: bool = board.is_spotted(in_cone, blue)
 	await sim_seconds(0.4)
@@ -528,7 +554,7 @@ func check_spyglass() -> void:
 	var after := brain._notices(in_cone, offset, offset.length())
 	check("a mate bot with its back to the enemy notices it only once a Lookout of its team has spotted it", not before and after, "before %s, after %s" % [before, after])
 	# the board sits under the root here (no current scene): a board left alive draws its own overlay in later parts
-	await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, wall, bot, board])
+	await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, far_in_sight, far_hidden, wall, bot, board])
 
 ## Cook: the stew pot heals hurt mates in its ring (the Cook too), not mates outside it, not enemies
 func check_stew_pot() -> void:
@@ -1059,6 +1085,12 @@ const FIGHT_GAP: float = 3.0
 ## a bound, its median of 40 fights falls outside with P(Bin(40, 0.65) < 20) = 1.6 % a bound, about 3 % for both:
 ## under the 5 % of LANES. The real share is printed (inner_share) so a thin margin shows before it flips.
 const RANGE_MIN_FIGHTS: int = 40
+## Main's ruling D-10 (the hunter version: "the knife is half the role"): the share of the Corsair's KOs by the knife
+## Floor 0.15 (2026-12-03; old floor 0.25): "floor re-based after the reaction gate; old 25 % measured instant stabs". The
+## old 26 % included stabs that skipped the bot's reaction time (136dce9 gates the hunt on it, a fairness fix); the gated
+## Corsair measures 17.2 % +/- 0.5 at HUNT 26 (120 seeds a map, GitHub run 47092027847). The ceiling stays 0.70.
+const CORSAIR_KNIFE_SHARE := Vector2(0.15, 0.70)
+const CORSAIR_KNIFE_FLOOR_OLD := 0.25
 
 func _median(values: Array) -> float:
 	var sorted := values.duplicate()
@@ -1072,10 +1104,14 @@ func check_range() -> void:
 	var seeds: int = arg("range_seeds", 2)
 	var seconds: float = arg("range_sim", 150.0)
 	var seed_base: int = arg("range_base", 500)
+	if float(arg("hunt", 0.0)) > 0.0:
+		DeadeyeBot.HUNT_WITHIN_M = float(arg("hunt", 0.0)) # a sweep: the Corsair's hunt range of this run
 	var fights := {}
 	for id: StringName in R.ORDER:
 		fights[id] = []
 	var by_map := {}
+	var KN: GDScript = load("res://scripts/roles/kit/knife.gd") if ResourceLoader.exists("res://scripts/roles/kit/knife.gd") else null
+	var corsair := {"stabs": 0, "knife": 0, "gun": 0}
 	for map_id in MapRegistry.ids():
 		MapRegistry.select(map_id)
 		var map_fights := {}
@@ -1103,6 +1139,15 @@ func check_range() -> void:
 			for unit in characters():
 				for w: WeaponBase in unit.weapons:
 					w.shot_fired.connect(on_shot.bind(unit))
+			# the Corsair's knife half (main's rulings D-10, D-19): a stab that hit, and whose KO it was
+			var just_stabbed := func(unit: BaseCharacter) -> bool: return KN != null and KN.carries(unit) and KN.ready_in(unit) >= KN.COOLDOWN_S - 0.0005
+			for unit in characters():
+				unit.enemy_hit.connect(func(_h: bool) -> void:
+					if just_stabbed.call(unit):
+						corsair.stabs += 1)
+			gm.unit_killed.connect(func(_v: BaseCharacter, killer: BaseCharacter, _hs: bool) -> void:
+				if killer != null and is_instance_valid(killer) and R.of(killer) != null and R.of(killer).id == &"lookout":
+					corsair["knife" if just_stabbed.call(killer) else "gun"] += 1)
 			var t := 0.0
 			while t < seconds and not gm.is_game_over:
 				await sim_seconds(1.0)
@@ -1118,6 +1163,7 @@ func check_range() -> void:
 	MapRegistry.reset()
 	var ok := true
 	var out := {}
+	var corsair_said := "; no knife (scripts/roles/kit/knife.gd)"
 	for id: StringName in R.ORDER:
 		var home: Vector2 = C.of(id).home
 		var list: Array = fights[id]
@@ -1127,6 +1173,11 @@ func check_range() -> void:
 			inner += 1 if d >= home.x and d <= home.y else 0
 		metric("range_median_" + str(id), med)
 		ok = ok and list.size() >= RANGE_MIN_FIGHTS and med >= home.x and med <= home.y
+		if id == &"lookout": # the Corsair (D-19): his gun fights keep the far band AND the knife is half the role
+			var share: float = corsair.knife / maxf(1.0, corsair.knife + corsair.gun)
+			metric("corsair_knife_ko_share", share)
+			ok = ok and share >= CORSAIR_KNIFE_SHARE.x and share <= CORSAIR_KNIFE_SHARE.y
+			corsair_said = "; the Corsair's KOs: knife %d, gun %d (knife %.0f %%, want %.0f-%.0f %%), %d stabs hit" % [corsair.knife, corsair.gun, 100.0 * share, 100.0 * CORSAIR_KNIFE_SHARE.x, 100.0 * CORSAIR_KNIFE_SHARE.y, corsair.stabs]
 		out[id] = "%.1f m in %.0f-%.0f, %d fights, %.0f %% inside" % [med, home.x, home.y, list.size(), 100.0 * inner / maxf(1.0, list.size())]
-	check("D20 gate 6: in %d seeded matches a map (%.0f s each) each role's median fight distance lies inside its home band, %d fights a role or more" % [seeds, seconds, RANGE_MIN_FIGHTS],
-		ok, "%s; by map: %s" % [str(out), str(by_map)])
+	check("D20 gate 6: in %d seeded matches a map (%.0f s each) each role's median gun fight distance lies inside its home band, %d fights a role or more; the Corsair's knife makes %.0f-%.0f %% of his KOs (D-10, D-19, D-21; bar change: floor was %.0f %%, now %.0f %%)" % [seeds, seconds, RANGE_MIN_FIGHTS, 100.0 * CORSAIR_KNIFE_SHARE.x, 100.0 * CORSAIR_KNIFE_SHARE.y, 100.0 * CORSAIR_KNIFE_FLOOR_OLD, 100.0 * CORSAIR_KNIFE_SHARE.x],
+		ok, "%s%s; by map: %s" % [str(out), corsair_said, str(by_map)])

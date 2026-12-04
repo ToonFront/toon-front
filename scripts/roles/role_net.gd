@@ -22,7 +22,7 @@ const PICK: int = 103
 const EV_KIT: int = 104
 const EV_FX: int = 105
 ## KitFx kinds on the wire (index = the byte)
-const FX_KINDS: Array[StringName] = [&"burn", &"pepper", &"barge", &"launch", &"spot", &"heal", &"party", &"dash"]
+const FX_KINDS: Array[StringName] = [&"burn", &"pepper", &"barge", &"launch", &"spot", &"heal", &"party", &"dash", &"glint", &"cloak", &"stab", &"cutlass", &"lunge"]
 const NO_ROLE: int = 255
 const KIND_SANDBAGS: int = 0
 const KIND_POT: int = 1
@@ -31,6 +31,8 @@ const KIND_BELL: int = 2
 const KIND_PEPPER: int = 3
 const KIND_BARREL: int = 4
 const KIND_FLARE: int = 5
+## Lane moments (R-8): kinds 6-9 are the four Big Moment calls, KIND_MOMENT + the Q's index in BigMoment.IDS
+const KIND_MOMENT: int = 6
 
 ## Server: what was announced already (node -> event id; [unit, team] -> expiry) and the round robin's place
 static var _announced: Dictionary = {}
@@ -168,6 +170,7 @@ static func server_events(seats: Array, tick: int, reliable_ticks: int) -> Array
 		_fx_sent.clear()
 		return out
 	out.append_array(fx_events(seats, tick + reliable_ticks))
+	out.append_array(BreakNet.server_events(tree, tick, tick + reliable_ticks)) # lane breakable: broken cover rides EV_PLACE kind 10
 	for group_kind: Array in [[Sandbags.GROUP, KIND_SANDBAGS], [StewPot.GROUP, KIND_POT], [SignalBell.GROUP, KIND_BELL],
 			[PepperCloud.GROUP, KIND_PEPPER], [BlazingBarrel.GROUP, KIND_BARREL], [Flare.GROUP, KIND_FLARE]]:
 		for node in tree.get_nodes_in_group(group_kind[0]):
@@ -182,6 +185,7 @@ static func server_events(seats: Array, tick: int, reliable_ticks: int) -> Array
 				yaw = atan2(-(node.get(&"dir") as Vector3).x, -(node.get(&"dir") as Vector3).z)
 			out.append([tick + reliable_ticks, {"type": EV_PLACE, "id": _event_id, "kind": group_kind[1], "unit": seats.find(by),
 				"pos": pos, "yaw": yaw}])
+	BigMoment.server_events(out, tree, seats, tick + reliable_ticks) # lane moments: the calls (kinds KIND_MOMENT..)
 	var board := tree.get_first_node_in_group(SpotBoard.GROUP) as SpotBoard
 	if board:
 		for unit in board.spots:
@@ -255,6 +259,7 @@ static func on_event(units: Dictionary, e: Dictionary) -> bool:
 				RoleCamp.load_shares(unit, carried)
 				return true
 		EV_PLACE:
+			if int(e.kind) == BreakNet.KIND: return BreakNet.on_event(e) # lane breakable: a prop's state, no unit, no id
 			if _seen_once(e.id) or unit == null or not is_instance_valid(unit):
 				return false
 			if int(e.kind) >= KIND_BELL:
@@ -287,10 +292,15 @@ static func on_event(units: Dictionary, e: Dictionary) -> bool:
 			if _seen_once(e.id) or unit == null or not is_instance_valid(unit) or int(e.kind) >= FX_KINDS.size():
 				return false
 			KitFx.mark(unit, FX_KINDS[int(e.kind)], float(e.seconds))
+			if FX_KINDS[int(e.kind)] == SlipAway.FX and Roles.state(unit): # lane deadeye: the client predicts the cloak's pace and stab
+				Roles.state(unit).cloak_left = float(e.seconds)
 	return false
 
 ## Client: a kit prop the server made, drawn here (shown_only: the server's copy rings, spots, burns)
 static func _show_kit_prop(unit: BaseCharacter, kind: int, pos: Vector3, yaw: float) -> void:
+	if kind >= KIND_MOMENT: # lane moments: a Big Moment's call
+		BigMoment.shown(unit, kind - KIND_MOMENT, pos)
+		return
 	var prop: Node3D = null
 	match kind:
 		KIND_BELL:

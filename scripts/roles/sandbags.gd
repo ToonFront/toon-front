@@ -53,14 +53,14 @@ static func fit(unit: BaseCharacter, direction: Vector3) -> Variant:
 	var base := at as Vector3
 	var space := world.direct_space_state
 	var waist := Vector3(0.0, 0.6, 0.0)
-	if not space.intersect_ray(PhysicsRayQueryParameters3D.create(unit.global_position + waist, base + waist, 1)).is_empty():
+	if not space.intersect_ray(PhysicsRayQueryParameters3D.create(unit.global_position + waist, base + waist, ShotSkin.unit_mask())).is_empty():
 		return null # a wall between the Sapper and the spot
 	var basis := Basis(Vector3.UP, atan2(-flat.x, -flat.z))
 	var box := BoxShape3D.new()
 	box.size = SIZE
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
-	query.collision_mask = 1 | 2 | 4 # the map and the bodies of both teams
+	query.collision_mask = ShotSkin.unit_mask() | 2 | 4 # the map and the bodies of both teams
 	query.transform = Transform3D(basis, base + Vector3(0.0, SIZE.y * 0.5 + 0.04, 0.0))
 	query.exclude = [unit.get_rid()]
 	if not space.intersect_shape(query, 1).is_empty():

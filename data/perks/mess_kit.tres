@@ -6,6 +6,9 @@
 script = ExtResource("1_perk")
 id = &"mess_kit"
 display_name = "Mess Kit"
-blurb = "Your bandage also heals a second hurt crewmate within 6 m"
+blurb = "{slot} also heals a second hurt crewmate within 6 m"
 tier = 3
+pool = 1
+role = &"cook"
+slot = &"gadget"
 bandage_share_radius = 6.0

@@ -1,0 +1,7 @@
+# lane camview: the CENTRED camera A/B (scripts/camera_rig.gd Mode), its measures (tools/camview_*.gd)
+camview|900
+camview_nearfoe|900
+camview_gap_cove|900
+camview_gap_lighthouse|900
+camview_gap_fog_harbour|900
+camview_gap_arena|900

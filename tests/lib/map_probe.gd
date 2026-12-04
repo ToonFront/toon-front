@@ -97,7 +97,7 @@ static func seen_building(space: PhysicsDirectSpaceState3D, at: Vector3, map: No
 				var target := Vector3(target_xz.x, body.global_position.y + height, target_xz.y)
 				var ray := PhysicsRayQueryParameters3D.create(eye, target, 1)
 				var hit := space.intersect_ray(ray)
-				if not hit.is_empty() and hit["collider"] == body:
+				if not hit.is_empty() and ShotSkin.owner_of(hit["collider"]) == body:
 					hit_body = true
 					break
 			if hit_body:
@@ -149,7 +149,7 @@ static func seen_kinds(space: PhysicsDirectSpaceState3D, at: Vector3, map: Node,
 		var tall := body_height(body)
 		for height: float in [minf(tall * 0.5, 1.5), tall - 0.1]:
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, Vector3(centre.x, body.global_position.y + height, centre.y), 1))
-			if not hit.is_empty() and hit["collider"] == body:
+			if not hit.is_empty() and ShotSkin.owner_of(hit["collider"]) == body:
 				var kind: String = fp["scene"]
 				out[kind] = float(out.get(kind, 0.0)) + maxf(rect.size.x, rect.size.y) * minf(tall, 8.0) / pow(maxf(dist, 3.0), 2.0)
 				break

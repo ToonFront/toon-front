@@ -124,7 +124,7 @@ var play_out: bool = false
 var decided_at: float = -1.0
 
 var _goals: Dictionary = {} # BotBrain -> Vector3, the spot it walks to
-var _slots: Dictionary = {} # BotBrain -> its place in its side's line (0..4)
+var _slots: Dictionary = {} # BotBrain instance id -> its place in its side's line (0..4); an id, never the object (Godot 4.3 Object-key dict cycle, tools/rolecheck/objkey_cycle_selftest.gd)
 var _stuck_time: Dictionary = {} # BotBrain -> seconds it wished to move and did not
 var _stuck_long: Dictionary = {} # BotBrain -> BotBrain._stuck_long (B8's clock), carried over like _stuck_time
 var _on_road: Dictionary = {} # BotBrain -> true: its side spot is behind a corner, it stands on the route's middle
@@ -507,13 +507,15 @@ func _clear_line(unit: BaseCharacter, goal: Vector3) -> bool:
 ## Where a bot of either side wants to stand now
 func spot_of(brain: BotBrain, on_road: bool = false) -> Vector3:
 	var unit := brain.bot_character
-	if not _slots.has(brain):
+	var bid := brain.get_instance_id()
+	if not _slots.has(bid):
 		var k := 0
-		for other in _slots:
+		for oid in _slots:
+			var other := instance_from_id(oid)
 			if is_instance_valid(other) and (other as BotBrain).bot_character.team == unit.team:
 				k += 1
-		_slots[brain] = k
-	var slot: int = _slots[brain]
+		_slots[bid] = k
+	var slot: int = _slots[bid]
 	var side := 1.0 if slot % 2 == 0 else -1.0
 	var at: float
 	var lateral: float

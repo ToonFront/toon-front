@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="BreakableList" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/breakable_list.gd" id="1_list"]
+
+[resource]
+script = ExtResource("1_list")
+kinds = {
+"crate": {
+"band": 100.0,
+"bullet": 1.0,
+"states": [{},
+{"wear": 10},
+{"model": "res://assets/props/breakables/crate_cracked.glb", "cover_m": 1.5},
+{"model": "res://assets/props/breakables/crate_gutted.glb", "cover_m": 1.1},
+{"model": "res://assets/props/breakables/crate_ruin.glb", "cover_m": 0.3}],
+"stuff": "wood"
+},
+"low_wall": {
+"band": 100.0,
+"bullet": 0.7,
+"states": [{},
+{"wear": 10},
+{"model": "res://assets/props/breakables/low_wall_notched.glb", "cover_m": 0.9},
+{"model": "res://assets/props/breakables/low_wall_damaged.glb", "cover_m": 0.7},
+{"model": "res://assets/props/breakables/low_wall_ruin.glb", "cover_m": 0.4}],
+"stuff": "stone"
+},
+"sandbags": {
+"band": 100.0,
+"bullet": 0.5,
+"states": [{},
+{"wear": 12},
+{"model": "res://assets/props/breakables/sandbags_slumped.glb", "cover_m": 0.9},
+{"model": "res://assets/props/breakables/sandbags_burst.glb", "cover_m": 0.6},
+{"model": "res://assets/props/breakables/sandbags_ruin.glb", "cover_m": 0.25}],
+"stuff": "sack"
+}
+}
+props = Array[Dictionary]([{
+"kind": "crate",
+"node": "NavigationRegion3D/Cover/ZoneCrateNorthWest"
+}, {
+"kind": "crate",
+"node": "NavigationRegion3D/Cover/ZoneCrateNorthEast"
+}, {
+"kind": "crate",
+"node": "NavigationRegion3D/Cover/ZoneCrateSouthWest"
+}, {
+"kind": "crate",
+"node": "NavigationRegion3D/Cover/ZoneCrateSouthEast"
+}, {
+"kind": "low_wall",
+"node": "NavigationRegion3D/Cover/HilltopWallWest"
+}, {
+"kind": "low_wall",
+"node": "NavigationRegion3D/Cover/HilltopWallEast"
+}, {
+"kind": "low_wall",
+"node": "NavigationRegion3D/Cover/HillApproachWallWest"
+}, {
+"kind": "low_wall",
+"node": "NavigationRegion3D/Cover/HillApproachWallEast"
+}, {
+"kind": "sandbags",
+"node": "NavigationRegion3D/Cover/DistrictSandbagsWest"
+}, {
+"kind": "sandbags",
+"node": "NavigationRegion3D/Cover/DistrictSandbagsEast"
+}])

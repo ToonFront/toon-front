@@ -18,7 +18,7 @@ const REMAPPABLE := {
 	&"weapon_2": "Weapon 2", &"ability_bandage": "Field Bandage", &"ability_blazing": "Blazing Barrel",
 	&"roll": "Dodge roll", &"shoulder_swap": "Swap shoulder", &"crouch": "Crouch",
 	&"role_menu": "Role menu (in camp, setup)", # feature escort: scripts/modes/escort_role_menu.gd
-	&"role_tool": "Role tool",
+	&"role_tool": "Role tool", &"melee": "Knife (the Corsair)",
 	&"shout": "Shout", # feature charm: the shout (scripts/charm/shouts.gd)
 	&"squad_orders": "Squad orders", &"scoreboard": "Scoreboard", &"pause": "Pause menu", &"pause_alt": "Pause menu (second key)",
 }
@@ -64,6 +64,7 @@ static func can_remap(action: StringName) -> bool:
 ## The actions this module adds itself (the second pause key)
 static func ensure_actions() -> void:
 	MoveInput.ensure_actions() # the roll and the shoulder swap (scripts/moves)
+	load("res://scripts/roles/kit/knife.gd").ensure_action() # lane deadeye: the Corsair's knife, T
 	load("res://scripts/charm/shouts.gd").ensure_action() # feature charm: the shout, H (loaded, not typed: no cycle into the match classes)
 	if InputMap.has_action(PAUSE_ALT):
 		return

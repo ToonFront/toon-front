@@ -159,7 +159,7 @@ func _touches(unit: BaseCharacter, obstacle: String) -> bool:
 	capsule.radius += TOUCH_M
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = capsule
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask() # what the bot walks into (the walk layer while a map is up)
 	query.transform = body_shape.global_transform
 	for hit: Dictionary in unit.get_world_3d().direct_space_state.intersect_shape(query, 16):
 		var body := hit.collider as Node

@@ -210,12 +210,29 @@ func _hall_placements() -> Array:
 		return out
 	var centre := block.global_position
 	for normal: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
-		var hit := _ray(centre + normal * 12.0 + Vector3.UP * 1.0, centre + Vector3.UP * 1.0)
-		if hit.is_empty() or (hit["collider"] as Node) != block and not block.is_ancestor_of(hit["collider"] as Node):
+		var tangent := normal.cross(Vector3.UP)
+		var hit := {}
+		for off in [0.0, 1.5, -1.5, 3.0, -3.0]:
+			var shift: Vector3 = tangent * off
+			var h := _ray(centre + shift + normal * 12.0 + Vector3.UP * 1.0, centre + shift + Vector3.UP * 1.0)
+			if not h.is_empty() and ((h["collider"] as Node) == block or block.is_ancestor_of(h["collider"] as Node)):
+				hit = h
+				break
+		if hit.is_empty():
 			continue
+		var back := 0.42
+		for b in [0.42, 0.6, 0.9, 1.3]: # the first stand-off whose roof probe (a 0.05 m cross) is unanimous: the drone check must not sit on an eave's edge
+			back = b
+			var at: Vector3 = (hit["position"] as Vector3) + normal * b
+			var ground := _on_ground(at)
+			var votes := 0
+			for d in [Vector3.ZERO, Vector3(0.05, 0, 0), Vector3(-0.05, 0, 0), Vector3(0, 0, 0.05), Vector3(0, 0, -0.05)]:
+				votes += int(not _ray(ground + d + Vector3.UP * 1.9, ground + d + Vector3.UP * ReplayCamera.DRONE_TO.y).is_empty())
+			if votes == 0 or votes == 5:
+				break
 		for h in 8:
 			for dist in VICTIM_M:
-				var p := _add(out, "hall", 0.42, h, dist, (hit["position"] as Vector3) + normal * 0.42, normal)
+				var p := _add(out, "hall", back, h, dist, (hit["position"] as Vector3) + normal * back, normal)
 				if not p.is_empty():
 					p["name"] += " side(%d,%d)" % [roundi(normal.x), roundi(normal.z)]
 	return out

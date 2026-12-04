@@ -25,7 +25,7 @@ static func candidates(p: Player, flags: Array, limit: int = 48) -> Array:
 						var eye: Vector3 = spot + Vector3(0.0, 1.4, 0.0)
 						if Grapnel.plan(p, eye, dir).is_empty():
 							continue
-						var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + dir * Grapnel.RANGE, 1))
+						var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + dir * Grapnel.RANGE, ShotSkin.unit_mask()))
 						if not _wide(space, eye, dir, hit):
 							continue
 						# aim low on the face too: from behind the shoulder a ray at the lip can strike the top (a floor)
@@ -42,7 +42,7 @@ static func _wide(space: PhysicsDirectSpaceState3D, eye: Vector3, dir: Vector3, 
 	var side := dir.cross(Vector3.UP).normalized() * 0.6
 	var d0 := eye.distance_to(hit.position)
 	for s: Vector3 in [side, -side]:
-		var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye + s, eye + s + dir * Grapnel.RANGE, 1))
+		var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye + s, eye + s + dir * Grapnel.RANGE, ShotSkin.unit_mask()))
 		if h.is_empty() or absf((eye + s).distance_to(h.position) - d0) > 0.5 or (h.normal as Vector3).dot(hit.normal) < 0.9:
 			return false
 	return true
@@ -65,7 +65,7 @@ static func camera_takes(p: Player) -> bool:
 static func camera_hit(p: Player) -> String:
 	var ray: Array = p.camera_pivot.aim_ray(p.global_position + Vector3(0.0, p.aim_height, 0.0))
 	var dir := (ray[1] as Vector3).normalized()
-	var hit := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ray[0], ray[0] + dir * Grapnel.RANGE, 1))
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ray[0], ray[0] + dir * Grapnel.RANGE, ShotSkin.unit_mask()))
 	if hit.is_empty():
 		return "nothing in %.0f m" % Grapnel.RANGE
 	return "d=%.1f ny=%.2f rise=%.1f on %s" % [(ray[0] as Vector3).distance_to(hit.position), (hit.normal as Vector3).y, (hit.position as Vector3).y - p.global_position.y, (hit.collider as Node).name if hit.collider is Node else "?"]

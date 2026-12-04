@@ -16,6 +16,11 @@ const RIM_COLOR := Color(0.04, 0.04, 0.07)
 var spots: Dictionary = {}
 ## unit -> the unit that spotted it last (the HUD and the tests read it)
 var spotted_by: Dictionary = {}
+## Lane deadeye, contract 4: unit -> {team: expiry}: the Deadeye's Spyglass Mark. A marked unit takes MARK_DAMAGE times
+## the damage from the marking team (mark_damage, the one line at the top of HealthComponent.take_damage). The server
+## and the offline game hold it; a client needs only the spot (EV_SPOT) to draw it.
+var marks: Dictionary = {}
+const MARK_DAMAGE: float = 1.15
 var clock: float = 0.0
 ## How many enemies were spotted (each spot of each enemy counts once)
 var spot_count: int = 0
@@ -65,6 +70,38 @@ func spot(unit: BaseCharacter, team: int, seconds: float, by: BaseCharacter = nu
 	spotted_by[unit] = by
 	spot_count += 1
 
+## The Spyglass Mark: a spot that also makes `unit` take more damage from `team` for `seconds`
+func mark(unit: BaseCharacter, team: int, seconds: float, by: BaseCharacter = null) -> void:
+	spot(unit, team, seconds, by)
+	if not marks.has(unit):
+		marks[unit] = {}
+	marks[unit][team] = maxf(float(marks[unit].get(team, 0.0)), clock + seconds)
+
+func is_marked_by(unit: Node, team: int) -> bool:
+	return marks.has(unit) and float((marks[unit] as Dictionary).get(team, -1.0)) > clock
+
+## Contract 4: whether any team holds a mark on `unit` now
+static func is_marked(unit: BaseCharacter) -> bool:
+	if _live == null or not is_instance_valid(_live) or not _live.marks.has(unit):
+		return false
+	for team: int in _live.marks[unit]:
+		if _live.is_marked_by(unit, team):
+			return true
+	return false
+
+## Contract 6 (ruling R-7), HealthComponent.take_damage's first line: the damage `unit` takes from `attacker`. A unit
+## marked by the attacker's team takes MARK_DAMAGE times `amount`. Ruling R-6: the mark never makes a one-shot, so a
+## hit that was under RoleCombat.MIN_HEALTH stays under it (79 at most). Only the Long Rifle's full-charge head shot
+## (already a KO before the mark) may kill from full health.
+static func mark_damage(unit: Node, attacker: Node, amount: float, _is_headshot: bool = false) -> float:
+	if _live == null or attacker == null or amount <= 0.0 or not is_instance_valid(_live) or not is_instance_valid(attacker):
+		return amount
+	var team: Variant = attacker.get(&"team")
+	if team == null or not _live.is_marked_by(unit, int(team)):
+		return amount
+	var out := amount * MARK_DAMAGE
+	return minf(out, RoleCombat.MIN_HEALTH - 1.0) if amount < RoleCombat.MIN_HEALTH else out
+
 func is_spotted(unit: Node, team: int) -> bool:
 	if not spots.has(unit):
 		return false
@@ -79,6 +116,7 @@ func _physics_process(delta: float) -> void:
 	for unit in spots.keys():
 		if not is_instance_valid(unit) or (unit as BaseCharacter).health_component.is_dead:
 			spots.erase(unit) # a spot ends with the life it was on
+			marks.erase(unit)
 			spotted_by.erase(unit)
 
 func _process(_delta: float) -> void:

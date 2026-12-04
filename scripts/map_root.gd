@@ -29,9 +29,11 @@ func _ready() -> void:
 	_place_flags_and_camps()
 	_stand_pieces_on_ground()
 	_tell_the_shaders()
+	ShotSkin.install(self, nav_region) # lane coverline: shots meet the drawn model, units and the bake the walk shapes
 	# Bake from the colliders under the region at load, so geometry edits never need a manual re-bake.
 	# (A kit building's footprint is its child and so under the region: the bake cuts it out.)
 	_bake_navigation()
+	Breakables.build(self) # lane breakable: the map's list of cover that breaks (none: nothing is built)
 	var ambience := AudioStreamPlayer.new()
 	var loop := SEA_LOOP as AudioStreamWAV # one stream for every match: each copy made its own web AudioBuffer (lane websoak)
 	if loop:

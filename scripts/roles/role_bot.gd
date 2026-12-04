@@ -45,6 +45,8 @@ const MOMENT_AREA: float = 15.0
 static func tick(brain: BotBrain, delta: float) -> void:
 	var unit := brain.bot_character
 	var state := Roles.state(unit)
+	RifleCharge.step(unit, brain.current_state == S.COMBAT and BotArms.aiming(brain), delta) # lane deadeye: a bot's Long Rifle obeys the same charge
+	if not unit.health_component.is_dead: CutlassBot.face_run(brain, delta) # lane cutlass: a bot that hears an enemy CUTLASS RUN faces the call
 	if state == null or state.role == null or unit.health_component.is_dead or state.pull != null:
 		return
 	state.kit_think -= delta
@@ -74,6 +76,8 @@ static func reach(brain: BotBrain) -> float:
 ## Each fight frame, after the brain's own strafe: beyond the band's inner part close in (a Boarder rushes), inside it
 ## back off (a Lookout gives ground), in it only strafe. Past FIRE_REACH of the far edge, hold fire.
 static func keep_range(brain: BotBrain, dist: float, toward: Vector3) -> void:
+	if DeadeyeBot.hunt(brain, dist, toward): # lane deadeye: a Corsair's knife half (a stab, or the cloaked run in)
+		return
 	var home := _home(brain.bot_character)
 	if home.y <= 0.0:
 		return
@@ -100,6 +104,12 @@ static func _lookout(brain: BotBrain, state: RoleState) -> void:
 	var board := unit.get_tree().get_first_node_in_group(SpotBoard.GROUP) as SpotBoard
 	var facing := -unit.global_basis.z
 	var half_cone := cos(deg_to_rad(brain.difficulty.view_cone_deg) * 0.5)
+	# Main's ruling D-4, one sim rule: within Spyglass.RANGE the bot's F marks through cover like a human's (this is
+	# what shows a human the foes his bot mates found); beyond it the mark needs sight, as the tool does. A foe behind
+	# cover goes first: that mark tells the team something nobody sees (the brief's "new information" bar). A foe in
+	# plain sight is marked only when he is the bot's own target in a fight (the 1.15x on the foe he snipes).
+	var seen: BaseCharacter = null
+	var hidden: BaseCharacter = null
 	for node in unit.get_tree().get_nodes_in_group("characters"):
 		var other := node as BaseCharacter
 		if other == null or other.team == unit.team or other.health_component.is_dead:
@@ -108,13 +118,18 @@ static func _lookout(brain: BotBrain, state: RoleState) -> void:
 			continue
 		var to := other.global_position - unit.global_position
 		var flat := Vector3(to.x, 0.0, to.z)
-		if flat.length() < LOOKOUT_MIN_RANGE or flat.length() > Spyglass.RANGE or facing.dot(flat.normalized()) < half_cone:
+		if flat.length() < LOOKOUT_MIN_RANGE or flat.length() > Spyglass.SIGHT_RANGE or facing.dot(flat.normalized()) < half_cone:
 			continue
-		if not brain.has_line_of_sight(other):
-			continue
-		var chest := other.global_position + Vector3(0.0, 1.1, 0.0)
+		if brain.has_line_of_sight(other):
+			if other == brain.current_target and brain.current_state == S.COMBAT and not RoleBody.neutral: # the base body (a suite) has no 1.15x snipe
+				seen = other # the foe he snipes: the mark's 1.15x
+		elif flat.length() <= Spyglass.RANGE:
+			hidden = other
+			break
+	var pick := hidden if hidden else seen
+	if pick:
+		var chest := pick.global_position + Vector3(0.0, 1.1, 0.0)
 		state.use_tool(eye, (chest - eye).normalized())
-		return
 
 static func _cook(state: RoleState) -> void:
 	var unit := state.unit
@@ -179,13 +194,10 @@ static func _kit(brain: BotBrain, state: RoleState) -> void:
 	if state.barge != null:
 		return
 	var eye := RoleTools.eye(unit)
-	if state.moment_ready():
-		var foes := _known_foes(brain, KitAbilities.foes_near(unit.get_tree(), unit.team, unit.global_position, MOMENT_AREA))
-		var on_contested := _on_flag(brain) and brain.target_flag.is_contested
-		if foes.size() >= MOMENT_FOES or on_contested:
-			var aim: Variant = _aim_at(foes, brain)
-			if aim != null and state.use_moment(eye, ((aim as Vector3) - eye).normalized()):
-				return
+	if state.moment_ready() and not DeadeyeBot.owns_moment(brain, state): # lane deadeye: the Blackout has its own rule
+		var aim: Variant = MomentBot.aim(brain, state, THINK_SECONDS) # lane moments: a bot keeps its Q for a trigger
+		if aim != null and state.use_moment(eye, ((aim as Vector3) - eye).normalized()):
+			return
 	if state.gadget_cooldown > 0.0:
 		return
 	match state.role.gadget.id:
@@ -201,6 +213,9 @@ static func _kit(brain: BotBrain, state: RoleState) -> void:
 				return # badly hurt: BotBrain breaks off this frame and bandages on the way (RoleBot.bandage)
 			var mate := KitAbilities.nearest_hurt_mate(unit, KitAbilities.BANDAGE_MATE_RADIUS)
 			if hc.current_hp < hc.max_hp * BANDAGE_BELOW or (mate and mate.health_component.current_hp < mate.health_component.max_hp * BANDAGE_BELOW):
+				state.use_gadget(eye, -unit.global_basis.z)
+		&"slip_away": # lane deadeye: a foe is close: slip away (scripts/roles/deadeye_bot.gd)
+			if DeadeyeBot.wants_cloak(brain):
 				state.use_gadget(eye, -unit.global_basis.z)
 		&"keg_mine", &"signal_bell":
 			if unit.is_on_floor() and (brain.current_state == S.HOLD_ZONE or _near_flag(brain, APPROACH_RANGE)):

@@ -159,6 +159,7 @@ func _draw_weapon(index: int) -> void:
 func fire_weapon(origin: Vector3, direction: Vector3, spread_scale: float = 1.0) -> Dictionary:
 	if not current_weapon or (ride != null and ride.blocks_fire(self)): # a cart's driver holds the reins
 		return {"hit": false}
+	SlipAway.end(self) # lane deadeye: a shot ends the Stealth (the knife is Knife.press, on its own key)
 	var blazing := is_blazing_active()
 	var shot := current_weapon.fire(origin, direction, blazing, self, spread_scale * kit_spread_scale)
 	var target := shot.get("target") as BaseCharacter
@@ -231,7 +232,7 @@ func _on_damage_taken(amount: float, is_headshot: bool, attacker: Node) -> void:
 func _on_died(_killer: Node) -> void:
 	set_physics_process(false)
 	collision_layer = 0
-	collision_mask = 1 # Environment only
+	collision_mask = ShotSkin.unit_mask() # Environment only (the walk layer while a map is up: lane coverline)
 	velocity = Vector3.ZERO
 
 func process_abilities_and_buffs(delta: float) -> void:

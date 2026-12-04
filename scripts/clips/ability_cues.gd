@@ -27,7 +27,7 @@ static func table() -> Dictionary:
 		&"boarding_party": [KitAbilities.PARTY_RADIUS, KitAbilities.PARTY_SECONDS, &"", ""],
 		&"pepper_pot": [KitAbilities.PEPPER_RADIUS, KitAbilities.PEPPER_SECONDS, &"", "whoosh"],
 		&"blazing_barrel": [0.0, KitAbilities.BARREL_RANGE / KitAbilities.BARREL_SPEED, &"", "thud"],
-		&"flare": [KitAbilities.FLARE_RADIUS, KitAbilities.FLARE_SPOT_SECONDS, &"", "whoosh"],
+		&"flare": [CutlassRun.RADIUS, CutlassRun.WINDUP + CutlassRun.SECONDS, &"", "whoosh"], # lane cutlass: the CUTLASS RUN
 	}
 const TOOL_IDS := {&"boarder": &"grapnel", &"lookout": &"spyglass", &"cook": &"stew_pot", &"sapper": &"sandbags"}
 

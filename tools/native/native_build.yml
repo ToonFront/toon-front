@@ -1,0 +1,101 @@
+# Native desktop builds of Toon Front (Forward+, Windows x86_64 and Linux x86_64) on a GitHub runner, lane native.
+# Dispatch only; copied as tests.yml onto a throwaway ci/ branch by tools/native/gh_native.sh (a workflow file is only
+# dispatchable by a name main already has). ARTIFACT ONLY: nothing is released, published or deployed.
+#   The export templates come from the pinned official release (sha512 below, 1.07 GB, cached after the first run);
+#   only the four desktop templates are kept. The Linux build is smoked headless (door, then an offline match) and the
+#   smoke is shown to FAIL when a fault is planted. The Windows build is checked for shape (PE header, pck beside it);
+#   the runner cannot run it.
+name: native
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+  GODOT_SHA256: 7de56444b130b10af84d19c7e0cf63cf9e9937ee4ba94364c3b7dd114253ca21
+  TPZ_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+  TPZ_SHA512: 476366caf0fd45a8f24136cf9cf1dc0bc2b96f7c82d53e5f82200b55aefd07b286d283fd6f1ce29e0de70648c5a51d3b12f96c6d4fafd4e8c4878ecda6406d6a
+  TOON_FRONT_ROOT: ${{ github.workspace }}
+  TF_NO_PUBLIC_SERVER: "1"
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/setup
+        with:
+          assets-token: ${{ secrets.ASSETS_TOKEN }}
+      - name: Desktop export templates from the cache
+        id: tpl-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-4.3-stable-desktop-templates-${{ env.TPZ_SHA512 }}
+      - name: Desktop export templates (pinned URL, sha512 of the official release)
+        if: steps.tpl-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tpl.tpz" "$TPZ_URL"
+          echo "$TPZ_SHA512  $RUNNER_TEMP/tpl.tpz" | sha512sum -c -
+          D=~/.local/share/godot/export_templates/4.3.stable; mkdir -p "$D"
+          unzip -q -j "$RUNNER_TEMP/tpl.tpz" templates/version.txt templates/linux_release.x86_64 templates/linux_debug.x86_64 \
+            templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe -d "$D"
+          rm -f "$RUNNER_TEMP/tpl.tpz"
+      - name: Templates on disk
+        run: ls -l ~/.local/share/godot/export_templates/4.3.stable; cat ~/.local/share/godot/export_templates/4.3.stable/version.txt
+      - name: Import (the glTF import of Godot 4.3 sometimes crashes once)
+        run: |
+          for a in 1 2 3 4; do timeout 300 "$GODOT" --headless --import --path . > import.log 2>&1 && break; echo "import attempt $a crashed"; rm -rf .godot; [ "$a" = 4 ] && { tail -n 20 import.log; exit 2; }; done
+      - name: Export Linux and Windows (Forward+, release)
+        run: |
+          mkdir -p build_native/linux build_native/windows
+          "$GODOT" --headless --path . --export-release "Linux" build_native/linux/ToonFront.x86_64 2>&1 | tee export_linux.log | grep -E "ERROR|No export template|export" | head -20
+          "$GODOT" --headless --path . --export-release "Windows Desktop" build_native/windows/ToonFront.exe 2>&1 | tee export_win.log | grep -E "ERROR|No export template|export" | head -20
+          ls -l build_native/linux build_native/windows
+          test -s build_native/linux/ToonFront.x86_64 && test -s build_native/linux/ToonFront.pck
+          test -s build_native/windows/ToonFront.exe && test -s build_native/windows/ToonFront.pck
+      - name: Windows build shape (PE header MZ, pck beside it; the runner cannot run it)
+        run: |
+          head -c 2 build_native/windows/ToonFront.exe | xxd -p | grep -qx 4d5a && echo "PASS windows exe has the MZ header"
+          F=$(head -c 4 build_native/windows/ToonFront.pck | xxd -p); echo "pck magic $F"; [ "$F" = 47445043 ] && echo "PASS windows pck has the GDPC magic"
+      - name: Linux smoke, FAIL first (a planted fault must fail, rc not 0)
+        run: |
+          chmod +x build_native/linux/ToonFront.x86_64
+          B="build_native/linux/ToonFront.x86_64 --headless --fixed-fps 60 --script res://scripts/native/native_smoke.gd -- seconds=3"
+          for plant in door match; do
+            set +e; TF_SMOKE_PLANT=$plant timeout 300 $B > smoke_plant_$plant.log 2>&1; rc=$?; set -e
+            grep -E "^(FAIL|RESULT)" smoke_plant_$plant.log; echo "planted $plant: rc=$rc"
+            [ "$rc" != 0 ] && grep -q "^FAIL" smoke_plant_$plant.log || { echo "the plant $plant did not fail the smoke: the check cannot fail"; exit 1; }
+          done
+      - name: Linux smoke (the door, then an offline match, headless)
+        run: |
+          set +e
+          timeout 300 build_native/linux/ToonFront.x86_64 --headless --fixed-fps 60 --script res://scripts/native/native_smoke.gd -- seconds=10 > smoke.log 2>&1; rc=$?
+          set -e
+          grep -E "^(INFO|PASS|FAIL|RESULT)" smoke.log; echo "smoke rc=$rc"
+          [ "$rc" = 0 ] && grep -q "^RESULT native_smoke fail=0" smoke.log
+      - name: Sizes
+        run: |
+          du -sh build_native/linux build_native/windows
+          ls -l build_native/linux build_native/windows | awk '{print $5, $9}'
+      - name: Zip
+        run: |
+          mkdir -p out; (cd build_native && zip -qr ../out/ToonFront-linux-x86_64.zip linux && zip -qr ../out/ToonFront-windows-x86_64.zip windows)
+          ls -l out
+      - name: Artifacts (3 days, never published)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-builds
+          path: out/
+          retention-days: 3
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-logs
+          path: |
+            smoke*.log
+            export_*.log
+            import.log
+          retention-days: 7
+          if-no-files-found: warn

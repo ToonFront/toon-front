@@ -374,8 +374,8 @@ func _pad_at(at: Vector3, yaw: float, base: Vector3) -> Transform3D:
 		if grown.has_point(Vector2(at.x, at.z)) or grown.has_point(Vector2(-at.x, at.z)):
 			return Transform3D.IDENTITY
 	var space := get_viewport().world_3d.direct_space_state
-	var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 40.0, at.z), Vector3(at.x, -20.0, at.z), 1))
-	var down_twin := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-at.x, 40.0, at.z), Vector3(-at.x, -20.0, at.z), 1))
+	var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 40.0, at.z), Vector3(at.x, -20.0, at.z), ShotSkin.unit_mask()))
+	var down_twin := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-at.x, 40.0, at.z), Vector3(-at.x, -20.0, at.z), ShotSkin.unit_mask()))
 	if down.is_empty() or down_twin.is_empty() or absf(down.position.y - down_twin.position.y) > 0.05 or down.normal.y < cos(deg_to_rad(8.0)):
 		return Transform3D.IDENTITY
 	var ground: Vector3 = down.position
@@ -440,7 +440,7 @@ func _cover_by(centre: Vector3, basis: Basis, along: Vector3, r: float, ground: 
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = part[0]
 		q.transform = Transform3D(basis, part[1] + Vector3.UP * 1.05)
-		q.collision_mask = 1
+		q.collision_mask = ShotSkin.unit_mask()
 		q.exclude = [ground]
 		for hit: Dictionary in get_viewport().world_3d.direct_space_state.intersect_shape(q, 64):
 			if not out.has(hit.rid):
@@ -456,7 +456,7 @@ func _walk_open(from: Vector3, to: Vector3, lift: float) -> bool:
 	q.shape = capsule
 	q.transform = Transform3D(Basis.IDENTITY, Vector3(from.x, maxf(from.y, to.y) + lift + capsule.height * 0.5, from.z))
 	q.motion = Vector3(to.x - from.x, 0.0, to.z - from.z)
-	q.collision_mask = 1
+	q.collision_mask = ShotSkin.unit_mask()
 	return get_viewport().world_3d.direct_space_state.cast_motion(q)[0] >= 0.999
 
 # ---- USE ----------------------------------------------------------------------------------------

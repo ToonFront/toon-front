@@ -154,7 +154,7 @@ func _trouble(pad: Transform3D) -> String:
 	for h: float in HEIGHTS:
 		for ray: Array in rays:
 			var from: Vector3 = ray[0] + Vector3.UP * h
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + (ray[1] as Vector3) * (MuleCart.BODY_RADIUS + ROOM_M), 1, skip))
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + (ray[1] as Vector3) * (MuleCart.BODY_RADIUS + ROOM_M), ShotSkin.unit_mask(), skip))
 			if hit.is_empty() or hit.normal.y > 0.7:
 				continue
 			var key: String = String((hit.collider as Node).name) if hit.collider is Node else str(hit.rid)

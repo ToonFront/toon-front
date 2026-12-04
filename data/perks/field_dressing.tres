@@ -6,6 +6,9 @@
 script = ExtResource("1_perk")
 id = &"field_dressing"
 display_name = "Field Dressing"
-blurb = "The bandage is ready 10 % sooner"
+blurb = "{slot} ready {pct} % sooner ({from} s to {to} s)"
 tier = 2
-bandage_cooldown_scale = 0.9
+pool = 1
+role = &"cook"
+slot = &"gadget"
+cooldown_scale = 0.9

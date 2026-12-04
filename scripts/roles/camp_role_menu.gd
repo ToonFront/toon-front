@@ -61,7 +61,14 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	var p := player()
 	var show := p != null and not open and not (p.touch != null and p.touch.active) and RoleCamp.here(p)
-	hint.visible = show
+	hint.visible = show and not _cards_open() # the pick cards and their clock bar sit over the hint's line
 	if show:
 		var wait := Roles.state(p).respec_wait
 		hint.text = "[%s] Change role%s" % [AccessInput.label_of(AccessInput.binding_of(ACTION)), " in %d s" % ceili(wait) if wait > 0.0 else ""]
+
+func _cards_open() -> bool:
+	for bar: Node in get_tree().get_nodes_in_group(&"perk_bar"):
+		var box: Control = bar.get("cards_box")
+		if box != null and box.visible:
+			return true
+	return false

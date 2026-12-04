@@ -1,8 +1,8 @@
 class_name PerkBar
 extends Control
 # The crew's level on screen (GAME_DESIGN 6): the team XP bar above the health block, the two crews' levels, and,
-# when the crew has a pick to make, two cards with a one-tap pick (a tap or a click on a card, or the keys 3 and 4)
-# and the clock of the timeout. Its own node under the HUD; it reads TeamLevels and asks it to pick, nothing else.
+# when the player has a pick to make, its own two cards (lane perkpick: card 1 general, card 2 for its role) with a
+# one-tap pick (a tap or a click on a card, or the keys 3 and 4) and the clock of the timeout. Its own node under the HUD; it reads TeamLevels and asks it to pick, nothing else.
 
 const CARD_KEYS: Array[Key] = [KEY_3, KEY_4]
 const ACTIONS: Array[StringName] = [&"perk_pick_1", &"perk_pick_2"]
@@ -15,6 +15,8 @@ const CARDS_BOTTOM_GAP: float = 96.0
 const DIM := Color(0.85, 0.87, 0.9)
 
 var team: int = BaseCharacter.Team.BLUE
+## The player's own unit: its offer is the one shown, its tap its own pick
+var me: BaseCharacter = null
 var crew_label := Label.new()
 var foe_label := Label.new()
 var bar := ProgressBar.new()
@@ -29,7 +31,9 @@ static func create(levels: TeamLevels, gm: GameManager) -> PerkBar:
 	var node := PerkBar.new()
 	node.name = "PerkBar"
 	node._levels = levels
-	gm.player_spawned.connect(func(p: Player) -> void: node.team = p.team)
+	gm.player_spawned.connect(func(p: Player) -> void:
+		node.team = p.team
+		node.me = p)
 	return node
 
 func _ready() -> void:
@@ -71,6 +75,7 @@ func _ready() -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		crew.add_child(c)
 
+	add_to_group(&"perk_bar") # CampRoleMenu hides its hint under the open cards
 	cards_box.name = "Cards"
 	cards_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	cards_box.offset_left = -CARDS_SIZE.x / 2.0
@@ -108,8 +113,8 @@ func _ready() -> void:
 	cards_box.visible = false
 	if _levels:
 		_levels.offer_made.connect(_on_offer)
-		_levels.perk_picked.connect(func(t: int, _perk: PerkDef, _by_timeout: bool) -> void:
-			if t == team:
+		_levels.perk_picked.connect(func(unit: BaseCharacter, _perk: PerkDef, _by_timeout: bool) -> void:
+			if unit == me:
 				cards_box.visible = false)
 	refresh()
 
@@ -120,11 +125,11 @@ func crew_rect() -> Rect2:
 func cards_rect() -> Rect2:
 	return cards_box.get_global_rect()
 
-## A tap on card `i` (or its key): the crew's pick
+## A tap on card `i` (or its key): the player's own pick
 func tap(i: int) -> bool:
-	if _levels == null or not cards_box.visible:
+	if _levels == null or not cards_box.visible or not is_instance_valid(me):
 		return false
-	return _levels.pick_card(team, i)
+	return _levels.pick_card(me, i)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not cards_box.visible or not event.is_pressed() or event.is_echo():
@@ -134,16 +139,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-func _on_offer(t: int, for_level: int, offer: Array, human: bool) -> void:
-	if t != team or not human:
+## The tag a card shows: whether it is for any role or for the player's own role
+static func pool_tag(perk: PerkDef) -> String:
+	if perk.pool == PerkDef.Pool.ROLE:
+		var role := Roles.def(perk.role)
+		return "%s ONLY" % (role.display_name.to_upper() if role else String(perk.role).to_upper())
+	return "ANY ROLE"
+
+func _on_offer(unit: BaseCharacter, for_level: int, offer: Array, human: bool) -> void:
+	if unit != me or not human:
 		return
 	cards_title.text = "CREW LEVEL %d  -  PICK ONE" % for_level
-	var suggested := _levels.default_card(t)
+	var suggested := _levels.default_card(unit)
 	for i in cards.size():
 		var perk: PerkDef = offer[i] if i < offer.size() else null
 		cards[i].visible = perk != null
 		if perk:
-			cards[i].text = "[%d] %s%s\n%s" % [i + 3, perk.display_name, "  (default)" if perk == suggested else "", perk.blurb]
+			cards[i].text = "[%d] %s%s\n%s: %s" % [i + 3, perk.display_name, "  (default)" if perk == suggested else "", pool_tag(perk), perk.text(Roles.of(unit))]
 	cards_box.visible = true
 
 func refresh() -> void:

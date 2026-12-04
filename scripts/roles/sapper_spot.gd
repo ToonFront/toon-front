@@ -52,7 +52,7 @@ static func leaves_pocket(unit: BaseCharacter, centre: Vector3, basis: Basis) ->
 	box.size = Vector3(Sandbags.SIZE.x + 2.0 * CLEAR_M, high, Sandbags.SIZE.z + 2.0 * CLEAR_M)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask()
 	query.transform = Transform3D(basis, Vector3(centre.x, base_y + POCKET_FLOOR + high * 0.5, centre.z))
 	var own: Array[RID] = []
 	for node in unit.get_tree().get_nodes_in_group(Sandbags.GROUP):

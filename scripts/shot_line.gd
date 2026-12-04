@@ -46,7 +46,7 @@ const ORIGIN_RADIUS: float = 1.2
 static func gun_point(unit: BaseCharacter) -> Vector3:
 	var mount := unit.weapon_holder.position if unit.weapon_holder else DEFAULT_MOUNT
 	var side := -1.0 if unit.gun_side < 0.0 else 1.0
-	var local := Vector3(side * clampf(mount.x, -GUN_REACH, GUN_REACH), clampf(mount.y, GUN_HEIGHT_MIN, GUN_HEIGHT_MAX), 0.0)
+	var local := Vector3(side * clampf(mount.x, -GUN_REACH, GUN_REACH), clampf(mount.y - CrouchGun.drop(unit), GUN_HEIGHT_MIN, GUN_HEIGHT_MAX), 0.0)
 	return unit.global_position + Basis(Vector3.UP, unit.rotation.y) * local
 
 ## Ray 2. `crosshair` is what ray 1 (from the crosshair start to `reach`) struck, {} for nothing; returns what the

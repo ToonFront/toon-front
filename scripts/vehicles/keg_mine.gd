@@ -75,6 +75,7 @@ func blow() -> void:
 		if unit and unit.team != team and not unit.health_component.is_dead and unit.global_position.distance_to(global_position) <= BLAST_REACH:
 			unit.health_component.take_damage(BLAST_DAMAGE, false, by if is_instance_valid(by) else null)
 			KitFx.mark(unit, &"launch", 1.2) # feature kits: the launched body tumbles, sooty, "OW!"
+	Breakables.blast(get_tree(), global_position, BLAST_REACH, Breakables.MINE_POWER) # lane breakable: the keg breaks cover
 	if walker_reach > 0.0:
 		KitAbilities.blast_knock(get_tree(), global_position, BLAST_REACH, BLAST_KNOCK) # feature kits: the launch
 	blown.emit()

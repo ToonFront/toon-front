@@ -657,8 +657,13 @@ func feedback_staged() -> void:
 	# a mate's kill is not the player's
 	var other: BaseCharacter = foes[3]
 	other.health_component.reset()
-	place(other, mates[1].global_position + Vector3(8, 0, 0))
-	await frames(2)
+	# 8 m off the mate on a side its gun sees clear (lane coverline: with the shot skins the drawn BaseWallSouthEast
+	# stands 4.6 m east of this mate and takes a round its old box let through)
+	for off: Vector3 in [Vector3(8, 0, 0), Vector3(-8, 0, 0), Vector3(0, 0, 8), Vector3(0, 0, -8)]:
+		place(other, mates[1].global_position + off)
+		await frames(2)
+		if ShotLine.through_gun(mates[1], {}, other.global_position + Vector3(0, other.aim_height, 0)).is_empty():
+			break
 	other.health_component.current_hp = 5.0
 	fire_at.call(mates[1], other.global_position + Vector3(0, other.aim_height, 0))
 	await frames(2)

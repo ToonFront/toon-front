@@ -3,8 +3,11 @@ extends Node
 # Team levels and perks inside one match (GAME_DESIGN 6, milestone M6). Each team has one XP bar: a trickle that is
 # the floor (zero kills still reaches level 2 at 3:00 and level 3 at 6:00) plus what the crew earns from kills,
 # assists, flag captures and flag holds. Level 2 offers two of the three minor perks, level 3 two of the three major
-# ones; one tap picks, and when nobody picks in PICK_TIMEOUT_S the bots' choice is taken. A bot crew picks at once.
-# Everything resets with the match.
+# ones.
+# Lane perkpick (2026-12-03: "own pick per player"): the crew levels together, but at each crew level EVERY
+# unit gets its own offer of two cards, card 1 general (any role), card 2 for its own role (PerkTable). A human picks
+# with one tap; no pick in PICK_TIMEOUT_S takes the default card; a bot picks its own at once (a seeded coin). A perk
+# acts on its holder only (UnitPerks), never on the team. Everything resets with the match.
 #
 # The rubber band (GAME_DESIGN 6): the team one level behind earns +50 % XP, the team ahead -30 %. It scales what is
 # earned, never the trickle, so the floor holds for both teams. A team is never two levels behind: when the leader
@@ -19,15 +22,16 @@ extends Node
 #                              other team's own level (at most 3); the other team levels by its XP as always
 #   TeamLevels.mode_override / lead_override    the same switches for tests, set before the match is booted
 #
-# Deterministic: it reads the match clock and draws only from the global, seeded RNG (which two of the three cards
-# an offer shows).
+# Deterministic: it reads the match clock and draws only from the global, seeded RNG (an offer's general card, a
+# bot's coin), units in the match's own order.
 
 signal xp_changed(team: int, total_xp: float, level: int)
 ## A crew reached `level` (2 or 3). The seam for M8's commander answers.
 signal leveled(team: int, level: int)
-## A crew has a pick to make: `offer` holds two PerkDef; `human` = a human may pick (else the bots took it at once)
-signal offer_made(team: int, level: int, offer: Array, human: bool)
-signal perk_picked(team: int, perk: PerkDef, by_timeout: bool)
+## A unit has a pick to make: `offer` holds its cards (general, own role); `human` = a human may pick (else the bot
+## took its own at once)
+signal offer_made(unit: BaseCharacter, level: int, offer: Array, human: bool)
+signal perk_picked(unit: BaseCharacter, perk: PerkDef, by_timeout: bool)
 
 const GROUP := &"team_levels"
 const MAX_LEVEL: int = 3
@@ -58,15 +62,14 @@ var forced_lead: int = -1
 ## Online client: a copy of the server's crew levels (PerkNet fills it). It keeps no XP of its own; a pick is sent.
 var mirror: bool = false
 var send_pick: Callable = Callable()
-## The match server: team -> whether a seated human plays on it (PerkNet sets it); unset = the offline player
-var human_on_team: Callable = Callable()
+## The match server: unit -> whether a seated human plays it (PerkNet sets it); unset = the offline player
+var human_on_unit: Callable = Callable()
 ## XP earned by each team (after the rubber band), without the trickle
 var earned: Array[float] = [0.0, 0.0]
 var level: Array[int] = [1, 1]
-## Each team's picked perks, in pick order
-var picks: Array = [[], []]
-## Each team's open offer (two PerkDef; empty = no pick waiting), the level it is for and its deadline (match time)
-var offer: Array = [[], []]
+## Each unit's open offer: unit -> its general card (the role card is implied: UnitPerks.role_card). The team's
+## offer level and deadline are shared: every unit of a crew is offered at the same moment.
+var unit_offer: Dictionary = {}
 var offer_level: Array[int] = [0, 0]
 var offer_deadline: Array[float] = [0.0, 0.0]
 ## Seconds of match time with a level gap of 0, 1 and 2 between the teams
@@ -159,13 +162,17 @@ func _physics_process(delta: float) -> void:
 			earn(_team_of(flag.current_owner), HOLD_XP_PER_FLAG_S * delta)
 	_update_levels()
 	gap_seconds[absi(level[0] - level[1])] += delta
-	for team in 2:
-		if offer[team].is_empty():
+	for key in unit_offer.keys(): # untyped: a typed loop variable errors on a freed key (a unit freed with its offer open)
+		if not is_instance_valid(key):
+			unit_offer.erase(key)
 			continue
-		# the time is up, or the human left the crew (a client dropped): the default card, at once
-		var late := _match.match_time >= offer_deadline[team]
-		if late or not has_human(team):
-			_pick(team, PerkTable.bot_choice(offer[team], MapRegistry.active().id), late)
+		var unit: BaseCharacter = key
+		# the time is up, or the human left the unit (a client dropped): the default card, at once
+		var late := _match.match_time >= offer_deadline[unit.team]
+		if late or not has_human(unit):
+			_pick(unit, default_card(unit), late)
+	for team in 2:
+		_next_offer(team)
 
 func _update_levels() -> void:
 	var target: Array[int] = [maxi(level[0], level_for(total_xp(0))), maxi(level[1], level_for(total_xp(1)))]
@@ -183,8 +190,7 @@ func _update_levels() -> void:
 			leveled.emit(team, level[team])
 			xp_changed.emit(team, total_xp(team), level[team])
 			_waiting[team].append(level[team])
-		if offer[team].is_empty() and not _waiting[team].is_empty():
-			_offer(team, _waiting[team].pop_front())
+		_next_offer(team)
 
 # ---- sources of XP ---------------------------------------------------------------------------
 
@@ -196,7 +202,9 @@ func _on_flag_taken(new_owner: CapturePoint.OwnerTeam, _old_owner: CapturePoint.
 		earn(_team_of(new_owner), CAPTURE_XP)
 
 func _on_unit_spawned(unit: BaseCharacter) -> void:
-	PerkTable.apply_to_unit(unit, picks[unit.team])
+	_apply(unit)
+	# a respawn or a new role re-arms the unit (RoleBody): its perks go back on after that frame's handlers
+	unit.respawned.connect(func() -> void: _apply.call_deferred(unit))
 	if mirror:
 		return
 	unit.health_component.damage_taken.connect(_on_hurt.bind(unit))
@@ -218,10 +226,10 @@ func _on_unit_killed(victim: BaseCharacter, killer: BaseCharacter, _is_headshot:
 	for helper in helpers:
 		if is_instance_valid(helper) and helper != killer and (helper as BaseCharacter).team == killer.team:
 			earn(killer.team, ASSIST_XP)
-	if PerkTable.refills_on_kill(picks[killer.team]) and killer.current_weapon and not killer.health_component.is_dead:
+	if UnitPerks.has(killer, "refill_on_kill") and killer.current_weapon and not killer.health_component.is_dead:
 		killer.current_weapon.finish_reload()
 
-# ---- perks -----------------------------------------------------------------------------------
+# ---- perks (each unit its own) -----------------------------------------------------------------
 
 func _team_units(team: int) -> Array[BaseCharacter]:
 	var out: Array[BaseCharacter] = []
@@ -230,67 +238,105 @@ func _team_units(team: int) -> Array[BaseCharacter]:
 			out.append(unit)
 	return out
 
-## True when a human plays on the team (offline: the player's crew), so its pick waits for a tap
-func has_human(team: int) -> bool:
-	if human_on_team.is_valid():
-		return human_on_team.call(team)
-	return _team_units(team).any(func(u: BaseCharacter) -> bool: return u.is_player_controlled())
+## True when a human plays the unit (offline: the player), so its pick waits for a tap
+func has_human(unit: BaseCharacter) -> bool:
+	if human_on_unit.is_valid():
+		return human_on_unit.call(unit)
+	return unit.is_player_controlled()
+
+## Puts the unit's own perks on its weapons and body
+func _apply(unit: BaseCharacter) -> void:
+	if is_instance_valid(unit):
+		PerkTable.apply_to_unit(unit, UnitPerks.cards(unit))
+
+## The cards of a unit's offer: the general card, then its role's card of the tier (none when it has no role)
+func cards_for(unit: BaseCharacter, general: PerkDef, tier: int) -> Array:
+	var out: Array = [general] if general else []
+	var own := UnitPerks.role_card(unit, tier)
+	if own:
+		out.append(own)
+	return out
+
+## The unit's open offer (empty: no pick waits)
+func offer_of(unit: BaseCharacter) -> Array:
+	if not unit_offer.has(unit):
+		return []
+	return cards_for(unit, unit_offer[unit], offer_level[unit.team])
+
+## True while a unit of the team has its pick open
+func team_open(team: int) -> bool:
+	return unit_offer.keys().any(func(u) -> bool: return is_instance_valid(u) and (u as BaseCharacter).team == team) # untyped: a typed parameter errors on a freed key
+
+## Keep a unit's open offer, and drop it when the unit leaves the tree (a freed Object key makes a Dictionary misbehave in Godot 4.3)
+func _hold_offer(unit: BaseCharacter, general: PerkDef) -> void:
+	unit_offer[unit] = general
+	var drop := _drop_offer.bind(unit)
+	if not unit.tree_exiting.is_connected(drop):
+		unit.tree_exiting.connect(drop)
+
+func _drop_offer(unit: BaseCharacter) -> void:
+	unit_offer.erase(unit)
+
+func _next_offer(team: int) -> void:
+	if not team_open(team) and not _waiting[team].is_empty():
+		_offer(team, _waiting[team].pop_front())
 
 func _offer(team: int, for_level: int) -> void:
-	var pool: Array = PerkTable.of_tier(for_level).filter(func(p: PerkDef) -> bool: return not picks[team].has(p))
-	while pool.size() > PerkTable.OFFER_SIZE:
-		pool.remove_at(randi() % pool.size())
-	if pool.is_empty():
-		return
-	var human := has_human(team)
-	offer[team] = pool
 	offer_level[team] = for_level
 	offer_deadline[team] = _match.match_time + PICK_TIMEOUT_S
-	offer_made.emit(team, for_level, pool, human)
-	if not human:
-		_pick(team, PerkTable.bot_choice(pool, MapRegistry.active().id), false)
+	var pool := PerkTable.general(for_level)
+	for unit in _team_units(team):
+		var general: PerkDef = pool[randi() % pool.size()] if not pool.is_empty() else null
+		var cards := cards_for(unit, general, for_level)
+		if cards.is_empty():
+			continue
+		_hold_offer(unit, general)
+		var human := has_human(unit)
+		offer_made.emit(unit, for_level, cards, human)
+		if not human:
+			_pick(unit, cards[randi() % cards.size()], false) # a bot: a seeded coin between its two cards
 
-## A human's one tap: card 0 or 1 of the team's open offer. False when there is no such card.
-func pick_card(team: int, card: int) -> bool:
-	if card < 0 or card >= offer[team].size():
+## A human's one tap: card 0 or 1 of the unit's open offer. False when there is no such card.
+func pick_card(unit: BaseCharacter, card: int) -> bool:
+	var cards := offer_of(unit)
+	if card < 0 or card >= cards.size():
 		return false
 	if mirror:
 		if send_pick.is_valid():
 			send_pick.call(card)
 		return send_pick.is_valid()
-	_pick(team, offer[team][card], false)
+	_pick(unit, cards[card], false)
 	return true
 
-## The card the timeout takes for the team's open offer (null when no pick waits)
-func default_card(team: int) -> PerkDef:
-	return PerkTable.bot_choice(offer[team], MapRegistry.active().id) if not offer[team].is_empty() else null
+## The card the timeout takes for the unit's open offer (null when no pick waits)
+func default_card(unit: BaseCharacter) -> PerkDef:
+	var cards := offer_of(unit)
+	return PerkTable.bot_choice(cards, MapRegistry.active().id) if not cards.is_empty() else null
 
-func _pick(team: int, perk: PerkDef, by_timeout: bool) -> void:
-	offer[team] = []
-	picks[team].append(perk)
-	for unit in _team_units(team):
-		PerkTable.apply_to_unit(unit, picks[team])
-	var scale := PerkTable.scale_of(picks[team], "capture_rate_scale")
-	for flag in _flags:
-		flag.team_capture_scale[CapturePoint.owner_for_team(team)] = scale
-	perk_picked.emit(team, perk, by_timeout)
-	if not _waiting[team].is_empty():
-		_offer(team, _waiting[team].pop_front())
+func _pick(unit: BaseCharacter, perk: PerkDef, by_timeout: bool) -> void:
+	var tier := offer_level[unit.team]
+	unit_offer.erase(unit)
+	if perk == null:
+		return
+	var by_tier := UnitPerks.choices(unit)
+	by_tier[tier] = perk.id if perk.pool == PerkDef.Pool.GENERAL else UnitPerks.ROLE
+	UnitPerks.set_choices(unit, by_tier)
+	_apply(unit)
+	perk_picked.emit(unit, perk, by_timeout)
 
 func _on_bandage(unit: BaseCharacter) -> void:
-	var picked: Array = picks[unit.team]
-	unit.bandage_cooldown_timer *= PerkTable.scale_of(picked, "bandage_cooldown_scale")
-	var radius := PerkTable.share_radius(picked)
+	unit.bandage_cooldown_timer *= UnitPerks.slot_scale(unit, PerkDef.SLOT_GADGET) # the Cook's gadget is the bandage
+	var radius := PerkTable.share_radius(UnitPerks.cards(unit))
 	if radius <= 0.0:
 		return
 	KitAbilities.share_bandage(unit, radius) # feature kits: Mess Kit heals the second-nearest hurt mate
 
 # ---- the online client's copy (PerkNet) ---------------------------------------------------------
 
-## Takes the server's state of both crews (PerkNet.EV_TEAM_LEVELS): XP, levels, picks, the open offers and their
-## time left. Announces what changed by the same signals as the server's own, and puts the picks on this end's units
-## (the own unit predicts its reload with them).
-func apply_state(state: Dictionary) -> void:
+## Takes the server's state (PerkNet.EV_TEAM_LEVELS): both crews' XP, levels and offer time left, and per seat its
+## choices and open offer. `units` = seat id -> unit (NetClient.units). Announces what changed by the same signals
+## as the server's own, and puts each unit's perks on it (the own unit predicts its reload with them).
+func apply_state(state: Dictionary, units: Dictionary) -> void:
 	var t := _match.match_time
 	for team in 2:
 		earned[team] = float(state.xp[team]) - trickle(t)
@@ -298,20 +344,34 @@ func apply_state(state: Dictionary) -> void:
 			level[team] += 1
 			level_times[team][level[team] - 1] = t
 			leveled.emit(team, level[team])
-		var server_picks: Array = state.picks[team].map(func(i: int) -> PerkDef: return PerkTable.table().perks[i])
-		if server_picks != picks[team]:
-			var fresh: Array = server_picks.filter(func(p: PerkDef) -> bool: return not picks[team].has(p))
-			picks[team] = server_picks
-			for unit in _team_units(team):
-				PerkTable.apply_to_unit(unit, picks[team])
-			for perk: PerkDef in fresh:
-				perk_picked.emit(team, perk, false)
-		var cards: Array = state.offer[team].map(func(i: int) -> PerkDef: return PerkTable.table().perks[i])
-		var was: Array = offer[team]
-		offer[team] = cards
 		offer_deadline[team] = t + float(state.left[team])
-		if not cards.is_empty():
-			offer_level[team] = cards[0].tier
-			if cards != was:
-				offer_made.emit(team, offer_level[team], cards, true)
+	for seat in state.seats.size():
+		var unit := units.get(seat, null) as BaseCharacter
+		if not is_instance_valid(unit):
+			continue
+		var row: Array = state.seats[seat]
+		var by_tier := {}
+		for k in 2:
+			var choice: Variant = PerkNet.byte_choice(int(row[k]))
+			if choice != null:
+				by_tier[k + 2] = choice
+		var had := UnitPerks.choices(unit)
+		if by_tier != had:
+			UnitPerks.set_choices(unit, by_tier)
+			_apply(unit)
+			for tier: int in by_tier:
+				if not had.has(tier):
+					var perk: PerkDef = UnitPerks.role_card(unit, tier) if by_tier[tier] == UnitPerks.ROLE else PerkTable.by_id(by_tier[tier])
+					perk_picked.emit(unit, perk, false)
+		var open: Variant = PerkNet.byte_choice(int(row[2]))
+		var was: PerkDef = unit_offer.get(unit, null)
+		if open is StringName:
+			var general := PerkTable.by_id(open)
+			_hold_offer(unit, general)
+			offer_level[unit.team] = general.tier
+			if general != was:
+				offer_made.emit(unit, general.tier, offer_of(unit), true)
+		else:
+			unit_offer.erase(unit)
+	for team in 2:
 		xp_changed.emit(team, total_xp(team), level[team])

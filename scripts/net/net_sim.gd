@@ -39,8 +39,12 @@ static func step(unit: BaseCharacter, cmd: NetCmd, seat: Seat, delta: float, abi
 		if cmd.act(NetCmd.USE):
 			CartDepot.use(unit) # on or off the mule cart, a keg (scripts/vehicles/cart_depot.gd)
 	seat.ads_blend = move_toward(seat.ads_blend, 1.0 if cmd.has(NetCmd.ADS) else 0.0, delta / CameraRig.ADS_BLEND_SECONDS)
+	RifleCharge.step(unit, cmd.has(NetCmd.ADS), delta) # lane deadeye: the Long Rifle charges while the ADS bit is held
 
 	var shot := {}
+	if abilities and cmd.act(NetCmd.KIT_1):
+		shot = Knife.press(unit, cmd.aim_direction()) # lane deadeye: the Corsair's knife; a stab is this tick's shot (scripts/roles/kit/knife.gd)
+	if abilities: shot = CutlassRun.net_tick(unit, cmd.has(NetCmd.FIRE_PRESSED), cmd.aim_direction(), shot) # lane cutlass: FIRE lunges in the Q's run; an arrival is this tick's shot
 	var weapon := unit.current_weapon
 	if weapon:
 		var held := cmd.has(NetCmd.FIRE_HELD)

@@ -7,10 +7,13 @@
 2. Every `matrix.<key>` the workflow reads is a key of every plan entry it can meet (quick and full, with and
    without the private assets).
 3. Every file the workflow and the plan name exists: the CI scripts, tools/fetch_assets.sh, the suite lists in
-   tests/suites.d, and the script of each job; each suite named in a pack job has its tests/suites/<name>.gd.
+   tests/suites.d, and the script of each job; each suite named in a pack job has its tests/suites/<name>.gd; each
+   line of tests/ci/needs_assets.txt is a suite or the log name of one run (a seed) the joblist makes.
 4. Each job of the plan stays inside the run budget, and the plans have at most 256 jobs (GitHub's matrix limit).
 5. Every action from another repo is pinned by a full 40-hex commit sha with the tag as a trailing comment
    (`uses: owner/repo@<sha> # vX.Y.Z`): a moved tag cannot change what CI runs.
+6. Every job that runs tests/ci/unit.sh passes its matrix index (TF_JOB_INDEX), and unit.sh turns it into TF_SLOT
+   1-12: the port block of tests/lib/ports.gd that _slot.sh gives a local run.
 Exit 0 = clean; each problem is printed.
 """
 import json, re, sys
@@ -36,6 +39,14 @@ for name, job in wf.get("jobs", {}).items():
     for need in [job["needs"]] if isinstance(job.get("needs"), str) else job.get("needs", []):
         if need not in wf["jobs"]:
             bad.append(f"tests.yml: job {name} needs an unknown job {need}")
+    # a job that runs suites gives them a port block (TF_SLOT 1-12, tests/lib/ports.gd) from its matrix index: unset,
+    # a -j 2 pack's job 1 lands on the absolute ports of other suites (rooms_pool 9400 vs rooms_screen, 2026-12-02)
+    if "tests/ci/unit.sh" in yaml.safe_dump(job.get("steps", [])) and \
+            (job.get("env") or {}).get("TF_JOB_INDEX") != "${{ strategy.job-index }}":
+        bad.append(f"tests.yml: job {name} runs tests/ci/unit.sh without env TF_JOB_INDEX: ${{{{ strategy.job-index }}}}")
+unit_sh = (ROOT / "tests/ci/unit.sh").read_text()
+if not re.search(r"export TF_SLOT=.*TF_JOB_INDEX.*% 12 \+ 1", unit_sh):
+    bad.append("tests/ci/unit.sh: does not export TF_SLOT (1-12) from TF_JOB_INDEX")
 if act.get("runs", {}).get("using") != "composite" or not act["runs"].get("steps"):
     bad.append("action.yml: not a composite action with steps")
 
@@ -55,10 +66,13 @@ for lst in sorted((ROOT / "tests/suites.d").glob("*.list")):
         s = ln.split("#")[0].split("|")[0].strip()
         if s and not (ROOT / f"tests/suites/{s}.gd").is_file():
             bad.append(f"{lst.relative_to(ROOT)}: suite {s} has no tests/suites/{s}.gd")
+# a needs_assets line is a suite or the log name of one run of a suite (sim_match_bots_2: one seed); a name that is
+# neither (a typo, a removed suite or seed) would silently skip nothing
+run_logs = {ln.split(" ", 1)[1].split("|")[2] for full in (False, True) for ln in P.joblines(full)}
 for ln in (ROOT / "tests/ci/needs_assets.txt").read_text().splitlines():
     s = ln.split("#")[0].strip()
-    if s and not (ROOT / f"tests/suites/{s}.gd").is_file():
-        bad.append(f"tests/ci/needs_assets.txt: suite {s} has no tests/suites/{s}.gd")
+    if s and not (ROOT / f"tests/suites/{s}.gd").is_file() and s not in run_logs:
+        bad.append(f"tests/ci/needs_assets.txt: {s} is neither a suite (tests/suites/{s}.gd) nor the log name of a run")
 
 total = {}
 for full in (False, True):

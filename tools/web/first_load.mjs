@@ -26,7 +26,7 @@ import { promisify } from 'node:util';
 import { serveBuild } from './serve.mjs';
 
 /** The first load as served must not grow above this (MB, 10^6 bytes). Feature perf measured 21.97 MB on 2026-11-22 (the base build 29.02 MB on the same server; the live site 31.7 MB); feature webload's split build (boot pack + wasm + js) 7.68 MB on 2026-11-24, so 8.5 (was 22.5). */
-export const RATCHET_MB = 8.8; // 2026-11-29: 8.5 -> 8.8, wave 4 content measured 8.77 (finale WAV stings, Comfortaa, scripts); stings to Ogg queued
+export const RATCHET_MB = 12.0; // the design owner, 2026-12-02: "raise the download size limit instead of trying to force everything new into an arbitrary limit". 8.8 -> 12.0 (measured 8.67; the design target below stays 20). A lane prints its delta; it does not cut a wanted feature to fit.
 /** The design's target for every device class */
 export const TARGET_MB = 20;
 

@@ -8,6 +8,10 @@ const GROUP := &"kit_pepper_clouds"
 ## The pot's flight from the hand to the landing point
 const FLIGHT: float = 0.5
 const COLOR := Color("c2603c") # kit.PALETTE tile_a
+## Seconds a foe stays peppered after it leaves the cloud (slow, wide aim, and with LINGER_RULE not counted on a flag).
+## 0.25 is the base. M-22 (lane moments): an A/B sets it through tools/rolecheck/pepper_sim.gd linger=; main decides the default.
+static var linger: float = 0.25
+const LINGER_BASE := 0.25
 
 var team: int = 0
 var by: BaseCharacter = null
@@ -56,21 +60,27 @@ func _ready() -> void:
 	_puff.visible = false
 	add_child(_puff)
 
+## The cloud is out: BigMoment.WINDUP after the pot landed (lane moments: the call comes first)
 func bursting() -> bool:
-	return age >= FLIGHT
+	return age >= FLIGHT + BigMoment.WINDUP
+
+## `pos` is inside the cloud's circle (flat distance)
+func covers(pos: Vector3) -> bool:
+	var to := global_position - pos
+	return Vector2(to.x, to.z).length() <= KitAbilities.PEPPER_RADIUS
 
 func _physics_process(delta: float) -> void:
 	age += delta
 	if not bursting():
-		var t := age / FLIGHT
+		var t := minf(age / FLIGHT, 1.0) # landed: the pot sits and hisses until it bursts
 		if _pot:
 			_pot.global_position = start.lerp(land, t) + Vector3(0.0, 2.5 * t * (1.0 - t) * 4.0 * 0.5, 0.0)
 		return
 	if _pot:
 		_pot.visible = false
 		_puff.visible = true
-		_puff.scale = Vector3.ONE * clampf((age - FLIGHT) / 0.4, 0.2, 1.0)
-	if age >= FLIGHT + KitAbilities.PEPPER_SECONDS:
+		_puff.scale = Vector3.ONE * clampf((age - FLIGHT - BigMoment.WINDUP) / 0.4, 0.2, 1.0)
+	if age >= FLIGHT + BigMoment.WINDUP + KitAbilities.PEPPER_SECONDS:
 		queue_free()
 		return
 	if shown_only:
@@ -78,6 +88,6 @@ func _physics_process(delta: float) -> void:
 	for foe in KitAbilities.foes_near(get_tree(), team, global_position, KitAbilities.PEPPER_RADIUS):
 		var s := Roles.state(foe)
 		if s:
-			s.pepper_left = maxf(s.pepper_left, 0.25)
+			s.pepper_left = maxf(s.pepper_left, linger)
 			KitFx.mark(foe, &"pepper", 0.3)
 			touched[foe] = int(touched.get(foe, 0)) + 1

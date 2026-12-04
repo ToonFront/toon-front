@@ -23,6 +23,7 @@ PALETTE = {   # one place for the kit's colours, sRGB hex. The order is the shar
     "tile_a": "c2603c", "tile_b": "a94f32", "rope": "c8ae7a", "canvas": "e3d4b0", "glass_warm": "ffd98a",
     "leaf": "5f9e45", "leaf_dark": "3f7a3a", "sand": "d9c08a", "burlap": "b08d57", "burlap_dark": "8a6a3e",
     "slate": "5a6670", "sea_green": "2f8f7a", "ice": "cfe6ee", "fish": "aab4bc",
+    "crate_wood": "bd8c52",   # the map's whole crate (scenes/props/crate.tscn albedo 0.74 0.55 0.32): its stage models match it
 }
 GLOW = {"glass_warm"}   # colours that light up: their faces sit in the palette's glow row (see _palette_material)
 

@@ -390,7 +390,7 @@ class AbilityState:
 		return {"uses": st.tool_uses + st.gadget_uses + st.moment_uses, "pots": tree.get_nodes_in_group(StewPot.GROUP).size(),
 			"walls": tree.get_nodes_in_group(Sandbags.GROUP).size(), "kegs": tree.get_nodes_in_group(KitAbilities.MINE_GROUP).size(),
 			"bells": tree.get_nodes_in_group(SignalBell.GROUP).size(), "nodes": tree.get_node_count(), "pull": int(st.pull != null), "barge": int(st.barge != null),
-			"party": st.party_left, "heal": st.unit.bandage_ticks_remaining, "spots": spotted(tree)}
+			"party": st.party_left, "cloak": st.get(&"cloak_left"), "heal": st.unit.bandage_ticks_remaining, "spots": spotted(tree)}
 	static func spotted(tree: SceneTree) -> int:
 		var board := SpotBoard.of(tree)
 		return 0 if board == null else tree.get_nodes_in_group("characters").filter(func(u: BaseCharacter) -> bool: return board.is_spotted(u, 1 - u.team)).size()
@@ -548,8 +548,8 @@ func clarity_checks() -> void:
 	var pv := preview_of(layer)
 	var ground := STRIP + EAST * 9.0
 	var rings := [[&"boarder", STRIP + EAST * 10.0, 0.0, 1.0, KitAbilities.PARTY_RADIUS, &"boarding_party"], [&"cook", ground, 0.0, 1.0, KitAbilities.PEPPER_RADIUS, &"pepper_pot"],
-		[&"lookout", ground, 0.0, 1.0, KitAbilities.FLARE_RADIUS, &"flare"], [&"cook", STRIP + EAST * 10.0, 0.0, 0.0, KitAbilities.BANDAGE_MATE_RADIUS, &"field_bandage"],
-		[&"sapper", STRIP + EAST * 2.0, 0.0, 0.0, KitAbilities.MINE_REACH, &"keg_mine"], [&"lookout", STRIP + EAST * 2.0, 0.0, 0.0, KitAbilities.BELL_RADIUS, &"signal_bell"]]
+		[&"lookout", ground, 0.0, 1.0, CutlassRun.LOCK_RANGE_M, &"flare"], [&"cook", STRIP + EAST * 10.0, 0.0, 0.0, KitAbilities.BANDAGE_MATE_RADIUS, &"field_bandage"],
+		[&"sapper", STRIP + EAST * 2.0, 0.0, 0.0, KitAbilities.MINE_REACH, &"keg_mine"]] # lane deadeye: the Signal Bell row went with the bell (Slip Away has no ground ring)
 	for row: Array in rings:
 		var st: RoleState = await ready_up(row[0], row[1], row[2], row[3])
 		if row[5] == &"field_bandage":
@@ -560,8 +560,8 @@ func clarity_checks() -> void:
 		await frames(14)
 		var ray: Array = p.camera_pivot.aim_ray(p.global_position + Vector3(0.0, p.aim_height, 0.0))
 		var want := p.global_position
-		if row[5] in [&"pepper_pot", &"flare"]:
-			want = KitAbilities.landing(p, ray[0], ray[1], KitAbilities.PEPPER_RANGE if row[5] == &"pepper_pot" else KitAbilities.FLARE_RANGE)
+		if row[5] == &"pepper_pot": # lane cutlass (M-28): the flare row is the Cutlass Run's lock range round the Corsair
+			want = KitAbilities.landing(p, ray[0], ray[1], KitAbilities.PEPPER_RANGE)
 		var got := drawn_ring(pv)
 		check("%s: the ground ring's radius is the rule's %.1f m, round the place the rule uses" % [row[5], row[4]], String(got[0]).begins_with(row[5]) and absf(got[1] - row[4]) < 0.02 and absf(got[2] - row[4]) < 0.02 and (got[3] as Vector3).distance_to(want) < 0.05,
 			"drawn %s, off its centre %.3f m" % [got[0], (got[3] as Vector3).distance_to(want)])
@@ -607,6 +607,7 @@ func clarity_checks() -> void:
 	await cells_stay_checks(layer)
 	await moment_ring_checks(layer, pv)
 	await saved_lines_checks(layer)
+	await knife_hint_checks(layer)
 	# --- the on-use line, three times ---
 	if layer.get("lines_seen") is Dictionary:
 		(layer.get("lines_seen") as Dictionary).clear()
@@ -728,6 +729,27 @@ func saved_lines_checks(layer: Node) -> void:
 		said == ["stew_pot line", "field_bandage line", "stew_pot none", "field_bandage line"] and config.get_value("kit_lines", "stew_pot", 0) == 3 and config.get_value("kit_lines", "field_bandage", 0) is int and config.get_value("kit_lines", "field_bandage", 0) == 2 and config.get_value("view", "minimap", true) == false,
 		"%s; file %s" % [said, config.encode_to_text().replace("\n", " ")])
 
+## Lane deadeye, main's ruling D-16: the Corsair's first 3 lives name the knife key over the tool cell, in the lit line's
+## style; the 4th life does not, and a Cook's life never does
+func knife_hint_checks(layer: Node) -> void:
+	var KH: GDScript = load("res://scripts/roles/knife_hint.gd") if ResourceLoader.exists("res://scripts/roles/knife_hint.gd") else null
+	(layer.get("lines_seen") as Dictionary).clear()
+	var said: Array = []
+	for life in 5:
+		await ready_up(&"lookout" if life < 4 else &"cook", STRIP + EAST * 10.0, 0.0, 0.0)
+		layer.set("line_left", 0.0)
+		p.health_component.is_dead = true
+		await frames(2)
+		p.health_component.reset()
+		await frames(3)
+		var l := layer.get("line_label") as Label
+		said.append("%s %s" % [Roles.state(p).role.id, ("'%s'" % l.text) if l and l.is_visible_in_tree() else "none"])
+		layer.set("line_left", 0.0)
+	var want := "'[T] Knife: a KO from behind'"
+	check("D-16: the Corsair's first 3 lives name the knife key over the tool cell, the 4th does not, a Cook's never",
+		KH != null and said == ["lookout " + want, "lookout " + want, "lookout " + want, "lookout none", "cook none"], str(said))
+	(layer.get("lines_seen") as Dictionary).clear()
+
 ## The drawn radius against what the rule does: a mate just inside the ring gets the party, one just outside does not
 func party_probe(st: RoleState) -> void:
 	var mates: Array = team_units(p.team).filter(func(u: BaseCharacter) -> bool: return u != p)
@@ -736,6 +758,7 @@ func party_probe(st: RoleState) -> void:
 		(mates[i] as BaseCharacter).global_position = p.global_position + EAST * (r - 0.1 if i == 0 else r + 0.1)
 		Roles.state(mates[i]).party_left = 0.0
 	st.use_moment(RoleTools.eye(p), EAST)
+	await sim_seconds(1.0) # lane moments (M-11): the read moved from 0 s to 1.0 s after the call (the 0.8 s wind-up comes first)
 	var got := [Roles.state(mates[0]).party_left > 0.0, Roles.state(mates[1]).party_left > 0.0]
 	check("boarding_party: the ring is the rule: a mate 0.1 m inside it gets the party, 0.1 m outside not", r > 0.0 and got == [true, false], "drawn %.2f m, got %s" % [r, got])
 	place(mates[0], STRIP + Vector3(0.0, 0.0, 20.0), 0.0)

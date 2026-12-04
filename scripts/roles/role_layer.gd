@@ -62,6 +62,7 @@ var line_left: float = 0.0
 ## Q's ground preview stands this long when Q becomes full, then only the cell glows (K8)
 const MOMENT_RING_SECONDS: float = 1.5
 var moment_ring_left: float = 0.0
+var banner: MomentBanner = null
 const MOMENT_LIT := Color(1.0, 0.78, 0.25)
 const MOMENT_DIM := Color(0.72, 0.74, 0.78)
 var deny: AudioStreamPlayer = null
@@ -135,6 +136,8 @@ func _on_unit_spawned(unit: BaseCharacter) -> void:
 
 func _on_player_spawned(player: Player) -> void:
 	_player = player
+	if banner:
+		banner.player = player # lane moments: whose crew a call is for
 	if row:
 		row.bind(player, _match)
 
@@ -151,6 +154,7 @@ func _trigger_ends_gesture() -> void:
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(_player) and not _player.health_component.is_dead:
 		_trigger_ends_gesture()
+		Knife.tick_player(_player, _player_ray()[1]) # lane deadeye: the Corsair's knife key (scripts/roles/kit/knife.gd)
 		if ToolHold.tick(Roles.state(_player), _player.has_mouse_focus()): # play-test 2 (b): a placement tool on the release
 			use_player_tool()
 		elif _player.has_kit() and _player.has_mouse_focus() and (Input.is_action_just_pressed(&"ability_bandage") or Input.is_action_just_pressed(&"ability_blazing")):
@@ -170,6 +174,9 @@ func _physics_process(_delta: float) -> void:
 func use_player_tool() -> bool:
 	var state := Roles.state(_player)
 	if state == null:
+		return false
+	if Flare.locks(_player): # lane deadeye: a foe's Blackout stands here (a net client reads its shown copy)
+		explain(Flare.COUNTER)
 		return false
 	var ray := _player_ray()
 	var result := ToolAim.check(state, ray[0], ray[1])
@@ -209,6 +216,10 @@ func use_player_kit(moment: bool) -> bool:
 	if state == null or state.role == null or state.role.gadget == null:
 		return false
 	var cell: Control = moment_box if moment else gadget_box
+	if Flare.locks(_player): # lane deadeye: a foe's Blackout stands here
+		explain(Flare.COUNTER, cell)
+		return false
+	if moment and CutlassRun.q_in_run(state): return true # lane cutlass: Q in the run ends it (online the KIT_3 bit does)
 	if moment and not state.moment_ready():
 		explain("Charging %d %%" % floori(state.moment_charge / state.role.moment.charge * 100.0), cell)
 		return false
@@ -267,6 +278,8 @@ func _ready_tip(full: bool, key: String) -> void:
 		moment_ring_left = 0.0
 	elif not _was_full:
 		moment_ring_left = MOMENT_RING_SECONDS
+		if banner:
+			banner.ready_sound() # lane moments: one sound with the one pulse
 	_was_full = full
 
 func _player_ray() -> Array:
@@ -298,6 +311,7 @@ func _hop_over_sandbags() -> void:
 # ---- the screen ----------------------------------------------------------------------------------------
 
 func _add_hud(hud: HUD) -> void:
+	banner = MomentBanner.install(hud) # lane moments: the banner of a Big Moment's call
 	var bottom := hud.get_node_or_null("BottomCenter") as HBoxContainer
 	if bottom:
 		var cell := _make_cell("RoleTool")
@@ -527,6 +541,7 @@ func _cards_up() -> Array[Rect2]:
 
 func _process(delta: float) -> void:
 	moment_ring_left = maxf(0.0, moment_ring_left - delta)
+	KnifeHint.tick(self, _player if is_instance_valid(_player) else null) # lane deadeye (D-16; a freed player is no typed argument): the Corsair's first 3 lives name the knife key (scripts/roles/knife_hint.gd)
 	if why_plate:
 		why_left = maxf(0.0, why_left - delta)
 		line_left = maxf(0.0, line_left - delta)

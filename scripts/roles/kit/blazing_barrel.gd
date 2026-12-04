@@ -17,16 +17,20 @@ var dir: Vector3 = Vector3.FORWARD
 var rolled: float = 0.0
 ## Foes it set burning (the tests read it)
 var burned: Array = []
+## The fire it left on a flag ring (BigMoment, quiet), null: none yet; the tests read it
+var ring_fire: BigMoment = null
+var _lit: bool = false
 var _body: Node3D = null
 
-static func roll(unit: BaseCharacter, direction: Vector3) -> BlazingBarrel:
+## `from`: where it starts (lane moments: the place of the call); default 1 m ahead of the unit
+static func roll(unit: BaseCharacter, direction: Vector3, from: Vector3 = Vector3.INF) -> BlazingBarrel:
 	var b := BlazingBarrel.new()
 	b.team = unit.team
 	b.by = unit
 	b.dir = direction
 	b.name = "BlazingBarrel"
 	unit.get_parent().add_child(b)
-	b.global_position = unit.global_position + direction * 1.0
+	b.global_position = from if from != Vector3.INF else unit.global_position + direction * 1.0
 	b.rotation.y = atan2(direction.x, direction.z)
 	return b
 
@@ -67,6 +71,7 @@ func _physics_process(delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	var from := global_position + Vector3(0.0, RADIUS, 0.0)
 	if not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + dir * (stride + RADIUS), 1)).is_empty():
+		Breakables.blast(get_tree(), global_position + dir * RADIUS, KitAbilities.BARREL_REACH, 0.0 if shown_only else Breakables.BARREL_POWER) # lane breakable
 		queue_free() # a wall stops it
 		return
 	var next := global_position + dir * stride
@@ -86,6 +91,9 @@ func _physics_process(delta: float) -> void:
 	rolled += stride
 	if _body:
 		_body.rotate_object_local(Vector3.RIGHT, stride / RADIUS)
+	if ring_fire == null and not _lit: # lane moments x2: the first flag ring it rolls into burns (a client's copy shows it)
+		ring_fire = BigMoment.light_ring(self)
+		_lit = ring_fire != null
 	if not shown_only:
 		for foe in KitAbilities.foes_near(get_tree(), team, global_position, KitAbilities.BARREL_REACH):
 			if burned.has(foe):

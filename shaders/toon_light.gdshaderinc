@@ -43,18 +43,18 @@ vec3 sky_cloud_cut(vec3 world, vec3 n, vec3 l, float attenuation, vec3 light_col
 // the sun's path above stays as it was. The reach is drawn as flat discs, not a smooth falloff that greys colours: the
 // engine's attenuation (the game's lights set omni_attenuation 0: 1 at the light, 0 at its range) is cut into a full
 // band above LAMP_INNER and a half band above LAMP_OUTER, each with a narrow edge; the face's turn to the light uses
-// the sun's lit band without its highlight; a light albedo takes less of it (LAMP_BRIGHT_CUT). LampLook (scripts/lamps/lamp_look.gd) keeps the same two numbers.
+// the sun's lit band without its highlight; a light base colour takes less of it (LAMP_BRIGHT_CUT; the parameter is base_col, not albedo: in toon.gdshader that name is a uniform, and Forward+ fails the shader on the clash). LampLook (scripts/lamps/lamp_look.gd) keeps the same two numbers.
 const float LAMP_INNER = 0.62;
 const float LAMP_OUTER = 0.18;
 const float LAMP_EDGE = 0.04;
 const float LAMP_HALF = 0.45;
 const float LAMP_BRIGHT_CUT = 0.7;
 
-vec3 toon_point(vec3 n, vec3 l, float attenuation, vec3 light_color, vec3 albedo) {
+vec3 toon_point(vec3 n, vec3 l, float attenuation, vec3 light_color, vec3 base_col) {
 	float face = smoothstep(0.0, 0.12, dot(n, l));
 	float outer = smoothstep(LAMP_OUTER - LAMP_EDGE, LAMP_OUTER + LAMP_EDGE, attenuation);
 	float inner = smoothstep(LAMP_INNER - LAMP_EDGE, LAMP_INNER + LAMP_EDGE, attenuation);
 	// a light colour adds less: skin and sand in the sun must not bleach past the KO ring's gold
-	float keep = 1.0 - LAMP_BRIGHT_CUT * smoothstep(0.3, 0.8, dot(albedo, vec3(0.2126, 0.7152, 0.0722)));
+	float keep = 1.0 - LAMP_BRIGHT_CUT * smoothstep(0.3, 0.8, dot(base_col, vec3(0.2126, 0.7152, 0.0722)));
 	return light_color * (face * keep * mix(LAMP_HALF * outer, 1.0, inner) / PI);
 }

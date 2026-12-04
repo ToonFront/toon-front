@@ -144,6 +144,9 @@ func _check_a() -> void:
 		var inside := 0
 		var fought := 0
 		var foe_hp_low := 100.0
+		var foe_killers: Array = [] # who landed the attacker's fatal blow (the died signal's attacker)
+		if with_order:
+			foe.health_component.died.connect(func(killer: Node) -> void: foe_killers.append(killer))
 		for i in int(40.0 * 60.0):
 			await physics_frame
 			var t := i / 60.0
@@ -158,6 +161,8 @@ func _check_a() -> void:
 				foe.health_component.max_hp = 60.0
 				wake(foe, Vector3(-10.0, 0.05, -26.0), SquadOrder.make(K.TAKE_FLAG, 0))
 				foe.health_component.reset()
+				if arg("plant", "") == "nofight":
+					brain.set_physics_process(false) # planted fault: a defender that does nothing when the attacker comes
 			if guard.health_component.is_dead:
 				arrived_at = -1.0 # (a respawn starts a new life: it counts again from its arrival)
 				continue
@@ -174,7 +179,12 @@ func _check_a() -> void:
 			metric("defend_arrival_s", first_arrival)
 			check("DEFEND: the bot is inside the flag's zone (7.5 m + 1.5 m) for at least 90 %% of its living, out-of-combat time after it arrives", arrived_at >= 0.0 and counted > 600 and share >= 0.9,
 				"%.1f %% of %.0f s, arrived after %.1f s, died %d time(s)" % [share * 100.0, counted / 60.0, first_arrival, deaths])
-			check("a bot under DEFEND still fights what it sees: it went into combat with the attacker and hurt it", fought > 30 and foe_hp_low < 60.0, "%.1f s in combat, the attacker down to %.0f hp of 60" % [fought / 60.0, foe_hp_low])
+			# Main's ruling (2026-12-03): a fight WON faster than the time bar is still a defence. Old bar: fought > 30 frames
+			# and the attacker hurt. New: (fought > 30 frames OR the DEFENDER landed the attacker's KO) and the attacker hurt.
+			# A KO by a third unit does not count (died's attacker must be the guard).
+			var guard_ko: bool = foe_killers.has(guard)
+			check("a bot under DEFEND still fights what it sees: it went into combat with the attacker and hurt it (over 30 frames in combat, or it KO'd the attacker itself)", (fought > 30 or guard_ko) and foe_hp_low < 60.0,
+				"%d frames in combat, the attacker down to %.0f hp of 60; KO by the defender %s (%d KO, by a third unit: %s)" % [fought, foe_hp_low, str(guard_ko), foe_killers.size(), str(foe_killers.any(func(k): return k != guard))])
 		else:
 			check("the control bites: the same bot at the same flag WITHOUT the order leaves it (under 50 %% of the time in the zone)", counted > 300 and share < 0.5, "%.1f %% of %.0f s" % [share * 100.0, counted / 60.0])
 

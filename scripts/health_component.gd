@@ -20,6 +20,8 @@ func _ready() -> void:
 	owner_character = get_parent()
 
 func take_damage(amount: float, is_headshot: bool, attacker: Node = null, hit_position: Vector3 = Vector3.INF) -> void:
+	amount = load("res://scripts/roles/kit/big_moment.gd").guard_damage(owner_character, attacker, amount) # lane moments (R-7): the Boarding Party's guard; by path: naming BigMoment here closes a load cycle
+	amount = load("res://scripts/roles/spot_board.gd").mark_damage(owner_character, attacker, amount, is_headshot) # lane deadeye, contract 4 and 6: the Spyglass Mark's 1.15x; by path, the class name closes a load cycle (R-7)
 	# A zero or negative amount must never heal (or announce a hit)
 	if is_dead or amount <= 0.0:
 		return

@@ -95,25 +95,28 @@ func occupants_of(flag_owner: OwnerTeam) -> Array[BaseCharacter]:
 
 ## The team whose progress is moving right now (NEUTRAL when nobody is capturing or the zone is contested)
 func capturing_team() -> OwnerTeam:
-	if is_contested or (blue_occupants.is_empty() and red_occupants.is_empty()):
+	var blue := BigMoment.counted(blue_occupants) # lane moments: as _process counts them
+	if is_contested or (blue == 0 and BigMoment.counted(red_occupants) == 0):
 		return OwnerTeam.NEUTRAL
-	return OwnerTeam.BLUE if not blue_occupants.is_empty() else OwnerTeam.RED
+	return OwnerTeam.BLUE if blue > 0 else OwnerTeam.RED
 
 func _process(delta: float) -> void:
 	# Filter dead bodies
 	blue_occupants = blue_occupants.filter(func(c: BaseCharacter) -> bool: return is_instance_valid(c) and not c.health_component.is_dead)
 	red_occupants = red_occupants.filter(func(c: BaseCharacter) -> bool: return is_instance_valid(c) and not c.health_component.is_dead)
 
-	var blue_count := blue_occupants.size()
-	var red_count := red_occupants.size()
+	var blue_count := BigMoment.counted(blue_occupants) # lane moments: a unit in a foe's pepper cloud does not count
+	var red_count := BigMoment.counted(red_occupants)
 	is_contested = blue_count > 0 and red_count > 0
 
 	if not is_contested and (blue_count > 0 or red_count > 0):
 		var count := maxi(blue_count, red_count)
 		var speed_multiplier := 1.0 + clampi(count - 1, 0, MAX_ACCEL_UNITS - 1) * ACCEL_PER_UNIT
 		speed_multiplier *= Roles.capture_scale(blue_occupants if blue_count > 0 else red_occupants) # a Boarder in the zone (scripts/roles/)
+		speed_multiplier *= UnitPerks.best(blue_occupants if blue_count > 0 else red_occupants, "capture_rate_scale") # Heave-Ho, its holder's own (scripts/perks/unit_perks.gd)
 		var change := (100.0 / CAPTURE_TIME_BASE) * speed_multiplier * delta * team_capture_scale[OwnerTeam.BLUE if blue_count > 0 else OwnerTeam.RED]
 		change *= float(team_can_capture[OwnerTeam.BLUE if blue_count > 0 else OwnerTeam.RED])
+		change *= float(not BigMoment.ring_burns(get_tree(), global_position, BaseCharacter.Team.BLUE if blue_count > 0 else BaseCharacter.Team.RED)) # lane moments: a foe's barrel fire on the ring
 		var prev_owner := current_owner
 
 		if blue_count > 0:

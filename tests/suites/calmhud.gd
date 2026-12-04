@@ -9,12 +9,18 @@ extends "res://tests/lib/test_case.gd"
 #   roster   the top banner has one small head per player slot of each side: alive or fallen, bots marked, inside the banner
 #   ring     button 3 (Q) is a charge ring whose fill is the charge share; a one-time "ready" tip the first time it fills
 #
-# Args: part=all|words|family|count|cover|anchors|ring|roster, seed=N, frames=N. Every check prints what it measured.
+# Args: part=all|words|family|count|cover|planted|anchors|ring|roster, seed=N, frames=N. Every check prints what it measured.
 
 const Audit := preload("res://tests/lib/calmhud_audit.gd")
 const SIZES := [["1920x1080", Vector2i(1920, 1080)], ["1366x768", Vector2i(1366, 768)]]
 const FRAMES: int = 100
+## R-C1 probe: print the boxes smaller than this (BOX_FLOOR below is 100)
+const BOX_FLOOR_PROBE: float = 100.0
+## The smallest enemy box (px2) the sampled cover frames judge: a smaller one is a foe too far to read and too small to be hidden
+const BOX_FLOOR: float = 100.0
 const COVER_MAX: float = 0.10
+## What the planted check judges: the box of the dot itself (the ticks start outside it; over an enemy they are dimmed)
+const DOT_BOX_R: float = 2.0
 ## The fight-frame element count on the base build was BASE_COUNT; the goal cuts it by at least 30 %
 const BASE_COUNT: int = 29
 const COUNT_BUDGET: int = 20
@@ -39,6 +45,10 @@ func run() -> void:
 		await _cover(int(arg("frames", FRAMES)))
 	if part in ["all", "cover"]:
 		await _puppet_ghost()
+		await _killfeed_rows()
+	if part in ["all", "cover", "planted"]:
+		await _planted_dot_and_panel()
+		await _banner_melee()
 	await unboot()
 
 func _each_size(measure: Callable) -> void:
@@ -242,11 +252,24 @@ func _cover(want_frames: int) -> void:
 			seen[e.path] = int(seen.get(e.path, 0)) + 1
 		for b: Array in boxes:
 			var share: Dictionary = Audit.cover_share(els, b[1], screen)
+			if (b[1] as Rect2).get_area() < BOX_FLOOR_PROBE: # the boxes under the probe floor: how big, how far, how covered (R-C1)
+				var foe_node := characters().filter(func(c: BaseCharacter) -> bool: return c.name == b[0])
+				print("COVERSMALL frame %d %s box %s area %.1f px2 | distance %.1f m | covered %.2f by %s" % [i, b[0], b[1], (b[1] as Rect2).get_area(),
+					p.camera.global_position.distance_to(foe_node[0].global_position) if not foe_node.is_empty() else -1.0, share.share, str(share.worst).get_file()])
 			if float(share.share) > worst:
 				worst = share.share
 				worst_line = "frame %d %s box %s: %.2f, most by %s (%.2f)" % [i, b[0], b[1], share.share, share.worst, share.worst_share]
 			if float(share.share) > COVER_MAX:
 				over.append("frame %d %s %.2f by %s" % [i, b[0], share.share, str(share.worst).get_file()])
+				for e: Dictionary in els: # what the cover is made of: the worst element's rect and ink, the screen, the box (a hunt of 2026-12-03)
+					if e.path == share.worst:
+						var rows := -1
+						var ages: Array = []
+						if e.node is KillFeed:
+							rows = (e.node as KillFeed).entries.size()
+							for en: Dictionary in (e.node as KillFeed).entries:
+								ages.append(snappedf(en["age"], 0.1))
+						print("COVERDETAIL frame %d: screen %s root.size %s box %s | %s kind %s rect %s ink %s | KillFeed rows %d ages %s" % [i, str(screen), str(root.size), str(b[1]), str(e.path), str(e.kind), str((e.node as Control).get_global_rect()), str(e.ink), rows, str(ages)])
 	print("COVER frames judged %d of %d wanted (%d tried) | worst %s | skipped %s" % [judged, want_frames, i + 1, worst_line, why])
 	if part in ["all", "cover"]:
 		check("cover: %d frames judged, no enemy > %d %% covered" % [judged, roundi(COVER_MAX * 100.0)], judged > 0 and over.is_empty(),
@@ -325,10 +348,34 @@ func _enemy_boxes(p: Player, screen: Vector2) -> Array:
 					box = Rect2(s, Vector2.ZERO) if first else box.expand(s)
 					first = false
 		box = box.intersection(Rect2(Vector2.ZERO, screen))
-		if box.get_area() >= 64.0:
+		if box.get_area() >= BOX_FLOOR:
 			out.append([c.name, box])
 	return out
 
+
+## A live enemy that stands on its own legs. One that rides a mule cart is re-seated by the cart every tick (MuleCart.carry), so
+## a planted position is undone within one frame and its screen box is the garbage of a point behind the lens (GitHub 12-03:
+## MuleCartRed carried the first foe, box = the whole screen, and both planted checks measured nothing)
+func _free_foe(p: Player) -> BaseCharacter:
+	for c: BaseCharacter in characters():
+		if p and c.team != p.team and not c.health_component.is_dead and c.ride == null:
+			return c
+	return null
+
+## Put the foe at `want` and keep it there: a point in the air is not a standing place, and the foe's BotBrain (a child node,
+## not the body's own physics) steps its gravity and floor snap, which moved it ~0.9 m in the first tick on the laptop
+## (12-04: y -3.96 -> -4.78 with vel.y only -0.16, so a floor snap; GitHub's map had floor at the point). The test measures where
+## a foe is DRAWN, not how it moves: its whole subtree is off until _release. The 0.5 m guard below is unchanged
+func _hold(foe: BaseCharacter, want: Vector3) -> void:
+	place(foe, want, 0.0)
+	foe.process_mode = Node.PROCESS_MODE_DISABLED
+
+func _release(foe: BaseCharacter) -> void:
+	foe.process_mode = Node.PROCESS_MODE_INHERIT
+
+## Where the foe is after the frames, against where it was put: a planted check measures nothing when the foe is moved back
+func _stayed(foe: BaseCharacter, want: Vector3) -> bool:
+	return foe.global_position.distance_to(want) < 0.5
 
 ## Lane fuse (item 11): planted, not sampled. A commander speaks, an enemy stands where the puppet is drawn: the puppet
 ## ghosts, so the enemy is covered no more than COVER_MAX (the sampled check above met this case on 1 frame in 100)
@@ -336,13 +383,9 @@ func _puppet_ghost() -> void:
 	root.size = SIZES[0][1]
 	var p := player()
 	var card := main_node.find_child("RadioCard", true, false) as RadioCard
-	var foe: BaseCharacter = null
-	for c: BaseCharacter in characters():
-		if p and c.team != p.team and not c.health_component.is_dead:
-			foe = c
-			break
+	var foe := _free_foe(p)
 	if p == null or p.health_component.is_dead or card == null or foe == null:
-		check("planted: a commander's puppet over an enemy ghosts (enemy covered <= %d %% by it)" % roundi(COVER_MAX * 100.0), false, "no player, card or foe")
+		check("planted: a commander's puppet over an enemy ghosts (enemy covered <= %d %% by it)" % roundi(COVER_MAX * 100.0), false, "no player, card or free foe (one on a cart cannot be placed)")
 		return
 	card.enqueue({"team": p.team, "announcer": false, "commander": CommanderCast.of_team(p.team), "intercepted": false,
 		"priority": 2, "text": "Hold that flag, all of you!"})
@@ -353,13 +396,17 @@ func _puppet_ghost() -> void:
 	var rect := puppet.get_global_rect()
 	# the part of the puppet that rises above the card (the card's own slot is the card's, judged by the sample above)
 	var above := Rect2(rect.position, Vector2(rect.size.x, maxf(card.get_global_rect().position.y - rect.position.y, 1.0)))
-	place(foe, cam.project_position(above.get_center(), 20.0) - Vector3(0.0, head_height(foe) * 0.5, 0.0), 0.0)
+	var want := cam.project_position(above.get_center(), 20.0) - Vector3(0.0, head_height(foe) * 0.5, 0.0)
+	_hold(foe, want)
 	await frames(2)
+	var stayed := _stayed(foe, want)
 	var box := Rect2()
 	var first := true
 	for y: float in [0.0, head_height(foe)]:
 		for dx: float in [-0.45, 0.45]:
 			for dz: float in [-0.45, 0.45]:
+				if cam.is_position_behind(foe.global_position + Vector3(dx, y, dz)):
+					return Rect2() # a corner behind the camera: no box (unproject gives nonsense)
 				var sp := cam.unproject_position(foe.global_position + Vector3(dx, y, dz))
 				box = Rect2(sp, Vector2.ZERO) if first else box.expand(sp)
 				first = false
@@ -367,7 +414,180 @@ func _puppet_ghost() -> void:
 	# the puppet's own share (the card under it is the card's, judged by the sample above)
 	var mine := Audit.elements(root).filter(func(e: Dictionary) -> bool: return e.node == puppet or puppet.is_ancestor_of(e.node))
 	var share: Dictionary = Audit.cover_share(mine, box, screen)
+	_release(foe)
 	check("planted: a commander's puppet over an enemy ghosts (enemy covered <= %d %% by it)" % roundi(COVER_MAX * 100.0),
-		puppet.visible and box.intersects(rect) and float(share.share) <= COVER_MAX,
-		"puppet visible %s, alpha %.2f, rect %s, enemy box %s, covered %.2f by %s" % [puppet.visible, puppet.modulate.a, rect, box, share.share, str(share.worst).get_file()])
+		puppet.visible and stayed and box.intersects(rect) and float(share.share) <= COVER_MAX,
+		"puppet visible %s, alpha %.2f, rect %s, enemy box %s, foe stayed at the placed point %s (%.2f m off, riding %s), covered %.2f by %s" % [
+			puppet.visible, puppet.modulate.a, rect, box, stayed, foe.global_position.distance_to(want), foe.ride, share.share, str(share.worst).get_file()])
 
+## Lane coverline (C-14, main ruling part 4): planted, not sampled. The crosshair's centre dot sits over a far enemy's box (the
+## sampled frames met 6.6 x 11 px; here the dot's own box, DOT_BOX_R): the dot is not clutter (covered <= COVER_MAX), but a HUD
+## panel laid over the same box still is (> COVER_MAX). Run with skins on (default) and off (shot_skin=0): both arms hold.
+func _planted_dot_and_panel() -> void:
+	root.size = SIZES[0][1]
+	await frames(3)
+	var ch: Crosshair = null
+	for n: Node in root.find_children("*", "Crosshair", true, false):
+		ch = n as Crosshair
+		break
+	var name_ := "planted: far enemy under the crosshair dot is not covered (<= %d %%), a HUD panel over it is (> %d %%)" % [
+		roundi(COVER_MAX * 100.0), roundi(COVER_MAX * 100.0)]
+	if ch == null:
+		check(name_, false, "no crosshair")
+		return
+	var screen := root.get_visible_rect().size
+	var centre := ch.get_global_rect().position
+	var box := Rect2(centre - Vector2.ONE * DOT_BOX_R, Vector2.ONE * DOT_BOX_R * 2.0)
+	var mine := Audit.elements(root).filter(func(e: Dictionary) -> bool: return e.node == ch)
+	var dot_share: Dictionary = Audit.cover_share(mine, box, screen)
+	var panel := Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.1, 0.1, 0.9)
+	panel.add_theme_stylebox_override(&"panel", style)
+	ch.get_parent().add_child(panel)
+	panel.global_position = box.position
+	panel.size = box.size
+	await frames(2)
+	var with_panel := Audit.elements(root).filter(func(e: Dictionary) -> bool: return e.node == ch or e.node == panel)
+	var panel_share: Dictionary = Audit.cover_share(with_panel, box, screen)
+	panel.queue_free()
+	check(name_, mine.size() == 1 and float(dot_share.share) <= COVER_MAX and float(panel_share.share) > COVER_MAX,
+		"skin %s, box %s at the crosshair %s, crosshair alone covers %.3f (dot %s), with the panel %.3f by %s" % [
+			ShotSkin.enabled, box, centre, dot_share.share, ch.call("dot_drawn") if ch.has_method("dot_drawn") else "?",
+			panel_share.share, str(panel_share.worst).get_file()])
+
+## Planted, not sampled (main's ruling 12-03): the KillFeed covers what its ROWS draw, not its empty box. A foe stands
+## where the feed's rows 3 to 5 would be: 1 row on screen leaves it clear, 5 rows cover it (the bar can fail)
+func _killfeed_rows() -> void:
+	root.size = SIZES[0][1]
+	var p := player()
+	var hud := main_node.find_child("HUD", true, false)
+	var feed: KillFeed = hud.get("kill_feed") if hud else null
+	var foe := _free_foe(p)
+	var what := "planted: the kill feed covers a foe by its drawn rows (1 row <= %d %%, 5 rows > %d %%)" % [roundi(COVER_MAX * 100.0), roundi(COVER_MAX * 100.0)]
+	if p == null or feed == null or foe == null:
+		check(what, false, "no player, feed or free foe (one on a cart cannot be placed)")
+		return
+	var cam := root.get_camera_3d()
+	var screen := root.get_visible_rect().size
+	var line := {}
+	for rows: int in [1, 5]:
+		feed.entries.clear()
+		for k in rows:
+			feed.add_kill(foe, p, false)
+		await frames(2)
+		var at := feed.get_global_rect().position + Vector2(feed.size.x * 0.5, KillFeed.ROW_HEIGHT * 3.5 if rows == 1 else KillFeed.ROW_HEIGHT * 2.0)
+		var want := cam.project_position(at, 14.0) - Vector3(0.0, head_height(foe) * 0.5, 0.0)
+		_hold(foe, want)
+		await frames(2)
+		var stayed := _stayed(foe, want)
+		var box := Rect2()
+		var first := true
+		for y: float in [0.0, head_height(foe)]:
+			for dx: float in [-0.45, 0.45]:
+				for dz: float in [-0.45, 0.45]:
+					var sp := cam.unproject_position(foe.global_position + Vector3(dx, y, dz))
+					box = Rect2(sp, Vector2.ZERO) if first else box.expand(sp)
+					first = false
+		box = box.intersection(Rect2(Vector2.ZERO, screen))
+		var mine := Audit.elements(root).filter(func(e: Dictionary) -> bool: return e.node == feed)
+		var share: Dictionary = Audit.cover_share(mine, box, screen)
+		line[rows] = {"share": float(share.share), "box": box, "drawn": feed.drawn_rect(), "elements": mine.size(), "stayed": stayed, "off": foe.global_position.distance_to(want)}
+	feed.entries.clear()
+	_release(foe)
+	print("KILLFEEDROWS 1 row: %s | 5 rows: %s" % [str(line[1]), str(line[5])])
+	check(what, line[1].stayed and line[5].stayed and line[1].share <= COVER_MAX and line[5].share > COVER_MAX and line[5].elements == 1,
+		"foe %s (riding %s) stayed where placed: %s / %s (%.2f / %.2f m off); 1 row covers %.2f (box %s, drawn %s), 5 rows cover %.2f (box %s, drawn %s)" % [
+			foe.name, foe.ride, line[1].stayed, line[5].stayed, line[1].off, line[5].off, line[1].share, line[1].box, line[1].drawn, line[5].share, line[5].box, line[5].drawn])
+
+
+## Lane cutlass (main's ruling 12-04): planted, not sampled. A foe stands at melee range (a foe near the camera, its head at HEAD_TOP of the height, as frame 114) in
+## front of the camera and a moment banner is up (the Run's own call): the banner's two lines cover none of the foe's box.
+## A banner over the foe you lunge at is bad feel; the sample above met it on frame 114 (0.04 of the 0.12).
+const BANNER_COVER_MAX: float = 0.01
+## A lunge ends a few metres from the camera rig: the foe fills at least this share of the screen (frame 114: 759 x 573 of 1280 x 720 = 47 %)
+const MELEE_FILL: float = 0.30
+## Frame 114: the foe's head stood at 147 of 720 px, just under the banner's old top (144): the banner must stay above it
+const HEAD_TOP: float = 0.205
+func _banner_melee() -> void:
+	root.size = SIZES[0][1]
+	var what := "planted: a moment banner over a melee-range foe covers none of it (<= %d %%)" % roundi(BANNER_COVER_MAX * 100.0)
+	var p := player()
+	var b := root.get_tree().get_first_node_in_group(&"moment_banner") as MomentBanner
+	var foe: BaseCharacter = null
+	for c: BaseCharacter in characters():
+		if p and c.team != p.team and not c.health_component.is_dead:
+			foe = c
+			break
+	if p == null or b == null or foe == null:
+		check(what, false, "no player, banner or foe")
+		return
+	var cam := root.get_camera_3d()
+	var screen := root.get_visible_rect().size
+	var fwd := -cam.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var box := Rect2()
+	var metres := 1.2
+	var trail: Array = []
+	foe.set_physics_process(false) # it stays where the case puts it (the player's body would push it out)
+	p.set_physics_process(false) # and the camera stays too: the box is read without a frame between
+	await frames(2)
+	# a foe near the camera, lifted (a foe on a step, over the rig's eye) until its head is at HEAD_TOP of the height, as frame 114:
+	# bisect the lift (the head's height on screen falls as the lift grows)
+	var lo := 0.0
+	var hi := 2.0
+	var lift := 0.0
+	var goal := HEAD_TOP * screen.y
+	for i in 18:
+		lift = (lo + hi) * 0.5
+		place(foe, Vector3(cam.global_position.x, p.global_position.y + lift, cam.global_position.z) + fwd * metres, 0.0)
+		box = _foe_box(foe, cam, screen)
+		if i % 6 == 5:
+			trail.append("lift %.3f: top %.0f" % [lift, box.position.y if box.get_area() > 0.0 else -1.0])
+		if box.get_area() == 0.0 or box.position.y <= goal:
+			hi = lift
+		else:
+			lo = lift
+	var found := box.get_area() > 0.0 and absf(box.position.y - goal) <= 12.0
+	var seen_box := box # read in the same frame as the placing: the banner is drawn on the screen, whatever the foe does next
+	b.title.text = "ENEMY BOARDING PARTY"
+	b.sub.text = "Cutlass in hand"
+	b.left = MomentBanner.BANNER_SECONDS
+	b.visible = true
+	b.title.visible = true
+	b.sub.visible = true
+	b.title.modulate.a = 1.0
+	b.sub.modulate.a = 1.0
+	b.call("_place")
+	await frames(2)
+	box = seen_box
+	var mine := Audit.elements(root).filter(func(e: Dictionary) -> bool: return e.node == b.title or e.node == b.sub)
+	var inks: Array = []
+	var area := 0.0 # exact: the grid of cover_share (12 x 12) can step over a 26 px line of text
+	for e: Dictionary in mine:
+		inks.append(e.ink)
+		area += (e.ink as Rect2).intersection(box).get_area()
+	var share := area / maxf(box.get_area(), 1.0)
+	check(what, found and box.get_area() >= MELEE_FILL * screen.x * screen.y and mine.size() == 2 and share <= BANNER_COVER_MAX,
+		"foe %.2f m from the camera, lifted %.1f m, box %s (%.0f %% of the screen, head at %.0f of %.0f px), banner ink %s, covers %.3f of it | walk %s" % [metres, lift, box,
+		100.0 * box.get_area() / (screen.x * screen.y), box.position.y, screen.y, inks, share, "; ".join(trail.slice(-4))])
+	foe.set_physics_process(true)
+	p.set_physics_process(true)
+	b.left = 0.0
+	b.visible = false
+	await frames(2)
+
+## The screen box of a character (its body's eight corners), cut to the screen
+func _foe_box(foe: BaseCharacter, cam: Camera3D, screen: Vector2) -> Rect2:
+	var box := Rect2()
+	var first := true
+	for y: float in [0.0, head_height(foe)]:
+		for dx: float in [-0.45, 0.45]:
+			for dz: float in [-0.45, 0.45]:
+				if cam.is_position_behind(foe.global_position + Vector3(dx, y, dz)):
+					return Rect2() # a corner behind the camera: no box (unproject gives nonsense)
+				var sp := cam.unproject_position(foe.global_position + Vector3(dx, y, dz))
+				box = Rect2(sp, Vector2.ZERO) if first else box.expand(sp)
+				first = false
+	return box.intersection(Rect2(Vector2.ZERO, screen))
