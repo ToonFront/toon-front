@@ -82,6 +82,9 @@ func _walk_by(cart: MuleCart, bot: BaseCharacter, from: Vector3, to: Vector3, go
 	place(bot, from, rad_to_deg(yaw_towards(from, to)))
 	var brain := brain_of(bot)
 	brain.reset()
+	for board in get_nodes_in_group(&"role_spot_board"): # lane deadeye: as bot_contract B2: a spot on the board is noticed wherever the walker looks; the last walk's walker, left 35 m off in plain sight, stood marked and the walker fought it instead of walking
+		(board.get("spots") as Dictionary).clear()
+	if Roles.state(bot): Roles.state(bot).tool_cooldown = WALK_S + 2.0 # lane deadeye: a staged walk; a Deadeye walker's Spyglass Mark (through cover, D-4) made it notice a parked foe and fight instead
 	brain.set_physics_process(true)
 	bot.set_physics_process(true)
 	brain._route = [to]

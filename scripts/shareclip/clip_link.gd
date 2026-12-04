@@ -7,7 +7,7 @@ extends RefCounted
 # The payload: deflate(var_to_bytes({v, map, hz, t0, potm, units, flags, s, e})) in URL-safe base64, MAX_FRAGMENT
 # bytes or less. The samples are re-packed at LINK_HZ (half the recorder's rate; ReplayRecording.state_at
 # interpolates between them): per unit its position in cm, yaw, pitch, hp and the state bits; no velocity (rebuilt
-# from the positions) and no ammo. A slice too big drops the unit furthest from the hero, then halves the rate.
+# from the positions) and no ammo. A slice too big drops the unit furthest from the hero (a kill's victim last: its kill rides with it), then halves the rate.
 #
 # Privacy (brief item 5): a unit's name rides only as a bot's name from the match's own list (GameManager) or a
 # generated callsign (PlayerNames.is_generated); any other name becomes "Player". The own player offline ("Player")
@@ -130,7 +130,7 @@ static func _safe_caption(caption: String, rec: ReplayRecording, names: Dictiona
 			out = out.replace(name, str(names[id][1]))
 	return out
 
-## The units in the slice, the hero and the victim first, then by their nearest distance to the hero
+## The units in the slice, the hero and the victim first, then the victims of the slice's other kills, then by their nearest distance to the hero
 static func _units_by_distance(rec: ReplayRecording, hero: int, victim: int) -> Array:
 	var near := {}
 	for i in rec.samples.size():
@@ -140,9 +140,13 @@ static func _units_by_distance(rec: ReplayRecording, hero: int, victim: int) -> 
 			var d := 0.0 if h.is_empty() else (s["units"][id]["pos"] as Vector3).distance_to(h["pos"])
 			near[id] = minf(float(near.get(id, INF)), d)
 	var ids: Array = near.keys()
+	var dying := {} # the victim of every kill in the slice: a kill's event rides only with its victim (_events_out), so a far one is dropped last
+	for e: Array in rec.events:
+		if int(e[1]) == K.KILL:
+			dying[int(e[2])] = true
 	ids.sort_custom(func(a: int, b: int) -> bool:
-		var ra := 0 if a == hero else (1 if a == victim else 2)
-		var rb := 0 if b == hero else (1 if b == victim else 2)
+		var ra := 0 if a == hero else (1 if a == victim else (2 if dying.has(a) else 3))
+		var rb := 0 if b == hero else (1 if b == victim else (2 if dying.has(b) else 3))
 		return ra < rb if ra != rb else (near[a] < near[b] if near[a] != near[b] else a < b))
 	return ids
 

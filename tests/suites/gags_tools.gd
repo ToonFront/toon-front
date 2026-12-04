@@ -201,19 +201,38 @@ func section_world_same() -> void:
 		var on: Dictionary = await _same_run(world, seed_n, true)
 		var off: Dictionary = await _same_run(world, seed_n, false)
 		var first_diff := -1
+		var why := ""
 		for k in on["samples"].size():
 			var a: Array = on["samples"][k]
 			var b: Array = off["samples"][k]
 			var same: bool = a.size() == b.size() and a.back() == b.back()
 			for j in mini(a.size(), b.size()) - 1:
-				same = same and (a[j][0] as Vector3).distance_to(b[j][0]) <= 0.001 and absf(a[j][1] - b[j][1]) <= 0.001
+				var unit_same: bool = (a[j][0] as Vector3).distance_to(b[j][0]) <= 0.001 and absf(a[j][1] - b[j][1]) <= 0.001
+				if not unit_same and why == "":
+					why = " (unit %d %s: %.2f m apart, hp %.0f vs %.0f)" % [j, on["names"][j] if j < on["names"].size() else "?", (a[j][0] as Vector3).distance_to(b[j][0]), a[j][1], b[j][1]]
+				same = same and unit_same
 			if not same and first_diff < 0:
 				first_diff = k
 		all_acted = all_acted and int(on["acts"]) > 0
 		all_off_none = all_off_none and int(off["acts"]) == -1
 		all_same = all_same and first_diff < 0
 		acts_on.append("seed %d on %d off %d" % [seed_n, on["acts"], off["acts"]])
-		detail.append("seed %d %s" % [seed_n, "identical" if first_diff < 0 else "differs after %d s" % ((first_diff + 1) * 5)])
+		detail.append("seed %d %s%s" % [seed_n, "identical" if first_diff < 0 else "differs after %d s" % ((first_diff + 1) * 5), why])
+	# agent 9 control: gags on against gags ON AGAIN (same seed, same process). A difference here is not the gags.
+	var again_seed: int = SAME_SEEDS[1]
+	var run_a: Dictionary = await _same_run(world, again_seed, true)
+	var run_b: Dictionary = await _same_run(world, again_seed, true)
+	var control := "identical"
+	for k in run_a["samples"].size():
+		var ca: Array = run_a["samples"][k]
+		var cb: Array = run_b["samples"][k]
+		var cs: bool = ca.size() == cb.size() and ca.back() == cb.back()
+		for j in mini(ca.size(), cb.size()) - 1:
+			cs = cs and (ca[j][0] as Vector3).distance_to(cb[j][0]) <= 0.001 and absf(ca[j][1] - cb[j][1]) <= 0.001
+		if not cs:
+			control = "differs after %d s" % ((k + 1) * 5)
+			break
+	print("INFO  control: seed %d gags on against gags on again: %s" % [again_seed, control])
 	check("same: each Cove run with the world gags on had acts and each run with them off had no node (the subject ran)", all_acted and all_off_none,
 		", ".join(acts_on))
 	check("same: %d seeds each play the same %d s on the Cove with the world gags on and off (positions, health, tickets every 5 s)" % [SAME_SEEDS.size(), int(SAME_S)],
@@ -225,6 +244,9 @@ func _same_run(world: Script, seed_n: int, on: bool) -> Dictionary:
 	await boot(seed_n)
 	await replace_player_with_bot()
 	var samples: Array = []
+	var names: Array = []
+	for c: BaseCharacter in characters():
+		names.append(c.character_name)
 	for k in int(SAME_S / 5.0):
 		await sim_seconds(5.0)
 		var row: Array = []
@@ -240,7 +262,7 @@ func _same_run(world: Script, seed_n: int, on: bool) -> Dictionary:
 	await unboot()
 	if world:
 		world.set("enabled", true)
-	return {"samples": samples, "acts": n}
+	return {"samples": samples, "acts": n, "names": names}
 
 # ---- control: the LOOK camera pose of each kind counts as seen (ruling 14) ---------------------------
 

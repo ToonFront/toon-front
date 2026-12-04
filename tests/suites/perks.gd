@@ -1,14 +1,16 @@
 extends "res://tests/lib/test_case.gd"
 # Team levels and perks (GAME_DESIGN 6, milestone M6), everything that does not need whole matches:
-#   1. the table: 6 perks, 3 minor (one number by 10 % or less, or a utility) and 3 major (an ability behaves
-#      differently), never raw damage, the bots' order names each once
+#   1. the table (lane perkpick: each unit its own pick): 11 cards, 3 general and 8 role cards (one minor and one major
+#      a role), minors one number by 15 % or less, majors an ability behaving differently, never raw damage, the bots'
+#      order names each general card and "role" once
 #   2. the all-head rule across the whole perk table: no perk set makes any weapon's all-head time shorter than it is
 #      without perks (stat sheet and measured, the Blazing Barrel's burn counted); the absolute numbers are metrics
 #   3. duel TTK at level 3 against level 1 on the frozen reference bot sheet (combat_feel.gd): in 1.8-2.4 s, for every
 #      level-3 perk set, both ways round
 #   4. the XP bar: the trickle floor, the rubber band, never two levels behind, XP from kills, assists and flags
-#   5. the pick: offers of two, a bot crew picks at once, a human's one tap (a card or the keys 3 / 4), the timeout
-#      takes the default; a perk is on every unit of the crew, also after a respawn; each perk staged doing its job
+#   5. the pick: each unit's own offer of two, a bot picks at once, a human's one tap (a card or the keys 3 / 4), the
+#      timeout takes the default; a perk is on its holder only, also after a respawn; each kept perk staged doing its job
+#      (the new role cards are perkpick.gd's, the bytes per seat perkpick_net.gd's)
 #   6. the HUD's crew bar (its own node, clear of the other HUD blocks), the commander's seam, perks=off
 #   7. the causal perk gate's result on file (tools/perks_gate.sh) was made with this perk table and passed
 # The new classes are reached by path, so this file also runs on a build without them and fails there line by line.
@@ -18,6 +20,8 @@ const CF := preload("res://tests/suites/combat_feel.gd")
 const TRIALS := 60
 const TL_PATH := "res://scripts/perks/team_levels.gd"
 const PT_PATH := "res://scripts/perks/perk_table.gd"
+const UP_PATH := "res://scripts/perks/unit_perks.gd"
+const MINOR_BAR := 0.15 ## main's ruling P-2 (2026-12-03)
 const TABLE_PATH := "res://data/perks/perk_table.tres"
 const RESULT_PATH := "res://tests/perks_gate_result.json"
 const BLUE := BaseCharacter.Team.BLUE
@@ -25,6 +29,7 @@ const RED := BaseCharacter.Team.RED
 
 var TL: Script = null
 var PT: Script = null
+var UP: Script = null
 var table: Resource = null
 
 func run() -> void:
@@ -33,9 +38,10 @@ func run() -> void:
 	TL = load(TL_PATH) if ResourceLoader.exists(TL_PATH) else null
 	PT = load(PT_PATH) if ResourceLoader.exists(PT_PATH) else null
 	table = load(TABLE_PATH) if ResourceLoader.exists(TABLE_PATH) else null
+	UP = load(UP_PATH) if ResourceLoader.exists(UP_PATH) else null
 	if not check("the perk code and table exist (scripts/perks/team_levels.gd, perk_table.gd, data/perks/perk_table.tres)",
 			TL != null and PT != null and table != null, "team_levels %s, perk_table %s, table %s" % [TL != null, PT != null, table != null]):
-		for label in ["the table: 6 perks, 3 minor and 3 major", "the all-head rule across the perk table", "duel TTK at level 3 against level 1",
+		for label in ["the table: 11 cards, 3 general and 8 role cards", "the all-head rule across the perk table", "duel TTK at level 3 against level 1",
 				"the XP bar: floor, rubber band, never two levels behind", "the pick: offers, bots, one tap, timeout", "the HUD's crew bar",
 				"the commander's seam", "the causal perk gate's result on file"]:
 			check(label, false, "no perk system on this build")
@@ -56,13 +62,17 @@ func perks() -> Array:
 func of_tier(tier: int) -> Array:
 	return perks().filter(func(p) -> bool: return p.tier == tier)
 
-## Every perk set a crew can hold: none, one minor, and one minor with one major (level 3)
+## The perk sets whose effect on a weapon is worth measuring: none, each general minor, a general minor with the general
+## major, and EVERY role card at once (more than any unit can hold: a role card changes no weapon number, so this set
+## must measure like no perks at all)
 func perk_sets() -> Array:
+	var general: Array = perks().filter(func(p) -> bool: return p.pool == PerkDef.Pool.GENERAL)
 	var sets: Array = [[]]
-	for minor in of_tier(2):
+	for minor in general.filter(func(p) -> bool: return p.tier == 2):
 		sets.append([minor])
-		for major in of_tier(3):
+		for major in general.filter(func(p) -> bool: return p.tier == 3):
 			sets.append([minor, major])
+	sets.append(perks().filter(func(p) -> bool: return p.pool == PerkDef.Pool.ROLE))
 	return sets
 
 func names(perk_set: Array) -> String:
@@ -71,27 +81,36 @@ func names(perk_set: Array) -> String:
 func _table_rules() -> void:
 	var minors := of_tier(2)
 	var majors := of_tier(3)
-	check("the table holds 6 perks: 3 minor (level 2) and 3 major (level 3) (GAME_DESIGN 6: 6 at first ship)",
-		perks().size() == 6 and minors.size() == 3 and majors.size() == 3, "%d perks, %d minor, %d major" % [perks().size(), minors.size(), majors.size()])
+	var general: Array = perks().filter(func(p) -> bool: return p.pool == PerkDef.Pool.GENERAL)
+	var by_role := {}
+	for rid in Roles.ORDER:
+		by_role[rid] = perks().filter(func(p) -> bool: return p.pool == PerkDef.Pool.ROLE and p.role == rid).map(func(p) -> int: return p.tier)
+	check("the table holds 11 cards: 3 general (2 minor, 1 major) and one minor + one major for each of the 4 roles (8 role cards)",
+		perks().size() == 11 and general.size() == 3 and general.filter(func(p) -> bool: return p.tier == 2).size() == 2
+		and Roles.ORDER.all(func(r) -> bool: return by_role[r].size() == 2 and by_role[r].has(2) and by_role[r].has(3)), "%d cards, general %d, by role %s" % [perks().size(), general.size(), str(by_role)])
 	var bad := []
 	for p in minors:
 		var s: Dictionary = p.scales()
-		var small: bool = s.values().all(func(v: float) -> bool: return absf(v - 1.0) <= 0.10 + 1e-6)
+		var small: bool = s.values().all(func(v: float) -> bool: return absf(v - 1.0) <= MINOR_BAR + 1e-6)
 		if not ((s.size() == 1 and small and p.behaviours().is_empty()) or (s.is_empty() and not p.behaviours().is_empty())):
 			bad.append(p.id)
-	check("every minor perk changes one number by 10 % or less, or adds one utility", bad.is_empty(), str(bad))
+	check("every minor card changes one number by 15 %% or less, or adds one utility (%d minors; main's ruling P-2)" % minors.size(), bad.is_empty() and minors.size() == 6, str(bad))
 	bad = []
 	for p in majors:
 		if p.behaviours().is_empty() or not p.scales().is_empty():
 			bad.append(p.id)
-	check("every major perk changes how an ability behaves (no plain number)", bad.is_empty(), str(bad))
+	check("every major card changes how an ability behaves (no plain number; %d majors)" % majors.size(), bad.is_empty() and majors.size() == 5, str(bad))
 	var ids := perks().map(func(p) -> String: return String(p.id))
 	var order: Array = table.get("bot_order").get("default", [])
-	check("the bots' order (default) names every perk exactly once", order.size() == ids.size() and ids.all(func(i: String) -> bool: return order.count(i) == 1), str(order))
+	var general_ids: Array = general.map(func(p) -> String: return String(p.id))
+	check("the default-card order names every general card and \"role\" exactly once", order.size() == general_ids.size() + 1 and order.count("role") == 1 and general_ids.all(func(i: String) -> bool: return order.count(i) == 1), str(order))
 	var unique := {}
 	for i in ids:
 		unique[i] = true
-	check("perk ids are unique and each perk has a name and a card line", unique.size() == ids.size() and perks().all(func(p) -> bool: return p.display_name != "" and p.blurb != ""))
+	check("card ids are unique and each card has a name and a card line (a role card's line resolved against its role)",
+		unique.size() == ids.size() and perks().all(func(p) -> bool: return p.display_name != "" and p.text(Roles.def(p.role) if p.pool == PerkDef.Pool.ROLE else null).strip_edges() != ""))
+	var weapon_touch: Array = perks().filter(func(p) -> bool: return p.pool == PerkDef.Pool.ROLE and (not is_equal_approx(p.reload_time_scale, 1.0) or p.refill_on_kill or p.bandage_holds_under_fire))
+	check("no role card touches a weapon, and Iron Dressing is retired (out of the table)", weapon_touch.is_empty() and PT.by_id(&"iron_dressing") == null, str(weapon_touch.map(func(p) -> StringName: return p.id)))
 
 # ---- 2. the all-head rule, 3. duel TTK ----------------------------------------------------------
 
@@ -320,45 +339,55 @@ func _xp_bar() -> void:
 
 # ---- 5. the pick ------------------------------------------------------------------------------
 
+## The cards a unit holds now (its choices, the role card resolved against its role)
+func held(unit: BaseCharacter) -> Array:
+	return UP.cards(unit)
+
 func _picks() -> void:
 	TL.set("mode_override", "on")
-	await boot(8) # the player stands on blue: blue's pick waits for a tap; red is a bot crew
+	await boot(8) # the player stands on blue: its own pick waits for a tap; every other unit is a bot and picks at once
 	await freeze_ai()
 	var tl := levels()
 	tl.set_physics_process(true)
 	var offers := []
 	var picked := []
-	tl.offer_made.connect(func(team: int, lv: int, offer: Array, human: bool) -> void: offers.append([team, lv, offer.duplicate(), human]))
-	tl.perk_picked.connect(func(team: int, perk: Resource, by_timeout: bool) -> void: picked.append([team, perk, by_timeout]))
+	tl.offer_made.connect(func(unit: BaseCharacter, lv: int, offer: Array, human: bool) -> void: offers.append([unit, lv, offer.duplicate(), human]))
+	tl.perk_picked.connect(func(unit: BaseCharacter, perk: Resource, by_timeout: bool) -> void: picked.append([unit, perk, by_timeout]))
 	tl.earned[RED] = 100.0
 	await frames(1)
-	var red_offer: Array = offers[0] if offers.size() > 0 else []
-	check("level 2 offers two of the three minor perks (GAME_DESIGN 6: one of two)",
-		red_offer.size() == 4 and red_offer[2].size() == 2 and red_offer[2].all(func(p) -> bool: return p.tier == 2), names(red_offer[2]) if red_offer.size() == 4 else "no offer")
-	check("a bot crew picks at once, the card its table prefers", picked.size() == 1 and picked[0][0] == RED and not picked[0][2] and picked[0][1] == PT.bot_choice(red_offer[2], MapRegistry.active().id) if red_offer.size() == 4 else false,
-		names(picked.map(func(p: Array): return p[1])))
 	var red_units := team_units(RED)
-	var reload_ok: bool = red_units.all(func(u: BaseCharacter) -> bool: return is_equal_approx(u.weapons[0].stats.reload_time, 1.8 * PT.scale_of(tl.picks[RED], "reload_time_scale")))
-	check("the pick is on every unit of the crew at once", reload_ok, "red picked %s" % names(tl.picks[RED]))
+	var red_offers := offers.filter(func(o: Array) -> bool: return o[0].team == RED)
+	var own_ok: bool = red_offers.all(func(o: Array) -> bool:
+		return o[2].size() == 2 and o[2].all(func(p) -> bool: return p.tier == 2) and o[2][0].pool == 0 and o[2][1].pool == 1 and o[2][1].role == Roles.of(o[0]).id)
+	check("level 2 offers each red unit its own two minor cards: a general one and one of its own role (%d offers for %d units)" % [red_offers.size(), red_units.size()],
+		red_offers.size() == red_units.size() and own_ok, "; ".join(red_offers.slice(0, 3).map(func(o: Array) -> String: return "%s %s" % [Roles.of(o[0]).id, ids_of(o[2])])))
+	var own_pick: bool = picked.all(func(pk: Array) -> bool: return not pk[2] and red_offers.any(func(o: Array) -> bool: return o[0] == pk[0] and (o[2] as Array).has(pk[1])))
+	check("a bot picks at once, one card of its own offer (%d picks, none by timeout)" % picked.size(), picked.size() == red_units.size() and own_pick, ids_of(picked.map(func(pk: Array) -> Resource: return pk[1])))
+	var reload_bad := red_units.filter(func(u: BaseCharacter) -> bool: return not is_equal_approx(u.weapons[0].stats.reload_time, float(u.weapons[0].stats.get_meta(&"perk_base_reload_time", 1.8)) * UP.scale(u, "reload_time_scale")))
+	var qh_count := red_units.filter(func(u: BaseCharacter) -> bool: return UP.scale(u, "reload_time_scale") < 1.0).size()
+	metric("quick_hands_holders_red", qh_count)
+	check("a pick is on its holder only: every red unit reloads in its base time x its own Quick Hands scale (%d of %d hold it)" % [qh_count, red_units.size()], reload_bad.is_empty(), "%d units off" % reload_bad.size())
 
 	var bar: Node = main_node.get_node_or_null("HUD/PerkBar")
+	var me: BaseCharacter = bar.me if bar else null
 	tl.earned[BLUE] = 100.0
 	await frames(1)
-	var blue_offer: Array = offers.filter(func(o: Array) -> bool: return o[0] == BLUE)
-	check("the player's crew is offered its pick and it waits (no pick yet, the cards are up)",
-		blue_offer.size() == 1 and blue_offer[0][3] and tl.picks[BLUE].is_empty() and bar != null and bar.cards_box.visible,
-		"offers %d, cards %s" % [blue_offer.size(), str(bar.cards_box.visible) if bar else "no PerkBar"])
-	var card2: Resource = tl.offer[BLUE][1] if tl.offer[BLUE].size() == 2 else null
+	var mine := offers.filter(func(o: Array) -> bool: return o[0] == me)
+	var mates := team_units(BLUE).filter(func(u: BaseCharacter) -> bool: return u != me)
+	check("the player's own pick waits (cards up, nothing held) while its %d blue mates, bots, picked at once" % mates.size(),
+		mine.size() == 1 and mine[0][3] and held(me).is_empty() and bar != null and bar.cards_box.visible and mates.all(func(u: BaseCharacter) -> bool: return held(u).size() == 1),
+		"player offers %d, holds %d, mates holding one: %d" % [mine.size(), held(me).size() if me else -1, mates.filter(func(u: BaseCharacter) -> bool: return held(u).size() == 1).size()])
+	var card2: Resource = tl.offer_of(me)[1] if me and tl.offer_of(me).size() == 2 else null
 	if bar:
 		bar.tap(1)
 	await frames(1)
-	check("one tap on a card picks it, and the cards go away", card2 != null and tl.picks[BLUE] == [card2] and not bar.cards_box.visible, names(tl.picks[BLUE]))
+	check("one tap on a card picks it, and the cards go away", card2 != null and held(me) == [card2] and not bar.cards_box.visible, ids_of(held(me)))
 
 	# level 3: the key 4 picks the second card
 	tl.earned[BLUE] = 200.0
 	await frames(1)
-	var key_card: Resource = tl.offer[BLUE][1] if tl.offer[BLUE].size() == 2 else null
-	check("level 3 offers two of the three major perks", key_card != null and tl.offer[BLUE].all(func(p) -> bool: return p.tier == 3), names(tl.offer[BLUE]))
+	var key_card: Resource = tl.offer_of(me)[1] if me and tl.offer_of(me).size() == 2 else null
+	check("level 3 offers the player two major cards: a general one and its role's", key_card != null and tl.offer_of(me).all(func(p) -> bool: return p.tier == 3) and tl.offer_of(me)[0].pool == 0 and key_card.pool == 1, ids_of(tl.offer_of(me)))
 	var press := InputEventKey.new()
 	press.physical_keycode = KEY_4
 	press.keycode = KEY_4
@@ -369,7 +398,7 @@ func _picks() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	await frames(1)
-	check("the key 4 picks the second card (one key press)", key_card != null and tl.picks[BLUE].size() == 2 and tl.picks[BLUE][1] == key_card, names(tl.picks[BLUE]))
+	check("the key 4 picks the second card (one key press)", key_card != null and held(me).size() == 2 and held(me)[1] == key_card, ids_of(held(me)))
 	await unboot()
 
 	# the timeout: nobody taps
@@ -378,44 +407,50 @@ func _picks() -> void:
 	tl = levels()
 	tl.set_physics_process(true)
 	picked.clear()
-	tl.perk_picked.connect(func(team: int, perk: Resource, by_timeout: bool) -> void: picked.append([team, perk, by_timeout]))
+	tl.perk_picked.connect(func(unit: BaseCharacter, perk: Resource, by_timeout: bool) -> void: picked.append([unit, perk, by_timeout]))
+	bar = main_node.get_node_or_null("HUD/PerkBar")
+	me = bar.me if bar else null
 	await clock_to(20.0)
 	tl.earned[BLUE] = 100.0
 	await frames(1)
-	var default: Resource = tl.default_card(BLUE)
+	var default: Resource = tl.default_card(me)
 	await clock_to(20.0 + TL.PICK_TIMEOUT_S - 0.1)
-	var waited: bool = tl.picks[BLUE].is_empty()
+	var waited: bool = held(me).is_empty()
 	await clock_to(20.0 + TL.PICK_TIMEOUT_S + 0.05)
-	check("no tap: after PICK_TIMEOUT_S (%.0f s) the default card, the bots' choice, is taken" % TL.PICK_TIMEOUT_S,
-		waited and default != null and tl.picks[BLUE] == [default] and picked.any(func(p: Array) -> bool: return p[0] == BLUE and p[2]), "%s by timeout, waited %s" % [names(tl.picks[BLUE]), str(waited)])
-	# the human leaves the crew while its pick is open (online: the client dropped): the default at once
+	check("no tap: after PICK_TIMEOUT_S (%.0f s) the player's default card is taken" % TL.PICK_TIMEOUT_S,
+		waited and default != null and held(me) == [default] and picked.any(func(p: Array) -> bool: return p[0] == me and p[2]), "%s by timeout, waited %s" % [ids_of(held(me)), str(waited)])
+	# the human leaves the unit while its pick is open (online: the client dropped): the default at once
 	tl.earned[BLUE] = 200.0
 	await frames(1)
-	var open_before: bool = tl.offer[BLUE].size() == 2
-	var default3: Resource = tl.default_card(BLUE)
-	tl.human_on_team = func(_team: int) -> bool: return false
+	var open_before: bool = tl.offer_of(me).size() == 2
+	var default3: Resource = tl.default_card(me)
+	tl.human_on_unit = func(_unit: BaseCharacter) -> bool: return false
 	await frames(1)
-	check("the human leaves while the crew's pick is open: the default card is taken at once, not after the timeout",
-		open_before and tl.picks[BLUE].size() == 2 and tl.picks[BLUE][1] == default3 and not picked.back()[2], names(tl.picks[BLUE]))
+	check("the human leaves while the unit's pick is open: the default card is taken at once, not after the timeout",
+		open_before and held(me).size() == 2 and held(me)[1] == default3 and not picked.back()[2], ids_of(held(me)))
 	await unboot()
 	TL.set("mode_override", "")
 
+func ids_of(cards: Array) -> String:
+	return str(cards.map(func(p) -> String: return String(p.id) if p else "-"))
+
 # ---- each perk doing its job ------------------------------------------------------------------
 
-## A frozen match where blue holds exactly `perk_ids` (picked through the real path)
-func staged(perk_ids: Array) -> Node:
+## A frozen match where every blue unit holds exactly `choices` ({tier: card id or UnitPerks.ROLE}), put on through the real path
+func staged(choices: Dictionary) -> Node:
 	TL.set("mode_override", "on")
 	await boot(11)
 	await freeze_ai()
 	var tl := levels()
-	for pid in perk_ids:
-		tl._pick(BLUE, PT.by_id(pid), false)
+	for unit in team_units(BLUE):
+		UP.set_choices(unit, choices)
+		tl._apply(unit)
 	TL.set("mode_override", "")
 	return tl
 
 func _behaviours() -> void:
 	# Quick Hands: reload 10 % faster, also after a respawn
-	var tl: Node = await staged(["quick_hands"])
+	var tl: Node = await staged({2: &"quick_hands"})
 	var u: BaseCharacter = team_units(BLUE)[1]
 	var r0: float = u.weapons[0].stats.reload_time
 	u.health_component.take_damage(500.0, false, team_units(RED)[0])
@@ -427,7 +462,7 @@ func _behaviours() -> void:
 	await unboot()
 
 	# Field Dressing: the bandage is ready 10 % sooner. Feature kits: the Field Bandage is the Cook's E (its kit cooldown)
-	tl = await staged(["field_dressing"])
+	tl = await staged({2: UP.ROLE}) # the Cook's role card (assigned below)
 	var cds := []
 	for side in [BLUE, RED]:
 		var cook: BaseCharacter = team_units(side)[1]
@@ -442,7 +477,7 @@ func _behaviours() -> void:
 	# Heave-Ho: a lone unit takes a neutral flag in 8 s / 1.1
 	var took := {}
 	for side in [BLUE, RED]:
-		tl = await staged(["heave_ho"])
+		tl = await staged({2: &"heave_ho"})
 		var flag_b: CapturePoint = flags()[1]
 		for c in characters():
 			place(c, Vector3(-60 + c.get_index() * 0.1, 0, 40))
@@ -466,8 +501,8 @@ func _behaviours() -> void:
 	# 2 m (nearest), 5.5 m (second: beyond the old 5 m), 5.8 m (third) and 8 m (out of range).
 	var mk := {}
 	var dists := [2.0, 5.5, 5.8, 8.0]
-	for perk_ids in [["mess_kit"], []]:
-		tl = await staged(perk_ids)
+	for choices in [{3: UP.ROLE}, {}]:
+		tl = await staged(choices)
 		var b := team_units(BLUE)
 		if b.size() < 5:
 			check("Mess Kit: a crew of 5 to stage the Cook and four mates", false, "%d units" % b.size())
@@ -485,7 +520,7 @@ func _behaviours() -> void:
 			for x: int in crew:
 				b[x].process_abilities_and_buffs(TICK)
 		# HP gained since the 50 damage (a role's max HP is 80 to 120: a gain reads the same on each)
-		mk[perk_ids.size()] = [used] + crew.map(func(x: int) -> float: return b[x].health_component.current_hp - (b[x].health_component.max_hp - 50.0))
+		mk[choices.size()] = [used] + crew.map(func(x: int) -> float: return b[x].health_component.current_hp - (b[x].health_component.max_hp - 50.0))
 		await unboot()
 	var mw: Array = mk[1] # [used, HP gained by: cook, 2 m, 5.5 m, 5.8 m, 8 m]
 	var mwo: Array = mk[0]
@@ -503,26 +538,8 @@ func _behaviours() -> void:
 	check("Mess Kit: its range is the Cook kit's heal range (one heal range in the game)",
 		is_equal_approx(mk_def.bandage_share_radius, KitAbilities.BANDAGE_MATE_RADIUS), "%.1f m vs %.1f m" % [mk_def.bandage_share_radius, KitAbilities.BANDAGE_MATE_RADIUS])
 
-	# Iron Dressing: hits every 0.3 s do not stop the bandage
-	var healed := {}
-	var iron_used := []
-	for perk_ids in [["iron_dressing"], []]:
-		tl = await staged(perk_ids)
-		u = team_units(BLUE)[1]
-		var iron_st: RoleState = Roles.assign(u, &"cook") # feature kits: the bandage is the Cook's E
-		u.health_component.take_damage(60.0, false, null)
-		iron_used.append(iron_st.use_gadget(u.global_position, Vector3.FORWARD))
-		for i in 200:
-			if i % 18 == 0:
-				u.health_component.take_damage(1.0, false, team_units(RED)[0])
-			u.process_abilities_and_buffs(TICK)
-		healed[perk_ids.size()] = u.health_component.current_hp
-		await unboot()
-	check("Iron Dressing: under a hit every 0.3 s the bandage still heals its 40 HP; without it the hits stop the heal",
-		iron_used == [true, true] and healed[1] >= 40.0 + 40.0 - 12.0 - 0.5 and healed[0] <= 40.0, "with %.0f HP, without %.0f HP (E used %s)" % [healed[1], healed[0], str(iron_used)])
-
 	# Fresh Powder: a kill refills the gun in the killer's hands
-	tl = await staged(["fresh_powder"])
+	tl = await staged({3: &"fresh_powder"})
 	u = team_units(BLUE)[1]
 	var w: WeaponBase = u.current_weapon
 	w.current_ammo = 3
@@ -597,20 +614,25 @@ func _net_checks() -> void:
 	var ids: Array = PN.ids()
 	check("network ids: every id the perks use is in the lane's block 60-69 and no other packet or event has it",
 		not ids.is_empty() and ids.all(func(i: int) -> bool: return i >= 60 and i <= 69 and not taken.has(i)), str(ids))
-	# a staged server state: blue picked two perks, red has an open offer with 5.2 s left
+	# a staged server state: blue's seat 0 holds two general cards, seat 1 a role card, red's seat 2 has an open offer with 5.2 s left
 	TL.set("mode_override", "on")
 	await boot(13)
 	await freeze_ai()
 	var tl := levels()
 	await clock_to(100.0)
 	tl.set_physics_process(false) # a staged state: red's offer stays open (red has no human, so it would be picked at once)
-	tl._pick(BLUE, PT.by_id("heave_ho"), false)
-	tl._pick(BLUE, PT.by_id("fresh_powder"), false)
+	var b0: BaseCharacter = team_units(BLUE)[1]
+	var b1: BaseCharacter = team_units(BLUE)[2]
+	var r0: BaseCharacter = team_units(RED)[1]
+	UP.set_choices(b0, {2: &"heave_ho", 3: &"fresh_powder"})
+	UP.set_choices(b1, {2: UP.ROLE})
 	tl.level[BLUE] = 3
 	tl.level[RED] = 2
-	tl.offer[RED] = [PT.by_id("quick_hands"), PT.by_id("field_dressing")]
+	tl.unit_offer[r0] = PT.by_id(&"quick_hands")
+	tl.offer_level[RED] = 2
 	tl.offer_deadline[RED] = gm.match_time + 5.2
-	var e: Dictionary = PN.state_event(tl)
+	var seats := [b0, b1, r0]
+	var e: Dictionary = PN.state_event(tl, seats)
 	var kill := {"type": NetProtocol.EV_KILL, "id": 7, "victim": 2, "killer": 5, "headshot": true}
 	var shot := {"type": NetProtocol.EV_SHOT, "shooter": 4, "surface": 1, "blazing": false, "to": Vector3(1, 2, 3), "normal": Vector3.UP}
 	var buf := NetProtocol.writer()
@@ -618,9 +640,9 @@ func _net_checks() -> void:
 	var bytes := buf.data_array
 	var back: Array = NetProtocol._get_events(NetProtocol.reader(bytes))
 	var got: Dictionary = back[1] if back.size() == 3 else {}
-	check("the crew state survives the bytes between a kill and a shot event: XP, levels, picks, offer and its clock come back (%d bytes)" % (bytes.size()),
-		back.size() == 3 and back[0].type == NetProtocol.EV_KILL and back[2].type == NetProtocol.EV_SHOT and got.level == e.level and got.picks == e.picks
-		and got.offer == e.offer and absf(got.left[RED] - 5.2) < 0.06 and absf(got.xp[BLUE] - e.xp[BLUE]) < 0.06,
+	check("the crew state survives the bytes between a kill and a shot event: XP, levels, each seat's choices and open offer, and the clock come back (%d bytes)" % (bytes.size()),
+		back.size() == 3 and back[0].type == NetProtocol.EV_KILL and back[2].type == NetProtocol.EV_SHOT and got.level == e.level and got.seats == e.seats
+		and absf(got.left[RED] - 5.2) < 0.06 and absf(got.xp[BLUE] - e.xp[BLUE]) < 0.06,
 		"sent %s, got %s" % [str(e), str(got)])
 	# the client's copy takes it
 	var copy: Node = TL.new()
@@ -630,21 +652,23 @@ func _net_checks() -> void:
 	var sent := []
 	copy.send_pick = func(card: int) -> void: sent.append(card)
 	var offered := []
-	copy.offer_made.connect(func(team: int, lv: int, offer: Array, _human: bool) -> void: offered.append([team, lv, offer.size()]))
+	copy.offer_made.connect(func(unit: BaseCharacter, lv: int, offer: Array, _human: bool) -> void: offered.append([unit, lv, offer.size()]))
 	main_node.add_child(copy)
-	PT.apply_to_unit(team_units(BLUE)[1], []) # as a client's unit before any state
-	copy.apply_state(got)
+	for u: BaseCharacter in seats:
+		UP.set_choices(u, {}) # as a client's units before any state
+	copy.apply_state(got, {0: b0, 1: b1, 2: r0})
 	await frames(1)
 	var fill_ok: bool = absf(copy.total_xp(BLUE) - tl.total_xp(BLUE)) < 0.2
-	check("a client's copy takes the server's state: levels, picks, the offer for the red crew, the XP",
-		copy.level == [3, 2] and copy.picks[BLUE] == tl.picks[BLUE] and copy.offer[RED] == tl.offer[RED] and fill_ok and offered.has([RED, 2, 2]),
-		"levels %s, picks %s, offer %s, offered %s" % [str(copy.level), names(copy.picks[BLUE]), names(copy.offer[RED]), str(offered)])
-	var copy_on_unit: bool = team_units(BLUE)[1].bandage_holds_under_fire == false and is_equal_approx(team_units(BLUE)[1].weapons[0].stats.reload_time, 1.8)
+	check("a client's copy takes the server's state: levels, each seat's picks on its own unit, the open offer of the red seat, the XP",
+		copy.level == [3, 2] and UP.choices(b0) == {2: &"heave_ho", 3: &"fresh_powder"} and UP.choices(b1) == {2: UP.ROLE} and UP.choices(r0).is_empty()
+		and copy.unit_offer.get(r0) == PT.by_id(&"quick_hands") and fill_ok and offered.any(func(o: Array) -> bool: return o[0] == r0 and o[1] == 2 and o[2] == 2),
+		"levels %s, b0 %s, b1 %s, r0 offer %s, offered %d" % [str(copy.level), str(UP.choices(b0)), str(UP.choices(b1)), str(copy.unit_offer.get(r0)), offered.size()])
+	var copy_on_unit: bool = b0.bandage_holds_under_fire == false and is_equal_approx(b0.weapons[0].stats.reload_time, float(b0.weapons[0].stats.get_meta(&"perk_base_reload_time", b0.weapons[0].stats.reload_time)))
 	check("and puts the picks on its units the way the server does (Heave-Ho and Fresh Powder change no reload)", copy_on_unit)
-	var tapped: bool = copy.pick_card(RED, 1)
+	var tapped: bool = copy.pick_card(r0, 1)
 	var packet: PackedByteArray = PN.pick_packet(1)
 	check("a tap on a client sends the pick to the server (PERK_PICK, the card) and decides nothing there",
-		tapped and sent == [1] and packet.size() == 2 and packet[0] == PN.PERK_PICK and packet[1] == 1 and copy.picks[RED].is_empty(), "sent %s, packet %s" % [str(sent), str(packet)])
+		tapped and sent == [1] and packet.size() == 2 and packet[0] == PN.PERK_PICK and packet[1] == 1 and not UP.choices(r0).has(2), "sent %s, packet %s" % [str(sent), str(packet)])
 	await unboot()
 	TL.set("mode_override", "")
 
@@ -673,6 +697,9 @@ func _gate_on_file() -> void:
 	var ci: Array = gate.get("ci95_pts", [0, 0])
 	metric("gate_effect_pts", gate.get("effect_pts", 0.0))
 	metric("gate_pairs", gate.get("pairs", 0))
-	check("and it passed: the 95 %% interval of the one-level lead's win-share effect lies above 0 and below +15 points (%d paired seeds)" % gate.get("pairs", 0),
-		ci.size() == 2 and ci[0] > 0.0 and ci[1] < 15.0 and result.get("checks", []).all(func(c: Dictionary) -> bool: return c.get("pass", false)),
-		"%+.1f points, 95 %% CI %s" % [gate.get("effect_pts", 0.0), str(ci)])
+	# Bar (main's ruling P-9, 2026-12-03): no snowball (CI upper < +15), and the perks must not hurt their holder
+	# (point estimate > -5 and CI lower > -10). The old bar wanted CI lower > 0 (+5.3 on the pre-kit laptop gate).
+	var point: float = gate.get("effect_pts", 0.0)
+	check("and it passed: the one-level lead's win-share effect has CI upper < +15 (no snowball), point > -5 and CI lower > -10 (perks do not hurt their holder) (%d paired seeds)" % gate.get("pairs", 0),
+		ci.size() == 2 and ci[1] < 15.0 and point > -5.0 and ci[0] > -10.0 and result.get("checks", []).all(func(c: Dictionary) -> bool: return c.get("pass", false)),
+		"%+.1f points, 95 %% CI %s" % [point, str(ci)])

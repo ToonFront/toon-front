@@ -131,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	bot_character.process_abilities_and_buffs(delta)
 	RoleBot.tick(self, delta) # the role's tool: spyglass, stew pot, sandbags, grapnel (scripts/roles/)
 	_tick_timers(delta)
+	BotSenses.tick(self) # lane moments M-24: the pepper's sneeze reaches the bot (scripts/roles/kit/bot_senses.gd)
 	BotPinNet.watch(self) # a walker pinned 1.5 s backs out and bans what pinned it (scripts/bot_pin_net.gd)
 	BotArms.aim_pitch(self) # feature aimpitch: the body draws where it aims; the snapshot carries it (scripts/roles/bot_arms.gd)
 	_wish_velocity = Vector3.ZERO
@@ -218,7 +219,7 @@ func _look() -> BaseCharacter:
 		_scan_due = false
 		_seen = pick_target()
 	elif _seen != null and (not is_instance_valid(_seen) or _seen.health_component.is_dead
-			or _seen.global_position.distance_to(bot_character.global_position) > RoleBot.reach(self)):
+			or _seen.global_position.distance_to(bot_character.global_position) > BotSenses.reach(self)): # M-24: a peppered bot sees near only
 		_seen = pick_target() # the pick is gone: look again at once, as a bot that scans every step would
 	return _seen
 
@@ -229,7 +230,7 @@ func pick_target() -> BaseCharacter:
 	var best: BaseCharacter = null
 	var best_score := -INF
 	var here := bot_character.global_position
-	var reach := RoleBot.reach(self)
+	var reach := BotSenses.reach(self) # lane moments M-24: RoleBot.reach, short while peppered
 	for node in get_tree().get_nodes_in_group("characters"):
 		var other := node as BaseCharacter
 		if other == null or other == bot_character or other.team == bot_character.team or other.health_component.is_dead:
@@ -266,6 +267,10 @@ func _notices(other: BaseCharacter, offset: Vector3, dist: float) -> bool:
 	return SpotBoard.noticed(other, bot_character.team) # a Lookout of the team spotted it (scripts/roles/)
 
 func has_line_of_sight(target: BaseCharacter) -> bool:
+	if SlipAway.hidden_from(target, bot_character.global_position): # lane deadeye: a cloaked foe beyond 6 m is lost
+		return false
+	if Flare.hides(target, bot_character): # lane deadeye: a foe in his own Blackout beyond 4 m is lost
+		return false
 	return _sight_clear(bot_character.global_position + Vector3(0.0, EYE_HEIGHT, 0.0), target.global_position + Vector3(0.0, 1.2, 0.0))
 
 func _sight_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
@@ -491,7 +496,7 @@ func execute_combat(delta: float) -> void:
 	var dist := to_target.length()
 	# this step's scan already cast the ray to the unit it picked: no second ray for it
 	var in_sight := (_clear_tick == _scan_tick and _clear_of == current_target) or has_line_of_sight(current_target)
-	if dist > RoleBot.reach(self) + TARGET_DROP_MARGIN or not in_sight:
+	if dist > BotSenses.reach(self) + TARGET_DROP_MARGIN or not in_sight: # M-24: BotSenses.reach = RoleBot.reach unless peppered
 		_leave_combat()
 		return
 	_note_threat(target_pos)
@@ -529,10 +534,10 @@ func execute_combat(delta: float) -> void:
 		return
 	if burst_remaining <= 0:
 		burst_remaining = randi_range(difficulty.burst_rounds.x, difficulty.burst_rounds.y)
-	if weapon.can_fire():
+	if weapon.can_fire() and BotCrouch.may_fire(self): # C-13: no round into its own cover while crouched
 		burst_remaining -= 1
 		var from_pos := bot_character.global_position + Vector3(0.0, MUZZLE_HEIGHT, 0.0)
-		BotArms.fire(self, from_pos, sample_aim_point(current_target, difficulty)) # aimed cone, keg pitched for range
+		BotArms.fire(self, from_pos, BotSenses.aim(self, sample_aim_point(current_target, difficulty))) # aimed cone, keg pitched for range; M-24 pepper tears
 		if burst_remaining <= 0:
 			burst_pause_timer = difficulty.burst_pause
 
@@ -583,6 +588,7 @@ func _plan_route_to_cover(threat: Vector3) -> bool:
 	var nav_map := nav_agent.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
 		return false
+	if SandbagCover.route(self, threat): return true # lane tools a3: behind a mate's sandbags when a wall is near
 	var here := bot_character.global_position
 	var eye := threat + Vector3(0.0, EYE_HEIGHT, 0.0)
 	var best := Vector3.ZERO

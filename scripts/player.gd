@@ -101,6 +101,7 @@ func _physics_process(delta: float) -> void:
 
 	is_aiming = has_focus and (touch.aim_held if by_touch else AccessInput.held(&"aim"))
 	camera_pivot.is_aiming = is_aiming
+	RifleCharge.step(self, is_aiming, delta) # lane deadeye: the Long Rifle charges while the sight is up (NetSim.step online)
 	if by_touch and is_aiming and not _touch_aim_was:
 		aim_assist.on_aim_pressed(self)
 	_touch_aim_was = by_touch and is_aiming

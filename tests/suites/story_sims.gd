@@ -2,7 +2,11 @@ extends "res://tests/lib/net_case.gd"
 # The first session's match numbers (lane story; fun rubric B7 level 3, GAME_DESIGN 11 "the first 10 minutes"):
 #   first kill   a novice proxy (an Easy-aim bot in the player's seat) plays its first beginner-room match: its own
 #                first kill comes within FIRST_KILL_S in 80 % or more of the matches (rubric B7: "8 of 10")
-#   win share    the novice proxy's side wins 35-65 % of beginner-room matches (rubric B7: a new player wins sometimes)
+#   win share    the novice proxy's side wins the beginner room's own band, front_sims.gd WIN_SHARE_LO-HI (60-75 %), read
+#                from there (main's ruling R-S1, 2026-12-04: one number, one bar). Both suites play the same room (the
+#                same door, map, sheets and an Easy bot in the seat); this check had its own 35-65 % (rubric B7), and the
+#                two bars met only at 60-65 %. B7's 35-65 % grades a novice's share in public play, not this room, which
+#                by design ends at the first win or match 2. The quick sample keeps its wide noise band (n=20).
 #   length       the median beginner-room match lasts MAX_MEDIAN_MIN or less (the game-feel study: a player who leaves
 #                at minute 6 of a 15-minute match never sees the end; fewer start tickets, never a clock)
 # One child process a match (this script, role=match), `jobs` at a time (LANES.md: 2). Seeds are fixed (SEED0 + i).
@@ -18,7 +22,7 @@ extends "res://tests/lib/net_case.gd"
 #   first kill, gate: N_FIRST = 200, needs >= 160 (0.80; main's ruling 2026-11-27). At a true 0.86, Bin(200, 0.86) < 160
 #   is 0.5 %; at 0.85, 1.9 %.
 #   first kill, quick: N_QUICK_FIRST = 20, needs >= 14 (0.70, the quick band). At a true 0.90, Bin(20, 0.9) < 14 is 0.2 %.
-#   win share, gate: N_FULL = 200 in [70, 130] (0.35-0.65). At a true 0.50 outside it: 0.002 %; at 0.58: 1.3 %.
+#   win share, gate: N_FULL = 200 in [120, 150] (0.60-0.75, front_sims' band). At a true 0.675 outside it: 1.9 % (front_sims).
 #   win share, quick: N_QUICK = 20 in [4, 16] (0.20-0.80). At a true 0.55, Bin(20, 0.55) outside: 0.1 %.
 #   length: the median of N_FULL (or N_QUICK) ended matches <= MAX_MEDIAN_MIN. A median far under the bar (the tuning
 #   aims at about 6 min) cannot flip on seeds; the metric prints the spread.
@@ -32,6 +36,7 @@ const N_FULL := 200
 const N_QUICK_FIRST := 20
 const N_QUICK := 20
 const SEED0 := 7000
+const FRONT := preload("res://tests/suites/front_sims.gd") # the beginner room's win-share band (one copy)
 
 func run() -> void:
 	if str(arg("role", "")) == "match":
@@ -113,8 +118,8 @@ func _first_kill(gate: bool) -> void:
 
 func _full(gate: bool) -> void:
 	var n: int = arg("n", N_FULL if gate else N_QUICK)
-	var lo := 0.35 if gate else 0.20
-	var hi := 0.65 if gate else 0.80
+	var lo: float = FRONT.WIN_SHARE_LO if gate else 0.20
+	var hi: float = FRONT.WIN_SHARE_HI if gate else 0.80
 	timeout_sec += 150.0 * n
 	var rows := await _play("full", n)
 	var ended := rows.filter(func(r: Dictionary) -> bool: return r.ended)

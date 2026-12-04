@@ -50,6 +50,9 @@ static func take(unit: BaseCharacter, role: RoleDef) -> void:
 	state.knock_left = 0.0
 	state.party_left = 0.0
 	state.pepper_left = 0.0
+	state.cloak_left = 0.0
+	state.stab_left = 0.0
+	state.lunge_push = Vector3.ZERO
 	unit.global_position = _spot(unit)
 
 ## What part of each magazine is in it

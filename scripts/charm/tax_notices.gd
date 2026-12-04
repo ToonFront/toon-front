@@ -85,7 +85,7 @@ func spot(team: BaseCharacter.Team) -> Transform3D:
 	return fallback
 
 func _ground(space: PhysicsDirectSpaceState3D, at: Vector3, near_y: float) -> float:
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, near_y + 6.0, at.z), Vector3(at.x, near_y - 6.0, at.z), 1))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, near_y + 6.0, at.z), Vector3(at.x, near_y - 6.0, at.z), ShotSkin.unit_mask()))
 	return (hit.position as Vector3).y if not hit.is_empty() else NAN
 
 func _clear(space: PhysicsDirectSpaceState3D, where: Transform3D) -> bool:
@@ -93,6 +93,6 @@ func _clear(space: PhysicsDirectSpaceState3D, where: Transform3D) -> bool:
 	shape.size = CLEAR
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask()
 	query.transform = where
 	return space.intersect_shape(query, 1).is_empty()

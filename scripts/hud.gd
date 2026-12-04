@@ -270,11 +270,15 @@ func _process(_delta: float) -> void:
 	if _player.current_weapon:
 		crosshair.show_spread(_player.current_weapon.get_current_spread_angle() * _player.current_spread_scale(), _player.camera.fov)
 	ArmsRangeCue.follow(crosshair, _player) # D20 out-of-range cue (feature arms)
+	BlockedMark.follow(crosshair, _player) # cover takes the round: a cross on the dot, a dot where it lands (lane coverline)
+	RifleRing.follow(crosshair, _player) # lane deadeye: the Long Rifle's charge ring (scripts/roles/rifle_ring.gd)
+	MarkCue.follow(self, _player) # lane deadeye: a marked foe's outline through cover and its edge arrow (scripts/roles/mark_cue.gd)
 	crosshair.frame_enemy(null if dead else _player) # the ticks frame a far enemy, never draw on it (lane calmhud)
 	respawn_label.visible = dead and _match != null
 	if respawn_label.visible:
 		var left := _match.respawn_time_left(_player)
 		respawn_label.text = "Down. Back at the next break or revive" if not is_finite(left) else "Down. Back in the fight in %d" % maxi(0, ceili(left))
+		respawn_label.text = FieldKitchen.respawn_text(respawn_label.text, _player, left) # lane tools t3: the field kitchen is named
 	_show_zone()
 
 # Inside a capture zone the player sees whose it is becoming and how far along it is

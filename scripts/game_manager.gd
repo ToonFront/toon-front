@@ -241,6 +241,7 @@ func get_spawn_yaw(team: BaseCharacter.Team) -> float:
 	return -PI / 2.0 if team == BaseCharacter.Team.BLUE else PI / 2.0
 
 func get_team_spawn_position(team: BaseCharacter.Team) -> Vector3:
+	if FieldKitchen.takes(self, team): return FieldKitchen.point # lane tools t3: the crew's field kitchen (scripts/roles/field_kitchen.gd)
 	var mine := CapturePoint.owner_for_team(team)
 	var friendly_flags := capture_points.filter(func(f: CapturePoint) -> bool: return f.current_owner == mine and SpawnWaves.is_safe(f, team))
 	if friendly_flags.size() > 0 and (mode == null or mode.spawns_on_flags()):

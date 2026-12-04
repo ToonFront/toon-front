@@ -29,14 +29,16 @@ static func eye(unit: BaseCharacter) -> Vector3:
 
 ## The ground under a point: the first Environment surface below it within `depth`, or null
 static func ground(world: World3D, at: Vector3, depth: float = 3.0, rise: float = 1.5) -> Variant:
-	var hit := world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0.0, rise, 0.0), at - Vector3(0.0, depth, 0.0), 1))
+	var hit := world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0.0, rise, 0.0), at - Vector3(0.0, depth, 0.0), ShotSkin.unit_mask()))
 	if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
 		return null
 	return hit.position
 
-## Removes this unit's earlier placed object of a kind (one pot, one wall a unit)
+## Removes this unit's earlier placed object of a kind (one pot, one wall a unit). Lane perkpick: a perk's
+## extra_placed (Twin Bells, Double Bags) keeps that many of the newest standing beside the new one.
 static func replace_placed(state: RoleState, group: StringName) -> void:
-	for node in state.get_tree().get_nodes_in_group(group):
-		if node.get_meta(&"placed_by", null) == state.unit:
-			node.get_parent().remove_child(node) # out of the world this frame (a wall stops colliding at once)
-			node.queue_free()
+	var mine := state.get_tree().get_nodes_in_group(group).filter(func(n: Node) -> bool: return n.get_meta(&"placed_by", null) == state.unit)
+	mine.sort_custom(func(a: Node, b: Node) -> bool: return float(a.get("age")) > float(b.get("age"))) # the oldest first
+	for i in maxi(0, mine.size() - UnitPerks.count(state.unit, "extra_placed")):
+		mine[i].get_parent().remove_child(mine[i]) # out of the world this frame (a wall stops colliding at once)
+		mine[i].queue_free()

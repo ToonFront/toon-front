@@ -53,7 +53,7 @@ static func plan(state: RoleState, origin: Vector3, direction: Vector3, moment: 
 			&"pepper_pot":
 				return _ring(id, KitAbilities.landing(unit, origin, dir, KitAbilities.PEPPER_RANGE), KitAbilities.PEPPER_RADIUS)
 			&"flare":
-				return _ring(id, KitAbilities.landing(unit, origin, dir, KitAbilities.FLARE_RANGE), KitAbilities.FLARE_RADIUS)
+				return _ring(id, unit.global_position, CutlassRun.LOCK_RANGE_M) # lane cutlass: the run's lock range round the Corsair
 			&"blazing_barrel":
 				return _lane(id, unit, dir, KitAbilities.BARREL_RANGE, KitAbilities.BARREL_REACH)
 	if state.gadget_ready_in() > 0.0:

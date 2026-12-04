@@ -254,6 +254,7 @@ func run() -> void:
 		"state %d, ticks %d" % [brain.current_state, bot.bandage_ticks_remaining])
 	kit_st = Roles.assign(bot, &"cook")
 	kit_st.gadget_cooldown = 0.0
+	kit_st.tool_cooldown = 10.0 # lane deadeye: staged: the check is the bandage's heal; the Cook's own Stew pot, dropped at its feet as it ran, added one 3 hp tick (63 hp)
 	brain.reset()
 	bot.bandage_cooldown_timer = 0.0
 	bot.health_component.current_hp = 20.0

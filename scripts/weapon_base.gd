@@ -204,11 +204,13 @@ func fire_round(origin: Vector3, shoot_dir: Vector3, is_blazing: bool, attacker:
 		hit_pos = result.position
 		hit_normal = result.normal
 		surface = Surface.WORLD
+		Breakables.hit(result.collider, hit_pos, 1.0 / maxi(stats.pellets, 1)) # lane breakable: rounds wear cover down (a prop body only; the sim only)
 		var hit_box := result.collider as HitBox
 		if hit_box:
 			surface = Surface.CHARACTER
 			is_head = hit_box.is_headshot
 			damage_dealt = (stats.damage_head if is_head and head_bonus else stats.damage_torso) * ArmsRules.falloff(stats, origin.distance_to(hit_pos))
+			damage_dealt = RifleCharge.damage(self, attacker, hit_box, is_head and head_bonus, damage_dealt) # lane deadeye: the charged Long Rifle (scripts/roles/rifle_charge.gd)
 			if damage_dealt > 0.0:
 				hit_box.receive_damage(damage_dealt, attacker, hit_pos)
 			hit_target = hit_box.character

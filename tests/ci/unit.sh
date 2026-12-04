@@ -13,6 +13,10 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
 GODOT="${GODOT:-godot}"
+# A port block for suites that listen (tests/lib/ports.gd), as _slot.sh gives a local run: unset, job 1 of a -j 2 pack
+# lands on other suites' absolute ports (rooms_pool 9400 vs rooms_screen's Ports.at(9200), 2026-12-02). A job is one
+# runner, so any value 1-12 keeps a pack's suites apart; the matrix index spreads it.
+[ -n "${TF_SLOT:-}" ] || export TF_SLOT=$(( ${TF_JOB_INDEX:-0} % 12 + 1 ))
 OUT="$ROOT/ci-logs"; mkdir -p "$OUT"
 KIND="$1"; ID="$2"; shift 2
 

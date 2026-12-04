@@ -5,35 +5,35 @@
 
 [sub_resource type="Resource" id="Kit_gadget"]
 script = ExtResource("2_kit")
-id = &"signal_bell"
-display_name = "Signal Bell"
-icon_text = "BEL"
-hint = "a bell on the ground; a foe near it rings it and is spotted"
-cooldown = 20.0
+id = &"slip_away"
+display_name = "Stealth"
+icon_text = "STL"
+hint = "up to 6 s: far foes lose you, you move faster; a shot or a stab ends it, and the stab out of it is a lunge"
+cooldown = 16.0
 charge = 0.0
-verb = "Set an alarm"
-line = "Rings near enemies"
+verb = "Vanish from far eyes"
+line = "Knife them from behind"
 hand = Vector3(-0.2, 0.6, -0.5)
 
 [sub_resource type="Resource" id="Kit_moment"]
 script = ExtResource("2_kit")
 id = &"flare"
-display_name = "Flare"
-icon_text = "FLR"
-hint = "fired along the crosshair: foes where it lands are spotted"
+display_name = "Cutlass Run"
+icon_text = "RUN"
+hint = "vanish, then lunge at the foe under your aim: a back is a KO, and each KO gives another lunge"
 cooldown = 0.0
 charge = 240.0
-verb = "Reveal an area"
-line = "Seen through walls"
+verb = "Lunge foe to foe"
+line = "Each KO, another lunge"
 hand = Vector3(-0.25, 1.95, -0.35)
 
 [resource]
 script = ExtResource("1_role")
 id = &"lookout"
-display_name = "Lookout"
-job = "Sees them first"
-tool_name = "Spyglass"
-tool_hint = "spots enemies for the team"
+display_name = "Corsair"
+job = "Hunts foes, near or far"
+tool_name = "Spyglass Mark"
+tool_hint = "mates see the foe"
 tool_cooldown = 14.0
 passive = "Spots last longer"
 weapon_family = PackedStringArray("rifle")

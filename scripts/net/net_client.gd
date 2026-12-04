@@ -673,6 +673,8 @@ func _read_devices(cmd: NetCmd, p: Player, delta: float) -> void:
 		b |= NetCmd.BLAZING
 	if ToolHold.tick(Roles.state(p), has_focus): # play-test 2 (b): a placement tool on the release (scripts/roles/tool_hold.gd)
 		cmd.actions |= NetCmd.TOOL # button 1, the role's tool (scripts/roles/)
+	if Knife.pressed(p):
+		cmd.actions |= NetCmd.KIT_1 # lane deadeye: the Corsair's knife (the server runs it: scripts/roles/kit/knife.gd)
 	if Input.is_action_just_pressed("use"):
 		cmd.actions |= NetCmd.USE # on or off the mule cart, a keg (the server runs it: scripts/vehicles/cart_depot.gd)
 	var aiming := has_focus and (p.touch.aim_held if by_touch else AccessInput.held(&"aim"))
@@ -784,7 +786,7 @@ func _life(p: Player, u: Dictionary, alive: bool) -> void:
 		health.reset()
 		p.reset_for_respawn()
 		p.collision_layer = BaseCharacter.TEAM_LAYER[p.team]
-		p.collision_mask = 1
+		p.collision_mask = ShotSkin.unit_mask() # lane coverline: the walk layer
 		p.set_physics_process(true)
 		_teleport(p, u.pos, Vector3.ZERO, u.bits & NetProtocol.U_FLOOR != 0)
 		p.rotation.y = u.yaw

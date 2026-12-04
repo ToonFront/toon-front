@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Cuts the test run into GitHub Actions jobs of about 10 minutes or less (.github/workflows/tests.yml).
 
-    tests/ci/plan.py --set quick|full [--no-assets] [--out-dir DIR] [--estimate]
+    tests/ci/plan.py --set quick|full [--only a,b] [--no-assets] [--out-dir DIR] [--estimate]
+
+--only a,b plans the suites tests/run_all.sh --only a,b runs (with --set quick: --quick --only a,b), the same
+job cuts; the workflow input "only" (workflow_dispatch) passes it here.
 
 The job lines come from tests/ci/joblist.sh (the same lines tests/run_all.sh runs), so a suite registered in
 tests/suites.d is planned without a change here. Each job runs on its own runner (4 vCPU, no GPU), and the plan
@@ -66,8 +69,8 @@ CART_K = 8     # cart_sim: 24 child matches over K shards, 2 at once (tests/ci/c
 ESCORT_N, ESCORT_PER = 20, 2  # escort_sim: 20 seeded matches, ESCORT_PER a job, judged together
 
 
-def joblines(full: bool) -> list[str]:
-    out = subprocess.run([str(HERE / "joblist.sh")] + ([] if full else ["--quick"]),
+def joblines(full: bool, only: str = "") -> list[str]:
+    out = subprocess.run([str(HERE / "joblist.sh")] + ([] if full else ["--quick"]) + (["--only", only] if only else []),
                          capture_output=True, text=True, check=True).stdout
     return [l for l in out.splitlines() if l.strip()]
 
@@ -131,7 +134,7 @@ def plan(lines: list[str], no_assets: bool) -> dict:
             units.append(direct(log, script, args, tmo, wall(log)))
         else:
             pack.append(name)
-    for b in pack_bins(sorted(set(pack), key=lambda s: -wall(s))):
+    for b in pack_bins(sorted(set(pack), key=lambda s: (-wall(s), s))):  # name breaks a tie: the same bins in every process
         units.append({"id": "pack." + (b[0] if len(b) == 1 else f"{b[0]}+{len(b) - 1}"), "kind": "pack",
                       "only": ",".join(b), "est": round(pack_est(b))})
     tbins: list[list[tuple]] = []  # serial in run_all.sh (-j 1): a bin's walls add up
@@ -186,11 +189,12 @@ def estimate(p: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", choices=["quick", "full"], default="quick")
+    ap.add_argument("--only", default="", help="suites, comma separated: run_all.sh --only's meaning")
     ap.add_argument("--no-assets", action="store_true", help="a run without the private asset files")
     ap.add_argument("--out-dir", help="write units.json, merges.json and timing.json here")
     ap.add_argument("--estimate", action="store_true", help="print the jobs and the expected wall time")
     a = ap.parse_args()
-    p = plan(joblines(a.set == "full"), a.no_assets)
+    p = plan(joblines(a.set == "full", a.only.strip()), a.no_assets)
     if a.out_dir:
         d = Path(a.out_dir)
         d.mkdir(parents=True, exist_ok=True)

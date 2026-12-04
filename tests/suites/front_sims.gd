@@ -25,6 +25,9 @@ const N_NEWCOMER := 60
 const N_WIN := 200
 const NEWCOMER_SECONDS := 90.0
 const SEED0 := 5000
+## The beginner room's win-share bar (its design: the crew wins about 2 of 3, never all). The one copy: story_sims reads it.
+const WIN_SHARE_LO := 0.60
+const WIN_SHARE_HI := 0.75
 
 func run() -> void:
 	if str(arg("role", "")) == "match":
@@ -108,7 +111,7 @@ func _win_share() -> void:
 	metric("winshare_crew", share)
 	metric("winshare_match_minutes_median", percentile(minutes, 0.5))
 	check("win share sim: all %d matches reported and ended" % n, ended.size() == n, "%d reported, %d ended" % [rows.size(), ended.size()])
-	check("beginner-room win share is 60-75 %% (%d of %d, %.1f %%)" % [wins, ended.size(), 100.0 * share], ended.size() > 0 and share >= 0.60 and share <= 0.75)
+	check("beginner-room win share is %d-%d %% (%d of %d, %.1f %%)" % [roundi(WIN_SHARE_LO * 100.0), roundi(WIN_SHARE_HI * 100.0), wins, ended.size(), 100.0 * share], ended.size() > 0 and share >= WIN_SHARE_LO and share <= WIN_SHARE_HI)
 
 # ---- one match (a child) -------------------------------------------------------------------
 

@@ -1,8 +1,9 @@
 class_name PerkTable
 extends Resource
-# The perks of the match (data/perks/perk_table.tres): 3 minor and 3 major at first ship, 12 in the end state
-# (GAME_DESIGN 6). A crew that reaches level 2 is offered two of the minor ones, at level 3 two of the major ones.
-# Also the bots' preference order, per map with a default, and the one function that puts a perk set on a unit.
+# The perks of the match (data/perks/perk_table.tres). Lane perkpick (2026-12-03): a GENERAL pool (any role) and a
+# ROLE pool (one minor and one major a role). At crew level 2 each unit is offered one general minor and its role's
+# minor, at level 3 one general major and its role's major. Also the default-card order (a human's timeout), per map
+# with a default, and the one function that puts a unit's perk set on its weapons and body.
 
 const PATH := "res://data/perks/perk_table.tres"
 const OFFER_SIZE: int = 2
@@ -29,24 +30,35 @@ static func by_id(perk_id: StringName) -> PerkDef:
 static func of_tier(tier: int) -> Array[PerkDef]:
 	return table().perks.filter(func(p: PerkDef) -> bool: return p.tier == tier)
 
+## The general cards of a tier (card 1 of an offer draws from these)
+static func general(tier: int) -> Array[PerkDef]:
+	return table().perks.filter(func(p: PerkDef) -> bool: return p.tier == tier and p.pool == PerkDef.Pool.GENERAL)
+
+## The role card of `role_id` at `tier` (card 2 of an offer), null when the table has none
+static func role_card(role_id: StringName, tier: int) -> PerkDef:
+	for perk in table().perks:
+		if perk.pool == PerkDef.Pool.ROLE and perk.role == role_id and perk.tier == tier:
+			return perk
+	return null
+
 ## The index of a perk in the table (the byte the network sends), -1 when it is not in it
 static func index_of(perk: PerkDef) -> int:
 	return table().perks.find(perk)
 
-## The offer's card a bot crew takes on `map_id`; also the pick when a human's time runs out
+## The default card of an offer on `map_id`: the pick when a human's time runs out (a ROLE card ranks as "role")
 static func bot_choice(offer: Array, map_id: StringName) -> PerkDef:
 	var order: Array = table().bot_order.get(String(map_id), table().bot_order.get("default", []))
 	var best: PerkDef = null
 	var best_rank := 1 << 30
 	for perk: PerkDef in offer:
-		var rank := order.find(String(perk.id))
+		var rank := order.find(String(perk.id) if perk.pool == PerkDef.Pool.GENERAL else "role")
 		rank = rank if rank >= 0 else 1 << 20
 		if rank < best_rank:
 			best = perk
 			best_rank = rank
 	return best
 
-## Puts a team's picked perks on one unit: the numbers on its weapons and the flags its body reads. Idempotent: it
+## Puts a unit's own perks on it: the numbers on its weapons and the flags its body reads. Idempotent: it
 ## starts from the weapon's own numbers every time, so a unit that respawns or joins late gets the same result.
 static func apply_to_unit(unit: BaseCharacter, picked: Array) -> void:
 	var reload_scale := 1.0

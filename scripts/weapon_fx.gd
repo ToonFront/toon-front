@@ -141,6 +141,7 @@ func _on_shot_resolved(from: Vector3, to: Vector3, normal: Vector3, surface: Wea
 		pool.impact(to, normal, surface, is_blazing, (to - from).normalized(), damage, struck)
 	if surface == WeaponBase.Surface.WORLD:
 		BlockedShotFX.for_tree(get_tree()).on_shot(_wielder, from, to, normal) # cover took a round meant for an enemy
+		Breakables.mark(to, normal) # lane breakable: the round's mark on a prop (client decoration)
 
 # A lobbed keg resolves no round: its thump is drawn as it leaves
 func _on_keg_launched(burst_at: Vector3, _flight_s: float) -> void:

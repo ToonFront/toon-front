@@ -34,6 +34,8 @@ var walker_reach: float = 0.0
 var life_left: float = 0.0
 ## Feature kits: how far the blast throws a body (toon knockback; no damage of its own)
 const BLAST_KNOCK: float = 4.0
+## Role wave: lobbed and still in the air (scripts/roles/keg_lob.gd); nothing sets it off until it lands
+var flying: bool = false
 ## Set by CartNet on a server: where a blast is told to the clients (this file names no net class: see CartDepot)
 static var on_blow: Callable = Callable()
 
@@ -61,6 +63,11 @@ func arm() -> void:
 	armed = true
 	armed_now.emit()
 
+## Role wave, contract 3: armed at once, whatever is left of its fuse (every node of group kit_keg_mines has it; lane
+## moments calls it for a keg inside a flare or bell area)
+func arm_now() -> void:
+	arm()
+
 func blow() -> void:
 	if spent:
 		return
@@ -75,6 +82,7 @@ func blow() -> void:
 		if unit and unit.team != team and not unit.health_component.is_dead and unit.global_position.distance_to(global_position) <= BLAST_REACH:
 			unit.health_component.take_damage(BLAST_DAMAGE, false, by if is_instance_valid(by) else null)
 			KitFx.mark(unit, &"launch", 1.2) # feature kits: the launched body tumbles, sooty, "OW!"
+	Breakables.blast(get_tree(), global_position, BLAST_REACH, Breakables.MINE_POWER) # lane breakable: the keg breaks cover
 	if walker_reach > 0.0:
 		KitAbilities.blast_knock(get_tree(), global_position, BLAST_REACH, BLAST_KNOCK) # feature kits: the launch
 	blown.emit()
@@ -97,6 +105,8 @@ func _physics_process(delta: float) -> void:
 		_arm_left -= delta
 		if _arm_left <= 0.0:
 			arm()
+		return
+	if flying:
 		return
 	var depot := CartDepot.of(self)
 	if depot and depot.role == CartDepot.ROLE_CLIENT:

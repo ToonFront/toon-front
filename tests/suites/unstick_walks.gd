@@ -12,6 +12,11 @@ extends "res://tests/lib/test_case.gd"
 #   pressed into Map/Boundary/WallSouth, his agent path starting at (8.45, -0.5, 44): his closest navmesh point lies on
 #   the strip past the wall (siege bakes the Boundary and the Dressing into the mesh), so the path never leads him off
 #   the wall. Staged in siege mode on Lighthouse (the only bake with that strip), the run and the Director stopped.
+# - Arena koth wall (T-12): tools head b33c36b/fa89e6f, quick_modes koth:1008 on GitHub (2 of 2 runs, run-20261203-220658),
+#   t 130 Miller (TAKE_FLAG, route (22.2, 0.6, 1)) at (15.40, -2.24), pressed into a Sapper's Sandbags wall at
+#   (15.8, 0, -1.6), contact normal (-0.89, 0, -0.45). The navmesh never knew the wall, so every repath ran through it;
+#   PIN_NET fired 5 times, each waypoint ban (0.75 m) missed the next repath's point 0.2-0.8 m further on. No sapper
+#   rule for it (the wall's Sapper is not staged). Red's first unit walks: koth keeps the player in Blue's seat.
 # The case is staged only if the bot's capsule, grown by TOUCH_M, touches the named obstacle at the start.
 
 const WALK_OUT_S := 3.0
@@ -28,6 +33,9 @@ const SPOTS := [
 	{"map": &"lighthouse", "mode": "siege", "name": "south wall", "obstacle": "WallSouth", "spot": Vector3(8.45, 0.0, 41.6),
 		"team": BaseCharacter.Team.RED, "flag": "", "goal": Vector3(27.0, 0.5, 21.42), "face": Vector3(8.45, -0.5, 44.0),
 		"park": Vector3(-30.0, -40.0, 90.0)},
+	{"map": &"arena", "mode": "koth", "name": "koth wall", "obstacle": "Sandbags", "spot": Vector3(15.40, 0.0, -2.24),
+		"team": BaseCharacter.Team.RED, "flag": "", "goal": Vector3(22.2, 0.6, 1.0), "face": Vector3(22.2, 0.6, 1.0), "no_sapper_rule": true,
+		"sandbags": Transform3D(Vector3(0.451, 0.0, -0.8924), Vector3(0.0, 1.0, 0.0), Vector3(0.8924, 0.0, 0.451), Vector3(15.8, 0.0, -1.6))},
 ]
 
 func run() -> void:
@@ -68,7 +76,7 @@ func run() -> void:
 			if "%s|%s" % [case.map, case.get("mode", "")] == key:
 				print("INFO  %s %s: booted in mode %s" % [case.map, case.name, MatchModes.active_id()])
 				await _walk_out(case, nav_map)
-				if case.has("sandbags"):
+				if case.has("sandbags") and not case.get("no_sapper_rule", false):
 					await _sapper_rule(case)
 		await unboot()
 		if mode != "":
@@ -87,6 +95,10 @@ func _stop_mode_run() -> void:
 				node.call("stop")
 			node.set_process(false)
 			node.set_physics_process(false)
+
+## plant=1 (or the suite unstick_walks_plant): the T-9 check's proof, one bot pinned at the 1.6 m wall must FAIL it
+func planted() -> bool:
+	return int(arg("plant", 0)) == 1
 
 func _walk_out(case: Dictionary, nav_map: RID) -> void:
 	var unit: BaseCharacter = team_units(case.team)[0]
@@ -126,8 +138,12 @@ func _walk_out(case: Dictionary, nav_map: RID) -> void:
 	var trail: Array = []
 	var hops := 0
 	var recovered := brain.recoveries
+	var pin: bool = planted() and case.obstacle == "Sandbags" # the planted fault (T-9 proof): the bot is held at the wall
 	for step in roundi(WALK_S / 0.25):
 		await sim_seconds(0.25)
+		if pin:
+			unit.global_position = start
+			unit.velocity = Vector3.ZERO
 		var here := unit.global_position
 		if not unit.is_on_floor():
 			hops += 1
@@ -137,20 +153,40 @@ func _walk_out(case: Dictionary, nav_map: RID) -> void:
 			out_at = (step + 1) * 0.25
 			break
 	var gap_start := _flat(start, case.goal)
-	if out_at >= 0.0:
-		await sim_seconds(AFTER_S) # where the way out leads: on toward the goal, or back into the spot
+	var at_out := "route %s, nav target %s, finished %s, flag %s" % [str(brain._route), str(brain.nav_agent.target_position), brain.nav_agent.is_navigation_finished(),
+		str(brain.target_flag.global_position) if is_instance_valid(brain.target_flag) else "-"]
+	var after: Array = []
+	var done_at := -1.0 # the walk reached its goal and the brain planned anew (a new route): the way on is judged there
+	if out_at >= 0.0: # where the way out leads: on toward the goal, or back into the spot
+		for step in roundi(AFTER_S / 0.25):
+			await sim_seconds(0.25)
+			var p := unit.global_position
+			if brain._route.is_empty() or not brain._route.back().is_equal_approx(case.goal):
+				done_at = (step + 1) * 0.25
+				after.append("%.1f,%.1f goal done" % [p.x, p.z])
+				break
+			var nxt := brain.nav_agent.get_current_navigation_path()
+			var rs := Roles.state(unit)
+			after.append("%.1f,%.1f d%d p%d%s" % [p.x, p.z, (brain.get_meta(&"pin_net_detour", [[]])[0] as Array).size(), nxt.size(), " hook" if rs and rs.pull != null else ""])
 	var gained := gap_start - _flat(unit.global_position, case.goal)
+	print("INFO  %s %s: the brain when it was out: %s; %.0f s after: state %d, route %s, nav target %s, flag %s; after it was out (x,z, detour points left, path points, hook: a grapnel pull) %s; path %s" % [case.map, case.name, at_out, AFTER_S, brain.current_state,
+		str(brain._route), str(brain.nav_agent.target_position), str(brain.target_flag.global_position) if is_instance_valid(brain.target_flag) else "-", str(after),
+		str(Array(brain.nav_agent.get_current_navigation_path()).map(func(v: Vector3) -> String: return "%.1f,%.1f" % [v.x, v.z]))])
 	unit.set_physics_process(false)
 	brain.set_physics_process(false)
 	for n in extra:
 		n.queue_free()
+	print("INFO  %s %s: role %s" % [case.map, case.name, str(Roles.of(unit).id) if Roles.of(unit) else "-"])
 	print("INFO  %s %s: start %s, %.2f m off the mesh, touching %s, out at %.2f s, B8 moves %d, airborne samples %d, state %d, %.1f s after: %.2f m nearer the goal at %s, trail %s" % [
 		case.map, case.name, str(start), off_mesh, touching, out_at, brain.recoveries - recovered, hops, brain.current_state, AFTER_S, gained, str(unit.global_position), str(trail)])
 	check("%s %s: the bot starts against %s (the case is staged)" % [case.map, case.name, case.obstacle], touching)
+	# main's T-9: the 3 s bar is for an obstacle a bot can hop (<= 1.0 m); round the 1.6 m Sandbags wall (T-5: nobody
+	# hops it) the bar is no stuck bot (out within 8 s), the walk-round time printed
+	var limit := WALK_OUT_S if case.obstacle != "Sandbags" or (Sandbags.SIZE as Vector3).y <= 1.0 else WALK_S
 	check("%s %s: a bot at %s against %s walks out on its way within %.0f s" % [case.map, case.name, str(case.spot),
-		case.obstacle, WALK_OUT_S], out_at >= 0.0 and out_at <= WALK_OUT_S, "out at %.2f s (-1: still there after %.0f s)" % [out_at, WALK_S])
-	check("%s %s: the way out leads on, not back in (%.0f s after it is out, at least %.0f m nearer its goal)" % [case.map, case.name, AFTER_S, GAIN_M],
-		out_at >= 0.0 and gained >= GAIN_M, "%.2f m" % gained)
+		case.obstacle, limit], out_at >= 0.0 and out_at <= limit, "out at %.2f s (-1: still there after %.0f s)%s" % [out_at, WALK_S, ("; the wall %.1f m high, the walk round it %.2f s" % [(Sandbags.SIZE as Vector3).y, out_at]) if case.obstacle == "Sandbags" else ""])
+	check("%s %s: the way out leads on, not back in (%.0f s after it is out or when its walk ends, at least %.0f m nearer its goal)" % [case.map, case.name, AFTER_S, GAIN_M],
+		out_at >= 0.0 and gained >= GAIN_M, "%.2f m%s" % [gained, (", its walk done and a new one planned %.2f s after it was out" % done_at) if done_at >= 0.0 else ""])
 
 ## True when the unit's capsule, grown by TOUCH_M, overlaps a body whose name is `obstacle` (or any Sandbags wall)
 func _touches(unit: BaseCharacter, obstacle: String) -> bool:
@@ -159,7 +195,7 @@ func _touches(unit: BaseCharacter, obstacle: String) -> bool:
 	capsule.radius += TOUCH_M
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = capsule
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask() # what the bot walks into (the walk layer while a map is up)
 	query.transform = body_shape.global_transform
 	for hit: Dictionary in unit.get_world_3d().direct_space_state.intersect_shape(query, 16):
 		var body := hit.collider as Node

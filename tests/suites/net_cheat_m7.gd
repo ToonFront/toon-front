@@ -22,13 +22,13 @@ const LABELS := [
 	"rule 5, the client: a unit the snapshot leaves out is hidden, not drawn at its last pose; it shows again when it is back",
 	"rule 6: a flagged client gets a decoy behind cover, 12-20 m away and out of its sight, for 2 s; an unflagged client never does",
 	"rule 6: a scripted wallhack client turns to the decoy and an honest flagged client does not; the decoy is in the flagged client's packets only (the server's unit stays put, no other client gets it)",
-	"rule 7: a perfect-aim client ranks first in the review queue among 40 or more bot rows; nobody is removed (statistics never ban)",
+	"rule 7: a perfect-aim client ranks first in the review queue among 36 or more bot rows; nobody is removed (statistics never ban)",
 	"rule 10: a flagged match's recording is kept for review with the flagged players and the reason; a match with no flag keeps none",
 	"rule 10: a kept recording is deleted on schedule (after ReviewStore.KEEP_DAYS); the review tool replays it to its end",
 ]
 const EYES := [Vector3(0.0, 1.4, 0.0), Vector3(0.65, 1.45, 0.0), Vector3(-0.65, 1.45, 0.0), Vector3(0.0, 2.5, 0.0), Vector3(0.0, 4.2, 0.0)]
 const BODY := [0.3, 0.9, 1.6]
-## Rule 7: windows of match time, each closed as one match of rows (5 x 9 bots = 45 bot rows)
+## Rule 7: windows of match time, each closed as one match of rows (5 x 9 bots = 45 bot rows; the bar is 36, main R-M1 2026-12-03: GitHub 41, laptop 39)
 const WINDOWS: int = 5
 const WINDOW_S: float = 20.0
 
@@ -500,7 +500,7 @@ func _rule_7() -> void:
 	var src := FileAccess.get_file_as_string(REVIEW_PATH) + FileAccess.get_file_as_string(CULL_PATH) + FileAccess.get_file_as_string(STORE_PATH)
 	var no_ban := not (src.contains("kick(") or src.contains("_drop(") or src.contains("refused(") or src.contains(".ban("))
 	var seated := server.clients.has(ace.peer) and ace.seat >= 0
-	check(LABELS[5], bot_rows >= 40 and not top.is_empty() and top.human and str(top.name) == ace.player_name and no_ban and seated,
+	check(LABELS[5], bot_rows >= 36 and not top.is_empty() and top.human and str(top.name) == ace.player_name and no_ban and seated,
 		"[rows: %d bots, Ace's (%s) ranks %s; top %s (score %.1f, %d/%d hits, %d heads); the best bot %s; no ban call %s, still seated %s]"
 		% [bot_rows, ace.player_name, ace_ranks, top.get("name", "-"), float(top.get("score", 0.0)), int(top.get("hits", 0)), int(top.get("shots", 0)), int(top.get("heads", 0)),
 			str(ranked.filter(func(r: Dictionary) -> bool: return not r.human).slice(0, 1)), no_ban, seated])

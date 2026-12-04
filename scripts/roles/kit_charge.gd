@@ -4,8 +4,14 @@ extends Node
 # spots, tool uses. One node per match, a child of RoleLayer, offline and on the server only (clients get the charge
 # from the server). It reads the match's own signals: no wall clock, no RNG.
 
-const KILL: float = 30.0
-const ASSIST: float = 12.0
+# Lane moments (main's rulings M-6, M-12): the bar also follows the fight. Each HP of damage done to an enemy gives
+# DAMAGE_PER_HP; KILL went 30 -> 24 and ASSIST 12 -> 10, so a kill a unit made alone is 24 + 100 x 0.20 = 44. The cost
+# of a Q stays (240). 0.20 (was 0.12 in the first batch): with the bots keeping a Q for its trigger, the first Q came at
+# 155 s (Cove) and 165 s (Lighthouse) at 0.12; M-12 wants 100-150 s on both.
+const KILL: float = 24.0
+const ASSIST: float = 10.0
+## A point for each HP of damage done to an enemy (one hit counts at most the victim's full health)
+const DAMAGE_PER_HP: float = 0.20
 ## Each unit standing in a zone when its side takes it
 const CAPTURE: float = 25.0
 ## A point for each HP healed on a mate or self (the Stew Pot, the Field Bandage)
@@ -30,6 +36,7 @@ static func on_spot(by: Node) -> void:
 static func _add(unit: Node, points: float, source: StringName) -> void:
 	if unit == null or not is_instance_valid(unit):
 		return
+	if CutlassRun.running(unit) and CutlassRun.plant != &"charge_on": return # lane cutlass: no charge while the Q's run is on (spec 2.3.9)
 	var s := Roles.state(unit)
 	if s:
 		var before := s.moment_charge
@@ -64,6 +71,7 @@ func _on_tool(_id: StringName, unit: BaseCharacter) -> void:
 func _on_hurt(_amount: float, _is_headshot: bool, attacker: Node, victim: BaseCharacter) -> void:
 	var by := attacker as BaseCharacter
 	if by and by.team != victim.team:
+		_add(by, minf(_amount, victim.health_component.max_hp) * DAMAGE_PER_HP, &"damage") # lane moments (M-6)
 		if not _hurt_by.has(victim):
 			_hurt_by[victim] = {}
 		_hurt_by[victim][by] = true

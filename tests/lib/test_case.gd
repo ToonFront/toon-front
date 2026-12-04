@@ -42,6 +42,7 @@ func _initialize() -> void:
 		if kv.size() == 2:
 			_extra[kv[0]] = kv[1]
 	print("SUITE ", suite_name)
+	preload("res://tests/lib/mesh_keep.gd").install(self) # headless: no "m is null" spam when a mesh node is freed
 	_main()
 
 func _main() -> void:

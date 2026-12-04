@@ -4,7 +4,7 @@
 # without it every job is skipped.
 #
 #   push to main, pull request   the --quick set (the suites tests/run_all.sh --quick runs)
-#   schedule, workflow_dispatch  the full set (dispatch can pick quick)
+#   schedule, workflow_dispatch  the full set (dispatch can pick quick, and "only": run_all.sh --only's suites)
 #
 # tests/ci/plan.py cuts the run from tests/run_all.sh's own job lines; `tests/ci/plan.py --set full --estimate` prints
 # the jobs and the expected wall time. The private asset files come with the secret ASSETS_TOKEN (read access to the
@@ -26,6 +26,10 @@ on:
         type: choice
         options: [full, quick]
         default: full
+      only:
+        description: Suites, comma separated (run_all.sh --only); empty = the whole set
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -59,11 +63,13 @@ jobs:
           HAS_ASSETS: ${{ secrets.ASSETS_TOKEN != '' }}
           EVENT: ${{ github.event_name }}
           INPUT_SET: ${{ inputs.set }}
+          INPUT_ONLY: ${{ inputs.only }}
         run: |
           SET=quick
           [ "$EVENT" = schedule ] && SET=full
           [ "$EVENT" = workflow_dispatch ] && SET="${INPUT_SET:-full}"
           FLAGS=""; [ "$HAS_ASSETS" = true ] || FLAGS="--no-assets"
+          [ "$EVENT" = workflow_dispatch ] && [ -n "$INPUT_ONLY" ] && FLAGS="$FLAGS --only $INPUT_ONLY"
           python3 tests/ci/plan.py --set "$SET" $FLAGS --out-dir plan
           python3 tests/ci/plan.py --set "$SET" $FLAGS --estimate | tee -a "$GITHUB_STEP_SUMMARY"
           {
@@ -78,6 +84,8 @@ jobs:
     if: needs.plan.outputs.units != '[]'
     name: ${{ matrix.id }}
     runs-on: ubuntu-24.04
+    env:
+      TF_JOB_INDEX: ${{ strategy.job-index }} # tests/ci/unit.sh: TF_SLOT 1-12, the port block _slot.sh gives locally
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -116,6 +124,8 @@ jobs:
     if: needs.plan.outputs.timing != '[]'
     name: ${{ matrix.id }} (report only)
     runs-on: ubuntu-24.04
+    env:
+      TF_JOB_INDEX: ${{ strategy.job-index }} # tests/ci/unit.sh: TF_SLOT 1-12, the port block _slot.sh gives locally
     timeout-minutes: 30
     continue-on-error: true
     strategy:
@@ -146,6 +156,8 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.merges != '[]' }}
     name: ${{ matrix.id }}
     runs-on: ubuntu-24.04
+    env:
+      TF_JOB_INDEX: ${{ strategy.job-index }} # tests/ci/unit.sh: TF_SLOT 1-12, the port block _slot.sh gives locally
     timeout-minutes: 20
     strategy:
       fail-fast: false

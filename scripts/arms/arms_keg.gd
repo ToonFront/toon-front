@@ -211,6 +211,7 @@ func _burst() -> void:
 			struck.append([unit, dealt])
 		if not struck.is_empty() and who and who.has_signal("enemy_hit"):
 			who.emit_signal("enemy_hit", false)
+		Breakables.blast(get_tree(), to, stats.blast_radius, Breakables.MORTAR_POWER) # lane breakable: after the damage (the cover took this one)
 	if is_inside_tree():
 		CombatFX.for_tree(get_tree()).impact(to, Vector3.UP, WeaponBase.Surface.WORLD, true)
 		VfxSheets.on_keg(get_tree(), to) # feature charm: the VFX sheets (keg blast, powder smoke, splash)

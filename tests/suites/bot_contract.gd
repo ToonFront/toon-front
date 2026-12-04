@@ -142,8 +142,15 @@ func _staged_reactions(label: String, sheet: BotDifficulty, count: int) -> void:
 		for i in lanes:
 			var shooter: BaseCharacter = shooters[i]
 			shooter.reset_for_respawn()
+			# lane tools: a Sapper shooter digs in the moment it sees the target and its 1.6 m wall (a2) hides the target
+			# (easy tier: 51 acquisitions out of sight): the reaction is measured in an open lane, so no wall and no tool
+			var rs := Roles.state(shooter)
+			if rs:
+				rs.tool_cooldown = 999.0
 			place(shooter, Vector3(-12.0, 0.0, LANES_Z[i]), -90.0)
 			place(targets[i], Vector3(3.0, 0.0, LANES_Z[i]), 90.0)
+		for wall in get_nodes_in_group(Sandbags.GROUP):
+			wall.free()
 		var shown := Engine.get_physics_frames()
 		for i in lanes:
 			var brain := brain_of(shooters[i])

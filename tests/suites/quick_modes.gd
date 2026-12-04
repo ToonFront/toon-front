@@ -486,6 +486,8 @@ func sims() -> void:
 		var outside := 0
 		var kills_pm: Array = []
 		for i in n:
+			if str(arg("only", "")) != "" and str(arg("only", "")) != "%s:%d" % [mode, 1000 + i]:
+				continue # a hunt (2026-12-03): one match of the set, e.g. only=koth:1003
 			var swapped := i >= n / 2
 			def.blue_camp = camps[1] if swapped else camps[0]
 			def.red_camp = camps[0] if swapped else camps[1]
@@ -565,7 +567,9 @@ func one_match(mode: String, rng_seed: int, map: StringName) -> Dictionary:
 					and (h[15][0] as Vector3).distance_to(h[0][0]) < 1.0 and not fl.any(func(f: CapturePoint) -> bool: return flat(p, f.global_position) < CapturePoint.CAPTURE_RADIUS):
 				stuck += 1
 				if stuck <= 3:
-					print("STUCK %s t=%.0f %s at %s state %d" % [mode, gm.match_time, unit.character_name, str(p.snapped(Vector3.ONE * 0.1)), brain.current_state])
+					var rd := Roles.of(unit)
+					print("STUCK %s t=%.0f %s at %s state %d | role %s team %d | target flag %s, order %s, route %d, cloaked %s" % [mode, gm.match_time, unit.character_name, str(p.snapped(Vector3.ONE * 0.1)), brain.current_state,
+						str(rd.id) if rd else "-", unit.team, str(brain.target_flag.name) if brain.target_flag else "-", str(brain.order.kind) if brain.order else "-", brain._route.size(), str(SlipAway.cloaked(unit))])
 	var r := {"duration": gm.match_time, "ended": gm.is_game_over, "blue_won": gm.is_game_over and gm.blue_tickets > 0, "by_cap": capped, "kills": kills[0],
 		"stuck": stuck, "outside": outside, "tickets": [gm.blue_tickets, gm.red_tickets]}
 	await unboot()

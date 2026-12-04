@@ -1,0 +1,68 @@
+# CPU reference point for the native frame-time tool on a GitHub runner, lane native, 2026-12-03 (main's goal 3, item 2).
+# Dispatch only; copied as tests.yml onto a throwaway ci/ branch by `tools/native/gh_native.sh --cpuref`. Nothing is released.
+# The runner has no GPU window: the tool runs HEADLESS (dry=1), so only the CPU part is measured (work_ms, which has a floor
+# of 6.9 ms from the 144 fps headless pacing, and proc_ms = script + physics time). Same maps, views and seconds as the laptop
+# baseline. Two runs, so the run-to-run ratio shows the noise. The runner CPU is named from /proc/cpuinfo.
+# It says nothing final about a desktop CPU: it is one more machine, and a cloud CPU does not calibrate a gaming PC.
+name: native-cpuref
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+  GODOT_SHA256: 7de56444b130b10af84d19c7e0cf63cf9e9937ee4ba94364c3b7dd114253ca21
+  TOON_FRONT_ROOT: ${{ github.workspace }}
+  TF_NO_PUBLIC_SERVER: "1"
+jobs:
+  cpuref:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ./.github/actions/setup
+        with:
+          assets-token: ${{ secrets.ASSETS_TOKEN }}
+      - name: The runner CPU
+        run: |
+          mkdir -p cpuref
+          {
+            echo "CPUREF runner model: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //')"
+            echo "CPUREF runner vcpus: $(nproc)  mhz(first core): $(grep -m1 'cpu MHz' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //')"
+            echo "CPUREF runner mem: $(grep -m1 MemTotal /proc/meminfo)"
+            echo "CPUREF runner kernel: $(uname -r)"
+          } | tee cpuref/cpu.txt
+      - name: Import (the glTF import of Godot 4.3 sometimes crashes once)
+        run: |
+          for a in 1 2 3 4; do timeout 300 "$GODOT" --headless --import --path . > import.log 2>&1 && break; echo "import attempt $a crashed"; rm -rf .godot; [ "$a" = 4 ] && { tail -n 20 import.log; exit 2; }; done
+      - name: REPORT-ONLY bars, FAIL first (a planted slow row must print REPORT-ONLY FAIL, and the run must still exit 0)
+        run: |
+          T="$GODOT --headless --path . --script tools/native/native_frame_time.gd --"
+          set +e
+          timeout 300 $T dry=1 maps=cove views=spawn seconds=4 course=0 plant=cpu > cpuref/plant.log 2>&1; rc=$?
+          timeout 300 $T dry=1 maps=cove views=spawn seconds=4 course=0 > cpuref/noplant.log 2>&1; rc2=$?
+          set -e
+          grep -E "^REPORT-ONLY" cpuref/plant.log; grep -E "^REPORT-ONLY" cpuref/noplant.log
+          echo "planted rc=$rc unplanted rc=$rc2"
+          grep -q "^REPORT-ONLY FAIL" cpuref/plant.log || { echo "the planted slow row did not print REPORT-ONLY FAIL: the bar cannot fail"; exit 1; }
+          [ "$rc" = 0 ] || { echo "a REPORT-ONLY bar changed the exit code: it must gate nothing"; exit 1; }
+          echo "PASS REPORT-ONLY bar fails on the planted row and gates nothing"
+      - name: Frame-time tool headless, two runs (4 maps x spawn, mid, over x 6 s, course 20 s)
+        run: |
+          for n in 1 2; do
+            timeout 900 "$GODOT" --headless --path . --script tools/native/native_frame_time.gd -- dry=1 maps=arena,cove,fog_harbour,lighthouse views=spawn,mid,over seconds=6 course=20 out="$PWD/cpuref/run$n.json" > cpuref/run$n.log 2>&1 || echo "run $n rc=$?"
+            grep -E "^(REPORT-ONLY bars|RESULT)" cpuref/run$n.log
+            test -s cpuref/run$n.json
+          done
+      - name: Run 1 against run 2 (noise of the runner itself)
+        run: python3 tools/native/cpu_ratio.py --a-name run1 --b-name run2 cpuref/run1.json cpuref/run2.json | tee cpuref/noise.txt
+      - name: Artifacts (7 days, never published)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-cpuref
+          path: |
+            cpuref/
+            import.log
+          retention-days: 7
+          if-no-files-found: warn

@@ -799,7 +799,8 @@ const RULE_FILES := ["res://scripts/base_character.gd", "res://scripts/health_co
 ## siege run, so a seed must repeat it: the 50-run gates replay seeds (feature siege; added by siege-17 2026-11-24).
 const MATCH_RNG_FILES := ["res://scripts/bot_brain.gd", "res://scripts/game_manager.gd", "res://scripts/weapon_base.gd", "res://scripts/command/",
 	"res://scripts/perks/team_levels.gd", "res://scripts/arms/arms_rules.gd", "res://scripts/modes/team_deathmatch.gd",
-	"res://scripts/modes/harbour_siege.gd", "res://scripts/siege/siege_director.gd", "res://scripts/siege/siege_run.gd", "res://scripts/siege/siege_carriers.gd"]
+	"res://scripts/modes/harbour_siege.gd", "res://scripts/siege/siege_director.gd", "res://scripts/siege/siege_run.gd", "res://scripts/siege/siege_carriers.gd",
+	"res://scripts/roles/kit/bot_senses.gd"] # moments M-24: a peppered bot's aim error, bot_brain's aim split out (BotSenses.aim)
 ## Code outside the rules of the match whose OWN generator is seeded from the clock on purpose (`rng.randomize()`, the
 ## instance's method: the match generator is untouched): a player's name differs from session to session
 ## (PlayerNames.session_name offline, the server's seat names). A seed need not repeat a name, and no name draw can

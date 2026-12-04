@@ -15,6 +15,7 @@ extends "res://tests/lib/test_case.gd"
 const DECK_Y := 60.0
 const LINE_Z := -20.0
 const PIN_META := &"bot_arms_pin" # BotArms.PIN_META, by name: the suite also runs (and fails) on a tree without BotArms
+const LOOKOUT_DMG_BAR := 594.0 # D-23: base 660 in 18 s at 25 m, less 10 % (old bar: 8 rifle rounds)
 
 var bot: BaseCharacter
 var foe: BaseCharacter
@@ -54,7 +55,10 @@ func run() -> void:
 	var rifle: int = r.shots[0]
 	var rate: float = r.hits / maxf(1.0, rifle)
 	metric("bot_lookout_hit_rate_25m", rate)
-	check("a bot Lookout fires its rifle at an idle target 25 m off", rifle >= 8, "%d rifle rounds in 18 s" % rifle)
+	# D-23 (main, 12-03): the bar is damage, not rounds: the base Lookout did 660 in 18 s at 25 m (15 rounds, 12 hits,
+	# GitHub run 20261203-112528); the bar is that minus 10 %. Old bar: >= 8 rifle rounds. plant=nofire must FAIL it.
+	metric("bot_lookout_damage_25m_18s", r.damage)
+	check("a bot Lookout deals 594 or more rifle damage to an idle target 25 m off in 18 s (base 660 less 10 %; old bar: 8 rounds)", r.damage >= LOOKOUT_DMG_BAR, "%.0f damage, %d rifle rounds, %d hits in 18 s (bar %.0f)" % [r.damage, rifle, r.hits, LOOKOUT_DMG_BAR])
 	check("a bot Lookout lands 60 % or more of its rifle rounds at 25 m (it aims in)", rate >= 0.6, "%d of %d (%.0f %%)" % [r.hits, rifle, rate * 100.0])
 
 	# 4. the Sapper's keg, pinned to the mortar, at 12 m and at 30 m
@@ -145,6 +149,8 @@ func fight(role: StringName, d: float, seconds: float, foe_hp: float, pin: int =
 		await physics_frame
 		if foe.health_component.is_dead:
 			break
+		if role == &"lookout" and arg("plant", "") == "nofire":
+			(bot.weapons[0] as WeaponBase).fire_cooldown = 1.0 # planted fault: a Lookout that never fires its rifle
 		var down: bool = bot.get("crouching") == true # feature moves' flag, by name
 		if out.first_slot >= 0 and brain.current_state != BotBrain.State.COMBAT:
 			out.off_fight += 1 # the brain left the fight (printed: the crouch rule is for a bot in a fight)

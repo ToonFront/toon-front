@@ -45,9 +45,17 @@ static func wants(brain: BotBrain) -> bool:
 		var home := RoleBot._home(unit)
 		var margin := (home.y - home.x) * RoleBot.BAND_MARGIN
 		var d := unit.global_position.distance_to(brain.current_target.global_position)
-		if d >= home.x + margin and d <= home.y - margin:
-			return true
+		if d >= home.x + margin and d <= home.y - margin and CrouchGun.line_clear(unit, brain.current_target):
+			return true # C-13: down only while the crouched gun's line is clear (scripts/moves/crouch_gun.gd)
 	if w and w.is_reloading and brain._threat_timer > 0.0:
 		var eye := brain._threat_position + Vector3(0.0, THREAT_EYE, 0.0)
 		return not brain._sight_clear(eye, unit.global_position + Vector3(0.0, CROUCHED_CHEST_TOP, 0.0))
 	return false
+
+## C-13 (lane coverline): a crouched bot whose crouched gun's line to its target is blocked holds fire (it is standing
+## up: wants() said no, or says no at its next look). Standing, or with the flag off, it fires as before.
+static func may_fire(brain: BotBrain) -> bool:
+	var unit := brain.bot_character
+	if Crouch.amount_of(unit) <= 0.0 or not is_instance_valid(brain.current_target):
+		return true
+	return CrouchGun.line_clear(unit, brain.current_target)

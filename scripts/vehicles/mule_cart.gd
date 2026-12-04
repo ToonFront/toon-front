@@ -346,7 +346,7 @@ func dismount_spot() -> Vector3:
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = capsule
 		q.transform = Transform3D(Basis.IDENTITY, feet + Vector3(0.0, RIDER_HEIGHT * 0.5 + 0.02, 0.0))
-		q.collision_mask = 1
+		q.collision_mask = ShotSkin.unit_mask()
 		if space.intersect_shape(q, 1).is_empty():
 			return feet
 	return seat_position(DRIVER) + Vector3(0.0, 0.3, 0.0)
@@ -444,7 +444,7 @@ static func footprint_free(world: World3D, at: Vector3, yaw: float, exclude: Arr
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = body_shape()
 	q.transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3(0.0, 0.08, 0.0)) * body_transform()
-	q.collision_mask = 1
+	q.collision_mask = ShotSkin.unit_mask()
 	q.exclude = exclude
 	return world.direct_space_state.intersect_shape(q, 1).is_empty()
 

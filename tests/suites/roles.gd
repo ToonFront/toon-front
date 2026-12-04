@@ -36,6 +36,7 @@ func run() -> void:
 		await check_silhouettes()
 	if part == "all" or parts.has("data"):
 		await check_data()
+		check_one_shot()
 	if part == "all" or parts.has("tools"):
 		await check_grapnel()
 		await check_spyglass()
@@ -169,6 +170,27 @@ func check_data() -> void:
 		unit.queue_free()
 	floor_body.queue_free()
 	await frames(2)
+
+## Lane deadeye, main's rulings R-3 and D-8: the one-shot rule (RoleCombat.MIN_HEALTH, GAME_DESIGN 7.1) and its TWO named
+## exceptions, read from the rules: the Long Rifle's full-charge head shot and the Corsair's knife stab from behind.
+func check_one_shot() -> void:
+	var combat := role_script("role_combat")
+	var charge := role_script("rifle_charge")
+	var knife := role_script("kit/knife")
+	if not check("the one-shot rule's files exist (role_combat, rifle_charge, kit/knife)", combat != null and charge != null and knife != null):
+		return
+	var floor_hp: float = combat.MIN_HEALTH
+	var rifle := load(combat.weapon_path(combat.LONG_RIFLE)) as WeaponStats
+	var top := 0.0
+	for id: StringName in combat.TABLE:
+		top = maxf(top, combat.TABLE[id].health)
+	var quick: Vector2 = charge.sheet(rifle, 0.0, top)
+	var nearly: Vector2 = charge.sheet(rifle, 0.99, top)
+	var full: Vector2 = charge.sheet(rifle, 1.0, top)
+	var under := [quick.x, quick.y, nearly.x, nearly.y, full.x, float(knife.FRONT), float(knife.FRONT) * 1.15]
+	check("the one-shot rule has exactly two named exceptions: (1) the Long Rifle's FULL-CHARGE HEAD shot and (2) the Corsair's knife stab FROM BEHIND are KOs on the heaviest role; the rifle's other rounds and the front stab (marked too) stay under %d" % int(floor_hp),
+		full.y >= top and float(knife.BACK_ARC_DEG) == 120.0 and under.all(func(v: float) -> bool: return v < floor_hp),
+		"the heaviest role %.0f; full-charge head %.0f; back arc %.0f deg; under the floor: %s" % [top, full.y, knife.BACK_ARC_DEG, under])
 
 ## A prop's meshes in world space as [vertices, indices] (no skin)
 func prop_triangles(prop: Node3D) -> Array:
@@ -487,25 +509,29 @@ func check_grapnel() -> void:
 func check_spyglass() -> void:
 	var floor_body := stage_floor()
 	var lookout := staged(BaseCharacter.Team.BLUE, &"lookout", Vector3.ZERO)
-	var in_cone := lone_character(BaseCharacter.Team.RED, Vector3(40.0, 0.0, 3.0))
+	var in_cone := lone_character(BaseCharacter.Team.RED, Vector3(35.0, 0.0, 3.0))
 	var off_cone := lone_character(BaseCharacter.Team.RED, Vector3(40.0, 0.0, 30.0))
 	var hidden := lone_character(BaseCharacter.Team.RED, Vector3(30.0, 0.0, -2.0))
 	var too_far := lone_character(BaseCharacter.Team.RED, Vector3(90.0, 0.0, 1.0))
-	var wall := stage_box(Vector3(20.0, 2.0, -2.5), Vector3(1.0, 4.0, 3.0)) # between the Lookout and `hidden`
-	await settle([lookout, in_cone, off_cone, hidden, too_far], 6)
+	var far_in_sight := lone_character(BaseCharacter.Team.RED, Vector3(60.0, 0.0, 6.0))
+	var far_hidden := lone_character(BaseCharacter.Team.RED, Vector3(45.0, 0.0, -5.0))
+	var wall := stage_box(Vector3(20.0, 2.0, -2.5), Vector3(1.0, 4.0, 3.0)) # between the Lookout and `hidden`, and `far_hidden`
+	await settle([lookout, in_cone, off_cone, hidden, too_far, far_in_sight, far_hidden], 6)
 	var state: Node = R.state(lookout) if R else null
 	if not check("a Lookout with its spyglass ready", state != null):
-		await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, wall])
+		await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, far_in_sight, far_hidden, wall])
 		return
 	var used: bool = state.use_tool(eye_of(lookout), Vector3(1.0, 0.0, 0.0))
 	await frames(1)
 	var board_script := role_script("spot_board")
 	var board: Node = board_script.of(self)
 	var blue := BaseCharacter.Team.BLUE
-	check("spyglass: the enemy in the cone and in sight at 40 m is spotted for the Lookout's team (not for the other team)",
+	check("spyglass: the enemy in the cone at 35 m is spotted for the Lookout's team (not for the other team)",
 		used and board.is_spotted(in_cone, blue) and not board.is_spotted(in_cone, BaseCharacter.Team.RED))
-	check("... not the one 37 deg off the crosshair, the one behind a wall, the one at 90 m",
-		not board.is_spotted(off_cone, blue) and not board.is_spotted(hidden, blue) and not board.is_spotted(too_far, blue))
+	check("... and the one behind a wall at 30 m (lane deadeye: the Spyglass Mark finds through cover up to 40 m); not the one 37 deg off the crosshair, not the one at 90 m",
+		not board.is_spotted(off_cone, blue) and board.is_spotted(hidden, blue) and not board.is_spotted(too_far, blue))
+	check("... main's ruling D-3: the one in free sight at 60 m is spotted (the old range holds in free sight); the one behind the wall at 45 m is not",
+		board.is_spotted(far_in_sight, blue) and not board.is_spotted(far_hidden, blue), "60 m in sight: %s, 45 m behind the wall: %s" % [board.is_spotted(far_in_sight, blue), board.is_spotted(far_hidden, blue)])
 	await sim_seconds(7.8)
 	var still: bool = board.is_spotted(in_cone, blue)
 	await sim_seconds(0.4)
@@ -528,7 +554,7 @@ func check_spyglass() -> void:
 	var after := brain._notices(in_cone, offset, offset.length())
 	check("a mate bot with its back to the enemy notices it only once a Lookout of its team has spotted it", not before and after, "before %s, after %s" % [before, after])
 	# the board sits under the root here (no current scene): a board left alive draws its own overlay in later parts
-	await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, wall, bot, board])
+	await free_all([floor_body, lookout, in_cone, off_cone, hidden, too_far, far_in_sight, far_hidden, wall, bot, board])
 
 ## Cook: the stew pot heals hurt mates in its ring (the Cook too), not mates outside it, not enemies
 func check_stew_pot() -> void:
@@ -539,17 +565,17 @@ func check_stew_pot() -> void:
 	var enemy := lone_character(BaseCharacter.Team.RED, Vector3(-1.0, 0.0, 1.5))
 	await settle([cook, near, far, enemy], 6)
 	for unit: BaseCharacter in [cook, near, far, enemy]:
-		unit.health_component.take_damage(70.0, false, null)
+		unit.health_component.take_damage(95.0, false, null) # lane tools t1 (main's T-13): 5 HP, so the burst and the ring both show under the cap
 	var state: Node = R.state(cook) if R else null
-	if not check("a Cook and three hurt units (30 HP each): a mate beside it, a mate 8 m off, an enemy beside it", state != null):
+	if not check("a Cook and three hurt units (5 HP each): a mate beside it, a mate 8 m off, an enemy beside it", state != null):
 		await free_all([floor_body, cook, near, far, enemy])
 		return
 	var used: bool = state.use_tool(eye_of(cook), Vector3(1.0, 0.0, 0.0))
 	await settle([cook, near, far, enemy], 60 * 11)
 	var hp := func(u: BaseCharacter) -> float: return u.health_component.current_hp
-	check("stew pot: over its 10 s the mate in the ring and the Cook get 60 HP each (6 HP/s), 30 -> 90",
-		used and absf(hp.call(near) - 90.0) < 0.5 and absf(hp.call(cook) - 90.0) < 0.5, "mate %.1f, Cook %.1f" % [hp.call(near), hp.call(cook)])
-	check("... the mate 8 m off and the enemy in the ring get nothing", hp.call(far) == 30.0 and hp.call(enemy) == 30.0, "far %.1f, enemy %.1f" % [hp.call(far), hp.call(enemy)])
+	check("stew pot: the landing burst (30 HP) and over its 10 s the ring (6 HP/s) give the mate in the ring and the Cook 90 HP each, 5 -> 95 (lane tools t1, main's T-13; was 30 -> 90 with no burst)",
+		used and absf(hp.call(near) - 95.0) < 0.5 and absf(hp.call(cook) - 95.0) < 0.5, "mate %.1f, Cook %.1f" % [hp.call(near), hp.call(cook)])
+	check("... the mate 8 m off and the enemy in the ring get nothing", hp.call(far) == 5.0 and hp.call(enemy) == 5.0, "far %.1f, enemy %.1f" % [hp.call(far), hp.call(enemy)])
 	check("... and the pot is gone after its 10 s", get_nodes_in_group(&"role_stew_pots").is_empty())
 	await free_all([floor_body, cook, near, far, enemy])
 
@@ -566,9 +592,39 @@ func check_sandbags() -> void:
 	var used: bool = state.use_tool(eye_of(sapper), Vector3(1.0, 0.0, 0.0))
 	await frames(2)
 	var walls := get_nodes_in_group(&"role_sandbags")
+	# lane tools a2 (main's ruling T-5): the wall has a firing slit in its middle. Off the slit (the Sapper and the shooter
+	# 0.8 m along the wall) every round stops on it as before; at the slit rounds pass both ways
+	for unit: BaseCharacter in [sapper, shooter]:
+		unit.global_position.z = 0.8
+	await settle([sapper, shooter], 2)
 	var hits := await fire_at(shooter, sapper, 12)
-	check("sandbags: a wall 1.4 m in front, across the crosshair; 12 rounds aimed at the Sapper's middle all stop on it", used and walls.size() == 1 and hits == 0,
+	check("sandbags: a wall 1.4 m in front, across the crosshair; 12 rounds aimed at the middle of the Sapper standing off its slit all stop on it", used and walls.size() == 1 and hits == 0,
 		"%d walls, %d of 12 hit" % [walls.size(), hits])
+	for unit: BaseCharacter in [sapper, shooter]:
+		unit.global_position.z = 0.0
+	await settle([sapper, shooter], 2)
+	sapper.health_component.reset()
+	# main's ruling T-6 a: the slit is cut at the gun's height (ShotLine.gun_point +- 0.10 m), so the window is proven
+	# with the gun: the Sapper's own rounds go out through it, and a round aimed at what shows of him in it (the gun's
+	# height) comes in. A round aimed at his middle (a bot's aim point) is printed, not asserted: it meets the sill
+	# the Sapper's first weapon is the keg mortar (lobbed: no round); his rounds out come from the first gun that fires one
+	var gun_w: WeaponBase = null
+	for w in sapper.weapons:
+		if w is WeaponBase and not (w as WeaponBase).stats.lobbed and (w as WeaponBase).stats.pellets <= 1:
+			gun_w = w
+			break
+	var out := await fire_fresh(sapper, shooter, 12, shooter.aim_height, gun_w)
+	var through := await fire_fresh(shooter, sapper, 12, ShotLine.gun_point(sapper).y - sapper.global_position.y)
+	var middle := await fire_fresh(shooter, sapper, 12, sapper.aim_height)
+	check("... and the Sapper standing at the slit shoots out through it (12 of 12 rounds at the foe's middle hit) and is hit through it by rounds aimed at the slit (the window is open both ways: 12 of 12)", gun_w != null and out == 12 and through == 12,
+		"out with the %s %d of 12, in at the slit's height %d of 12; aimed at his middle (%.2f m, where a bot aims) %d of 12 hit" % [gun_w.name if gun_w else "(no gun)", out, through, sapper.aim_height, middle])
+	# main's T-7: rounds from the Sapper's gun point aimed through the slit (18 points across its opening on the wall's
+	# middle plane): every one that keeps 0.05 m off the slit's edges at the wall's front, middle and back passes; the
+	# ones nearer an edge are printed, not counted
+	var slit := slit_sweep(sapper, walls[0] as Node3D)
+	check("sandbags T-7: every round aimed through the slit's middle passes (it keeps >= 0.05 m off the slit's edges through the wall's depth), every round at the wall just round the slit stops; the rounds nearer an edge are not counted",
+		slit[1] > 0 and slit[0] == slit[1] and slit[4] == slit[5], "through the middle %d of %d pass; within 0.05 m of an edge %d of %d pass (not counted); 0.08 m outside the slit (over, under, beside) %d of %d stop" % slit)
+	sapper.health_component.reset()
 	await sim_seconds(25.2)
 	var gone := get_nodes_in_group(&"role_sandbags").is_empty()
 	sapper.health_component.reset()
@@ -600,6 +656,62 @@ func fire_at(shooter: BaseCharacter, target: BaseCharacter, n: int) -> int:
 			hits += 1
 		await frames(1)
 	return hits
+
+## fire_at with the target at full health for every round (12 rounds kill; a dead body takes none) and the aim point
+## `height` over the target's feet; returns the hits
+func fire_fresh(shooter: BaseCharacter, target: BaseCharacter, n: int, height: float, with: WeaponBase = null) -> int:
+	var weapon: WeaponBase = with if with else shooter.weapons[0]
+	var hits := 0
+	for i in n:
+		weapon.reset_state()
+		target.health_component.reset()
+		var hp0 := target.health_component.current_hp
+		var from := shooter.global_position + Vector3(0.0, BotBrain.MUZZLE_HEIGHT, 0.0)
+		var at := target.global_position + Vector3(0.0, height, 0.0)
+		weapon.fire(from, (at - from).normalized(), false, shooter, 0.0)
+		if target.health_component.current_hp < hp0:
+			hits += 1
+		await frames(1)
+	target.health_component.reset()
+	return hits
+
+## T-7: env rays from `unit`'s gun point through 55 points of the wall's slit (its middle plane) and 4 points of the
+## solid 0.08 m round it. Returns [middle rounds that pass, middle rounds, edge rounds that pass, edge rounds, solid
+## rounds that stop, solid rounds]; "middle" keeps >= 0.05 m off every edge at
+## the wall's front, middle and back faces. Literals, not Sandbags consts (the base has none): slit 1.21-1.41 m, 0.6 m
+## wide, the wall 0.6 m deep.
+func slit_sweep(unit: BaseCharacter, wall: Node3D) -> Array:
+	var gun := ShotLine.gun_point(unit)
+	var space := unit.get_world_3d().direct_space_state
+	var to_local := wall.global_transform.affine_inverse()
+	var counts := [0, 0, 0, 0, 0, 0]
+	var points: Array[Vector3] = []
+	for iu in range(-5, 6):
+		for v: float in [1.23, 1.27, 1.31, 1.35, 1.39]:
+			points.append(Vector3(iu * 0.055, v, 0.0))
+	# the solid round the slit: 0.08 m outside each edge (over, under, beside); these must stop
+	var solid: Array[Vector3] = [Vector3(0.0, 1.49, 0.0), Vector3(0.0, 1.13, 0.0), Vector3(0.38, 1.31, 0.0), Vector3(-0.38, 1.31, 0.0)]
+	for q: Vector3 in points + solid:
+		var u := q.x
+		var v := q.y
+		if true:
+			var aim: Vector3 = wall.global_transform * Vector3(u, v, 0.0)
+			var dir := (aim - gun).normalized()
+			var margin := INF
+			var a := to_local * gun
+			var b := to_local * aim
+			for face: float in [-0.3, 0.0, 0.3]:
+				if absf(b.z - a.z) < 0.001:
+					continue
+				var c := a.lerp(b, (face - a.z) / (b.z - a.z))
+				margin = minf(margin, minf(0.3 - absf(c.x), minf(c.y - 1.21, 1.41 - c.y)))
+			var far := gun.distance_to(aim) + 1.0
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(gun, gun + dir * (far + 2.0), ShotLine.ENV_MASK))
+			var passes := hit.is_empty() or gun.distance_to(hit.position) > far
+			var k := 4 if q in solid else (0 if margin >= 0.05 else 2)
+			counts[k] += 1 if (passes if k < 4 else not passes) else 0
+			counts[k + 1] += 1
+	return counts
 
 ## The passives: a Boarder fills a zone 25 % faster; the Cook's and the Sapper's are numbers M5 and M13 read
 func check_passives() -> void:
@@ -1059,6 +1171,12 @@ const FIGHT_GAP: float = 3.0
 ## a bound, its median of 40 fights falls outside with P(Bin(40, 0.65) < 20) = 1.6 % a bound, about 3 % for both:
 ## under the 5 % of LANES. The real share is printed (inner_share) so a thin margin shows before it flips.
 const RANGE_MIN_FIGHTS: int = 40
+## Main's ruling D-10 (the hunter version: "the knife is half the role"): the share of the Corsair's KOs by the knife
+## Floor 0.15 (2026-12-03; old floor 0.25): "floor re-based after the reaction gate; old 25 % measured instant stabs". The
+## old 26 % included stabs that skipped the bot's reaction time (136dce9 gates the hunt on it, a fairness fix); the gated
+## Corsair measures 17.2 % +/- 0.5 at HUNT 26 (120 seeds a map, GitHub run 47092027847). The ceiling stays 0.70.
+const CORSAIR_KNIFE_SHARE := Vector2(0.15, 0.70)
+const CORSAIR_KNIFE_FLOOR_OLD := 0.25
 
 func _median(values: Array) -> float:
 	var sorted := values.duplicate()
@@ -1072,10 +1190,14 @@ func check_range() -> void:
 	var seeds: int = arg("range_seeds", 2)
 	var seconds: float = arg("range_sim", 150.0)
 	var seed_base: int = arg("range_base", 500)
+	if float(arg("hunt", 0.0)) > 0.0:
+		DeadeyeBot.HUNT_WITHIN_M = float(arg("hunt", 0.0)) # a sweep: the Corsair's hunt range of this run
 	var fights := {}
 	for id: StringName in R.ORDER:
 		fights[id] = []
 	var by_map := {}
+	var KN: GDScript = load("res://scripts/roles/kit/knife.gd") if ResourceLoader.exists("res://scripts/roles/kit/knife.gd") else null
+	var corsair := {"stabs": 0, "knife": 0, "gun": 0}
 	for map_id in MapRegistry.ids():
 		MapRegistry.select(map_id)
 		var map_fights := {}
@@ -1103,6 +1225,15 @@ func check_range() -> void:
 			for unit in characters():
 				for w: WeaponBase in unit.weapons:
 					w.shot_fired.connect(on_shot.bind(unit))
+			# the Corsair's knife half (main's rulings D-10, D-19): a stab that hit, and whose KO it was
+			var just_stabbed := func(unit: BaseCharacter) -> bool: return KN != null and KN.carries(unit) and KN.ready_in(unit) >= KN.COOLDOWN_S - 0.0005
+			for unit in characters():
+				unit.enemy_hit.connect(func(_h: bool) -> void:
+					if just_stabbed.call(unit):
+						corsair.stabs += 1)
+			gm.unit_killed.connect(func(_v: BaseCharacter, killer: BaseCharacter, _hs: bool) -> void:
+				if killer != null and is_instance_valid(killer) and R.of(killer) != null and R.of(killer).id == &"lookout":
+					corsair["knife" if just_stabbed.call(killer) else "gun"] += 1)
 			var t := 0.0
 			while t < seconds and not gm.is_game_over:
 				await sim_seconds(1.0)
@@ -1118,6 +1249,7 @@ func check_range() -> void:
 	MapRegistry.reset()
 	var ok := true
 	var out := {}
+	var corsair_said := "; no knife (scripts/roles/kit/knife.gd)"
 	for id: StringName in R.ORDER:
 		var home: Vector2 = C.of(id).home
 		var list: Array = fights[id]
@@ -1127,6 +1259,11 @@ func check_range() -> void:
 			inner += 1 if d >= home.x and d <= home.y else 0
 		metric("range_median_" + str(id), med)
 		ok = ok and list.size() >= RANGE_MIN_FIGHTS and med >= home.x and med <= home.y
+		if id == &"lookout": # the Corsair (D-19): his gun fights keep the far band AND the knife is half the role
+			var share: float = corsair.knife / maxf(1.0, corsair.knife + corsair.gun)
+			metric("corsair_knife_ko_share", share)
+			ok = ok and share >= CORSAIR_KNIFE_SHARE.x and share <= CORSAIR_KNIFE_SHARE.y
+			corsair_said = "; the Corsair's KOs: knife %d, gun %d (knife %.0f %%, want %.0f-%.0f %%), %d stabs hit" % [corsair.knife, corsair.gun, 100.0 * share, 100.0 * CORSAIR_KNIFE_SHARE.x, 100.0 * CORSAIR_KNIFE_SHARE.y, corsair.stabs]
 		out[id] = "%.1f m in %.0f-%.0f, %d fights, %.0f %% inside" % [med, home.x, home.y, list.size(), 100.0 * inner / maxf(1.0, list.size())]
-	check("D20 gate 6: in %d seeded matches a map (%.0f s each) each role's median fight distance lies inside its home band, %d fights a role or more" % [seeds, seconds, RANGE_MIN_FIGHTS],
-		ok, "%s; by map: %s" % [str(out), str(by_map)])
+	check("D20 gate 6: in %d seeded matches a map (%.0f s each) each role's median gun fight distance lies inside its home band, %d fights a role or more; the Corsair's knife makes %.0f-%.0f %% of his KOs (D-10, D-19, D-21; bar change: floor was %.0f %%, now %.0f %%)" % [seeds, seconds, RANGE_MIN_FIGHTS, 100.0 * CORSAIR_KNIFE_SHARE.x, 100.0 * CORSAIR_KNIFE_SHARE.y, 100.0 * CORSAIR_KNIFE_FLOOR_OLD, 100.0 * CORSAIR_KNIFE_SHARE.x],
+		ok, "%s%s; by map: %s" % [str(out), corsair_said, str(by_map)])

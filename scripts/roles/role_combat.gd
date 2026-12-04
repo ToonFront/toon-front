@@ -20,9 +20,13 @@ const TABLE := {
 	&"boarder": {"health": 125.0, "move": 1.10, "primary": BLUNDERBUSS, "sidearm": PUG_PISTOL, "home": Vector2(0.0, 10.0)},
 	&"cook": {"health": 100.0, "move": 1.00, "primary": PEPPERBOX, "sidearm": PUG_PISTOL, "home": Vector2(5.0, 20.0)},
 	&"sapper": {"health": 110.0, "move": 0.90, "primary": KEG_MORTAR, "sidearm": PUG_PISTOL, "home": Vector2(15.0, 30.0)},
-	&"lookout": {"health": 80.0, "move": 1.00, "primary": LONG_RIFLE, "sidearm": PUG_PISTOL, "home": Vector2(25.0, 50.0)},
+	&"lookout": {"health": 80.0, "move": 1.00, "primary": LONG_RIFLE, "sidearm": PUG_PISTOL, "home": Vector2(20.0, 50.0)},
 }
 ## The lowest health of any role: no single shot or keg may do this much damage (GAME_DESIGN 7.1, D20)
+## The ONE exception (the design owner's R2 of 2026-12-02, main's ruling R-3): the Long Rifle's FULL-CHARGE HEAD shot is a KO on
+## every role (scripts/roles/rifle_charge.gd). Its full-charge body shot is 75, and the Spyglass Mark's 1.15x stops at 79.
+## The SECOND named exception (main's ruling D-8): the Corsair's knife stab from BEHIND (the foe's back 120 deg) is a KO
+## (scripts/roles/kit/knife.gd); from the front it does 60 (69 on a marked foe). There is no third.
 const MIN_HEALTH: float = 80.0
 ## A crouched Lookout's sway and spread are multiplied by this ("steady when crouched")
 const LOOKOUT_CROUCH_STEADY: float = 0.5

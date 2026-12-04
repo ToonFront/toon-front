@@ -52,6 +52,15 @@ var knock_left: float = 0.0
 ## Effects on this unit, seconds left: Boarding Party (capture 2x, pace +15 %), Pepper Pot (pace -25 %, spread +50 %)
 var party_left: float = 0.0
 var pepper_left: float = 0.0
+## Role wave, contract 2: staggered for so long (KitAbilities.stagger): no shot, no tool, E or Q; the body still moves
+var stagger_left: float = 0.0
+## Lane deadeye: seconds of Stealth left (SlipAway)
+var cloak_left: float = 0.0
+## Lane deadeye: seconds until the next knife stab, and what is left of a lunge's dash (Knife)
+var stab_left: float = 0.0
+var lunge_push: Vector3 = Vector3.ZERO
+## Lane cutlass: the Corsair's Q run (CutlassRun.Run), or null
+var cutlass: RefCounted = null
 
 func _ready() -> void:
 	unit = get_parent() as BaseCharacter
@@ -84,11 +93,13 @@ func ready_in() -> float:
 ## Uses the role's tool along a ray (the crosshair's, or a bot's line to what it means). True when it did
 ## something: only then is the cooldown spent.
 func use_tool(origin: Vector3, direction: Vector3) -> bool:
-	if role == null or tool_cooldown > 0.0 or unit.health_component.is_dead or pull != null:
+	if role == null or tool_cooldown > 0.0 or unit.health_component.is_dead or pull != null or stagger_left > 0.0:
+		return false
+	if Flare.locks(unit): # lane deadeye: a foe's Blackout stands here (D-11)
 		return false
 	if not RoleTools.use(self, origin, direction.normalized()):
 		return false
-	tool_cooldown = role.tool_cooldown
+	tool_cooldown = role.tool_cooldown * UnitPerks.slot_scale(unit, PerkDef.SLOT_TOOL) # lane perkpick: the holder's own tool-slot card (Long Rope, Keen Eye)
 	tool_uses += 1
 	tool_used.emit(role.id)
 	return true
@@ -120,7 +131,9 @@ func add_charge(points: float) -> void:
 
 ## Button 2 (E): the role's gadget along a ray. True when it did something: only then is the cooldown spent.
 func use_gadget(origin: Vector3, direction: Vector3) -> bool:
-	if role == null or role.gadget == null or gadget_cooldown > 0.0 or unit.health_component.is_dead or pull != null or barge != null:
+	if role == null or role.gadget == null or gadget_cooldown > 0.0 or unit.health_component.is_dead or pull != null or barge != null or stagger_left > 0.0:
+		return false
+	if Flare.locks(unit): # lane deadeye: a foe's Blackout stands here (D-11)
 		return false
 	if not KitAbilities.use_gadget(self, origin, direction.normalized()):
 		return false
@@ -131,11 +144,15 @@ func use_gadget(origin: Vector3, direction: Vector3) -> bool:
 
 ## Button 3 (Q): the role's big moment, when full. True when it was used (the charge is spent).
 func use_moment(origin: Vector3, direction: Vector3) -> bool:
-	if not moment_ready() or unit.health_component.is_dead or pull != null:
+	if CutlassRun.end_by_q(self): return false # lane cutlass: Q in the run ends it (nothing comes back)
+	if not moment_ready() or unit.health_component.is_dead or pull != null or stagger_left > 0.0:
+		return false
+	if Flare.locks(unit): # lane deadeye: a foe's Blackout stands here (D-11)
 		return false
 	if not KitAbilities.use_moment(self, origin, direction.normalized()):
 		return false
 	moment_charge = 0.0
+	UnitPerks.moment_drill(self) # lane perkpick: Boarding Drill, whatever the moment is
 	moment_uses += 1
 	moment_used.emit(role.moment.id)
 	return true
@@ -148,6 +165,10 @@ func _on_respawned() -> void:
 	knock_left = 0.0
 	party_left = 0.0
 	pepper_left = 0.0
+	stagger_left = 0.0
+	cloak_left = 0.0
+	stab_left = 0.0
+	lunge_push = Vector3.ZERO
 	# play-test 2 (a): only a bot picks for itself. A seat a human took online keeps the bot's flag until the human
 	# picks (RoleNet.on_pick), and was moved to the "missing" role at every respawn; a human keeps the role it played.
 	if auto_pick and BotTag.is_bot(unit):

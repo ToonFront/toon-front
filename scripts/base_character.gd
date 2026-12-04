@@ -65,6 +65,8 @@ var move_scale: float = 1.0
 ## Feature kits: what a kit effect does to this body now (Boarding Party, Pepper Pot; KitAbilities.step sets them)
 var kit_move_scale: float = 1.0
 var kit_spread_scale: float = 1.0
+## Role wave, contract 2: true while the unit is staggered (KitAbilities sets it each physics frame from RoleState.stagger_left; a plain flag: this script must not name KitAbilities, the load would loop through the unit's own scene)
+var kit_no_fire: bool = false
 var weapons: Array[WeaponBase] = []
 var current_weapon_index: int = 0
 var current_weapon: WeaponBase = null
@@ -157,8 +159,9 @@ func _draw_weapon(index: int) -> void:
 ## Fires the drawn weapon along a ray and applies what follows from a hit (hit marker, burn).
 ## The one place a shot is taken, for the player and the bots alike.
 func fire_weapon(origin: Vector3, direction: Vector3, spread_scale: float = 1.0) -> Dictionary:
-	if not current_weapon or (ride != null and ride.blocks_fire(self)): # a cart's driver holds the reins
+	if not current_weapon or (ride != null and ride.blocks_fire(self)) or kit_no_fire: # a cart's driver holds the reins; a staggered unit cannot shoot (role wave, contract 2)
 		return {"hit": false}
+	SlipAway.end(self) # lane deadeye: a shot ends the Stealth (the knife is Knife.press, on its own key)
 	var blazing := is_blazing_active()
 	var shot := current_weapon.fire(origin, direction, blazing, self, spread_scale * kit_spread_scale)
 	var target := shot.get("target") as BaseCharacter
@@ -231,7 +234,7 @@ func _on_damage_taken(amount: float, is_headshot: bool, attacker: Node) -> void:
 func _on_died(_killer: Node) -> void:
 	set_physics_process(false)
 	collision_layer = 0
-	collision_mask = 1 # Environment only
+	collision_mask = ShotSkin.unit_mask() # Environment only (the walk layer while a map is up: lane coverline)
 	velocity = Vector3.ZERO
 
 func process_abilities_and_buffs(delta: float) -> void:

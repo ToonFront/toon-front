@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PerkDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/perks/perk_def.gd" id="1_perk"]
+
+[resource]
+script = ExtResource("1_perk")
+id = &"double_bags"
+display_name = "Double Bags"
+blurb = "{slot}: two stand up at once"
+tier = 3
+pool = 1
+role = &"sapper"
+slot = &"tool"
+extra_placed = 1

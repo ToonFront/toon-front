@@ -27,9 +27,55 @@ const SLAPSTICK := [&"death_fwd"]
 
 var _clock := {} # source instance id -> [stream, seconds into it]
 
+## R-F1 (2026-12-03): checks 1-7b read one live match's end, so they move with the match path. They are judged at
+## the median of ARC_SEEDS' matches (a check passes when 2 of 3 pass; every bar keeps its number). Metrics: the first seed.
+const ARC_SEEDS: Array[int] = [11, 21, 31]
+
+var _seed_now := -1 # the seed of the live match being judged (ARC_SEEDS), -1 outside it
+var _votes: Array = [] # one a seed: [[label, ok, detail], ...] in order
+
 func run() -> void:
 	timeout_sec = 1500.0
-	await boot(11)
+	for s: int in ARC_SEEDS:
+		_seed_now = s
+		_votes.append([])
+		await _arc(s)
+	_seed_now = -1
+	_vote_out()
+	await draw_titles()
+	await duck_cap()
+	await ticket_end()
+
+func check(label: String, ok: bool, detail: String = "") -> bool:
+	if _seed_now < 0:
+		return super(label, ok, detail)
+	(_votes[-1] as Array).append([label, ok, detail])
+	print("INFO  seed %d %s %s%s" % [_seed_now, "pass" if ok else "fail", label, "   [" + detail + "]" if detail != "" else ""])
+	return ok
+
+func metric(name: String, value: float) -> void:
+	if _seed_now < 0 or _seed_now == ARC_SEEDS[0]:
+		super(name, value)
+
+## One check a live-match check: passes when 2 of the 3 seeds pass it (its median); the label of a seed that voted the
+## way the vote went, then each seed's verdict and numbers
+func _vote_out() -> void:
+	var n: int = (_votes[0] as Array).size()
+	var same := _votes.all(func(v: Array) -> bool: return v.size() == n)
+	if not super.check("the live-match checks: every seed of %s made the same %d checks" % [str(ARC_SEEDS), n], same and n > 0, str(_votes.map(func(v: Array) -> int: return v.size()))):
+		return
+	for i in n:
+		var rows: Array = _votes.map(func(v: Array) -> Array: return v[i])
+		var ok := rows.filter(func(r: Array) -> bool: return r[1]).size() * 2 > rows.size()
+		var pick: Array = rows.filter(func(r: Array) -> bool: return r[1] == ok)[0]
+		var why: Array = []
+		for j in rows.size():
+			why.append("seed %d %s: %s" % [ARC_SEEDS[j], "pass" if rows[j][1] else "FAIL", rows[j][0] + (" " + rows[j][2] if rows[j][2] != "" else "")])
+		super.check("%s (median of %d matches)" % [pick[0], rows.size()], ok, " | ".join(why))
+
+## One live match to its end, then 12 s of the results (checks 1-7b)
+func _arc(rng_seed: int) -> void:
+	await boot(rng_seed)
 	var p := player()
 	# The match ends the way a match ends (agent 3's default, sent to main 16:00): the arc's time cap, LIVE_S from now,
 	# so the end can be seen coming, as a time cap, an overtime and the last tickets can. A bare end_match() came with
@@ -239,9 +285,6 @@ func run() -> void:
 	check("7b. music sounds at the reveal (%s) and under the excuse (%s), and in no other frame of the end (%d frames: %s)" % [edge1, edge2, between, str(music_by)],
 		edge1 and edge2 and between == 0)
 	await unboot()
-	await draw_titles()
-	await duck_cap()
-	await ticket_end()
 
 # ---- main's ruling 6 -------------------------------------------------------------------------
 

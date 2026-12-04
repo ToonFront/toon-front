@@ -8,20 +8,81 @@ const TICK_KEY := 60.0
 
 var truth: Dictionary = {} # round(match time * 60) -> {unit id: position}
 
+## R-F1 (2026-12-03): the camera style checks frame one recorded match, so they move with the match path. They are
+## judged at the median of STYLE_SEEDS' recordings (a check passes when 2 of 3 pass; every bar keeps its number). The
+## other checks of the record and replay part count on the first seed only; the other seeds print them as INFO.
+## The skip rule: a recording with no kill has no hero to frame, so its seed makes no style check and does not vote
+## (SKIP line: the seed and why); the vote needs MIN_VOTERS seeds with a kill, else every style check FAILs.
+const STYLE_SEEDS: Array[int] = [7, 8, 9]
+const MIN_VOTERS := 2
+const STYLE_PREFIX := "camera style "
+
+var _seed_now := -1 # the seed being recorded and replayed (STYLE_SEEDS), -1 outside that part
+var _votes: Array = [] # one a seed: [[label, ok, detail], ...] of its camera style checks, in order
+var _skipped: Dictionary = {} # seed -> why it does not vote (the skip rule)
+
 func run() -> void:
 	timeout_sec = 380.0
-	var rec := await _record_a_match(arg("seconds", 50.0))
-	if rec == null:
-		return
-	await _replay_it(rec)
+	for s: int in STYLE_SEEDS:
+		_seed_now = s
+		_votes.append([])
+		var rec := await _record_a_match(arg("seconds", 50.0), s)
+		if rec == null:
+			_seed_now = -1
+			return
+		await _replay_it(rec)
+		await unboot() # the replay stage goes before the next seed boots (a kept stage doubles the flags and the navmesh)
+	_seed_now = -1
+	_vote_out()
 	await _killcam()
 	await _watch_the_finish()
 	_highlights()
 
 # ---- the recorder ---------------------------------------------------------------------------
 
-func _record_a_match(seconds: float) -> ReplayRecording:
-	await boot(7)
+## A camera style check of a seed is kept for the vote; any other check counts on the first seed and prints as INFO on the others
+func check(label: String, ok: bool, detail: String = "") -> bool:
+	if _seed_now < 0 or (_seed_now == STYLE_SEEDS[0] and not label.begins_with(STYLE_PREFIX)):
+		return super(label, ok, detail)
+	if label.begins_with(STYLE_PREFIX):
+		(_votes[-1] as Array).append([label, ok, detail])
+	print("INFO  seed %d %s %s%s" % [_seed_now, "pass" if ok else "fail", label, "   [" + detail + "]" if detail != "" else ""])
+	return ok
+
+func metric(name: String, value: float) -> void:
+	if _seed_now < 0 or _seed_now == STYLE_SEEDS[0]:
+		super(name, value)
+
+## One check a camera style check: passes when 2 of the 3 seeds pass it (its median); the label and detail of a seed that
+## voted the way the vote went, then each seed's verdict and detail
+func _vote_out() -> void:
+	var voters: Array[int] = []
+	var votes: Array = []
+	for j in STYLE_SEEDS.size():
+		if _skipped.has(STYLE_SEEDS[j]):
+			print("SKIP  [replay] camera style: seed %d does not vote: %s" % [STYLE_SEEDS[j], _skipped[STYLE_SEEDS[j]]])
+		else:
+			voters.append(STYLE_SEEDS[j])
+			votes.append(_votes[j])
+	if not super.check("camera style checks: at least %d of the seeds %s have a kill to frame (the skip rule)" % [MIN_VOTERS, str(STYLE_SEEDS)], voters.size() >= MIN_VOTERS,
+		"voting %s, skipped %s" % [str(voters), str(_skipped)]):
+		return
+	var n: int = (votes[0] as Array).size()
+	var same := votes.all(func(v: Array) -> bool: return v.size() == n)
+	if not super.check("camera style checks: every voting seed of %s made the same %d checks" % [str(voters), n], same and n > 0, str(votes.map(func(v: Array) -> int: return v.size()))):
+		return
+	for i in n:
+		var rows: Array = votes.map(func(v: Array) -> Array: return v[i])
+		var ok := rows.filter(func(r: Array) -> bool: return r[1]).size() * 2 > rows.size()
+		var pick: Array = rows.filter(func(r: Array) -> bool: return r[1] == ok)[0]
+		var why: Array = []
+		for j in rows.size():
+			why.append("seed %d %s: %s" % [voters[j], "pass" if rows[j][1] else "FAIL", rows[j][2]])
+		super.check("%s (median of %d recordings)" % [pick[0], rows.size()], ok, " | ".join(why) + ("" if _skipped.is_empty() else " | skipped %s" % str(_skipped.keys())))
+
+func _record_a_match(seconds: float, rng_seed: int = 7) -> ReplayRecording:
+	truth.clear()
+	await boot(rng_seed)
 	await replace_player_with_bot()
 	var recorder := main_node.get_node_or_null("ReplayRecorder") as ReplayRecorder
 	if not check("the match carries a replay recorder", recorder != null):
@@ -222,6 +283,9 @@ func _replay_it(rec: ReplayRecording) -> void:
 	check("a stopped replay parks its puppets out of sight", replay.puppets.is_empty() and replay.spare.all(func(p: BaseCharacter) -> bool: return not p.visible))
 
 func _check_style(replay: ReplayPlayer, rec: ReplayRecording, from: float, to: float, hero_id: int, hero_kills: Array, style: String, vertical: bool) -> void:
+	if hero_kills.is_empty(): # the skip rule (see STYLE_SEEDS): no kill, no hero to frame, no vote
+		_skipped[_seed_now] = "no kill in its %.0f s recording (%d kill events, none with a killer), so no hero to frame" % [rec.duration(), rec.events_of(ReplayRecording.Kind.KILL).size()]
+		return
 	var t0 := maxf(from, float(hero_kills[0][0]) - 3.0)
 	var t1 := minf(to, float(hero_kills[-1][0]) + 1.0)
 	replay.play(rec, t0, t1)

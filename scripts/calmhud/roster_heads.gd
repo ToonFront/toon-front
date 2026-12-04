@@ -46,7 +46,8 @@ func _process(delta: float) -> void:
 			var u := n as BaseCharacter
 			if u == null or u.team != team:
 				continue
-			next.append({"team": team, "alive": not u.health_component.is_dead, "bot": BotTag.is_bot(u), "own": u == _player})
+			next.append({"team": team, "alive": not u.health_component.is_dead, "bot": BotTag.is_bot(u), "own": u == _player,
+				"ready": MomentBanner.ready_tag(u, _player)}) # lane moments (M-2): a mate's full Q, "" for a foe
 	var room := _room()
 	if next != slots or room != _last_room:
 		slots = next
@@ -119,6 +120,8 @@ func _draw() -> void:
 		if s.bot: # the antenna: a stalk and a knob above the head
 			draw_line(c + Vector2(0.0, -rad), c + Vector2(0.0, -rad - 4.0), RIM, 1.5)
 			draw_circle(c + Vector2(0.0, -rad - 4.5), 1.6, fill)
+		if s.get("ready", "") != "":
+			MomentBanner.draw_ready(self, c, rad, s.ready) # lane moments (M-2): the gold rim and the Q's tag
 		draw_circle(c, rad + 1.0, OWN_RIM if s.own else RIM)
 		draw_circle(c, rad, fill)
 		for side: float in [-1.0, 1.0]:

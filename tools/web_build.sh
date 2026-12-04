@@ -84,6 +84,10 @@ rm -rf "$stage"
 # Cut index.pck into the boot pack and the content packs a match downloads before it starts (MatchLoader), then play
 # a match on every map from them, headless: a file in the wrong pack fails the build here, not in a player's browser
 node tools/web/packs_split.mjs --dir build_web --plan build/packs_plan.json
+# Every material's shader parameters are in the packs (lane breakable, 2026-12-03): the headless export cannot parse a
+# shader with a global uniform, and a binary conversion then drops its materials' parameters (white props). project.godot
+# keeps scenes as text (editor/export/convert_text_resources_to_binary=false); this fails the build if one is lost again.
+python3 tools/web/shader_params_check.py build_web . || { echo "web_build.sh: the export lost shader parameters (tools/web/shader_params_check.py)" >&2; exit 1; }
 # It runs from an empty folder: res:// falls back to the working folder for a file no pack has, so from the project root
 # a file missing from every pack would load from the source tree and pass. The headless renderer's 'Parameter "m" is
 # null' (mesh_get_surface_count) shows in every headless match, packs or not: it is not a missing file; nor is "N

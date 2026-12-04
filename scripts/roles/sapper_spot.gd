@@ -21,6 +21,10 @@ static func fair(brain: BotBrain, direction: Vector3) -> bool:
 	var flat := Vector3(direction.x, 0.0, direction.z).normalized()
 	var centre := unit.global_position + flat * Sandbags.AHEAD
 	var basis := Basis(Vector3.UP, atan2(-flat.x, -flat.z))
+	var spot: Variant = Sandbags.fit(unit, flat) # lane tools a1: the wall may stand on a flag ring's edge instead
+	if spot != null:
+		centre = (spot as Transform3D).origin
+		basis = (spot as Transform3D).basis
 	return not crosses_path(brain, centre, basis) and not leaves_pocket(unit, centre, basis)
 
 ## The bot's path toward its route point (the next PATH_AHEAD_M of it) passes through the wall's footprint
@@ -52,7 +56,7 @@ static func leaves_pocket(unit: BaseCharacter, centre: Vector3, basis: Basis) ->
 	box.size = Vector3(Sandbags.SIZE.x + 2.0 * CLEAR_M, high, Sandbags.SIZE.z + 2.0 * CLEAR_M)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
-	query.collision_mask = 1
+	query.collision_mask = ShotSkin.unit_mask()
 	query.transform = Transform3D(basis, Vector3(centre.x, base_y + POCKET_FLOOR + high * 0.5, centre.z))
 	var own: Array[RID] = []
 	for node in unit.get_tree().get_nodes_in_group(Sandbags.GROUP):

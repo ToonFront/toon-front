@@ -74,6 +74,7 @@ await new Promise((ok) => ws.addEventListener('open', ok));
 let nextId = 1;
 const pending = new Map();
 const consoleLines = [];
+let lookReadyT = 0; // when the probe printed "[look] ready" (perf=look; LOOK_WAIT_S = 6 s of match after its camera exists)
 const traceEvents = [];
 // WebGL errors the browser reports (a GL id pointing at the wrong or a deleted object: INVALID_OPERATION, "object does
 // not belong to this context"); Chrome logs the first 32 of a context, then "too many errors"
@@ -84,6 +85,7 @@ ws.addEventListener('message', (ev) => {
   const msg = JSON.parse(ev.data);
   if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
   if (msg.method === 'Runtime.consoleAPICalled') consoleLines.push(msg.params.args.map((a) => a.value ?? '').join(' '));
+  if (msg.method === 'Runtime.consoleAPICalled' && !lookReadyT && consoleLines.at(-1).includes('[look] ready')) lookReadyT = Date.now(); // perf=look: the match's frame froze
   if (msg.method === 'Runtime.consoleAPICalled' && WEBGL_ERR.test(consoleLines.at(-1))) webglErrors.push(consoleLines.at(-1).slice(0, 200));
   if (msg.method === 'Log.entryAdded' && WEBGL_ERR.test(msg.params.entry.text)) webglErrors.push(`${msg.params.entry.source}: ${msg.params.entry.text.slice(0, 200)}`);
   if (msg.method === 'Runtime.exceptionThrown') consoleLines.push('EXCEPTION ' + (msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
@@ -442,13 +444,13 @@ const pct = (xs, p) => (xs.length ? Math.round(xs[Math.min(xs.length - 1, Math.f
 const classLine = consoleLines.find((l) => l.includes('[device class]')) || '';
 const result = {
   dir: DIR, ua: args.ua || (PHONE ? 'phone' : 'desktop'), device: PHONE ? 'phone' : 'desktop', viewport: [W, H], cpu_slowdown: CPU, dpr: DPR_EFF, seconds: SECONDS,
-  first_frame_s: firstFrame, fetched_mb: Math.round(server.stats.bytes / 1e4) / 100,
+  first_frame_s: firstFrame, look_ready_s: playT && lookReadyT ? Math.round((lookReadyT - playT) / 100) / 10 : null, fetched_mb: Math.round(server.stats.bytes / 1e4) / 100,
   frames: stamps.length, fps: Math.round((stamps.length / SECONDS) * 10) / 10,
   interval_ms: { p50: pct(intervals, 0.5), p95: pct(intervals, 0.95), p99: pct(intervals, 0.99) },
   work_ms: { p50: pct(work, 0.5), p95: pct(work, 0.95), p99: pct(work, 0.99) },
   canvas: canvas.slice(0, 2), page_pixel_ratio: canvas[2], device_class: classLine, gpu,
   cpu_profile: cpuProfile, heap_sample: heapSample, heap_sample_at: heapSampleAt,
-  webgl_errors: { n: webglErrors.length, first: webglErrors.slice(0, 8) }, mem_peak_mb: mem.peaks, mem_dump_mb: memDump, smaps_anon_mb: smaps,
+  webgl_errors: { n: webglErrors.length, first: webglErrors.slice(0, 8) }, shader_errors: consoleLines.filter((l) => /SHADER ERROR|Shader compilation failed|does not exist\. Create it/.test(l)).length, mem_peak_mb: mem.peaks, mem_dump_mb: memDump, smaps_anon_mb: smaps,
   // the same sound decoded again: channels x frames @ rate, how many AudioBuffers of it (top 8, more than one)
   audio_repeats: Object.entries(await evaluate('window.__ft.audio.sig')).filter((e) => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 8),
   audio_distinct: Object.keys(await evaluate('window.__ft.audio.sig')).length,

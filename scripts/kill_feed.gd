@@ -42,6 +42,10 @@ func add_kill(victim: BaseCharacter, killer: BaseCharacter, is_headshot: bool) -
 		entries = KillmarkFeed.trim(entries, MAX_ROWS) # the player's own kill stays >= 4 s
 	queue_redraw()
 
+## Where the rows draw now (calmhud's cover audit): the box of the rows on screen, not the whole control
+func drawn_rect() -> Rect2:
+	return Rect2(get_global_rect().position, Vector2(size.x, entries.size() * ROW_HEIGHT))
+
 func _process(delta: float) -> void:
 	if entries.is_empty():
 		return

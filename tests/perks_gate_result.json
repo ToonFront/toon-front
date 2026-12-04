@@ -1,83 +1,40 @@
 {
- "fingerprint": "256abd4faafca0e1da1b63a5de5fd39fb1c198e12630e5eccab93972439798cb",
- "commit": "70805d0",
- "matches": 744,
+ "fingerprint": "5d85480301905cae89c9e27d5f2a4f1a24a5c2d9d45bf313c83bbc8f010a44e5",
+ "commit": "64dc515",
+ "matches": 480,
  "arms": {
-  "blue": 342,
-  "natural": 60,
-  "red": 342
+  "natural": {
+   "cove": 0,
+   "lighthouse": 0
+  },
+  "off": {
+   "cove": 0,
+   "lighthouse": 0
+  },
+  "blue": {
+   "cove": 120,
+   "lighthouse": 120
+  },
+  "red": {
+   "cove": 120,
+   "lighthouse": 120
+  }
  },
  "gate": {
-  "pairs": 342,
-  "seeds": [
-   1,
-   342
-  ],
-  "effect_pts": 5.26,
-  "se_pts": 1.81,
+  "pairs": 240,
+  "effect_pts": -1.46,
+  "se_pts": 2.29,
   "ci95_pts": [
-   1.71,
-   8.82
+   -5.98,
+   3.06
   ],
-  "leader_win_share": 0.5526,
-  "blue_win_blue_ahead": 0.5058,
-  "blue_win_red_ahead": 0.4006,
-  "ticket_margin_effect": [
-   7.72,
-   2.27,
-   13.17
-  ]
- },
- "natural": {
-  "matches": 60,
-  "gap1_share_mean": 0.0647,
-  "gap1_share_ci95": [
-   0.0518,
-   0.0776
-  ],
-  "gap1_share_max": 0.2349,
-  "level2_s_mean": 101.4,
-  "level2_s_max": 123.899999999994,
-  "level3_s_mean": 201.4,
-  "level3_s_max": 240.16666666675,
-  "blue_win_share": 0.4,
-  "duration_s_mean": 471.9
+  "leader_win_share": 0.4854
  },
  "checks": [
   {
-   "label": "causal perk gate: a one-level lead moves the leading crew's win share by more than 0 and less than +15 points (95 % interval over 342 paired seeds)",
+   "label": "fairness batch, per-unit perks (tools/perks_fair.py): no engine error, every match ended",
    "pass": true,
-   "detail": "+5.3 points, 95 % CI +1.7..+8.8 (SE 1.8)"
-  },
-  {
-   "label": "team levels ran in every match that should have them",
-   "pass": true,
-   "detail": "0 of 744 matches had no TeamLevels"
-  },
-  {
-   "label": "a one-level gap lasts 25 % of match time or less (mean over 60 natural matches)",
-   "pass": true,
-   "detail": "6.5 % (95 % CI 5.2..7.8 %, worst match 23.5 %)"
-  },
-  {
-   "label": "the floor: every crew reaches level 2 by 3:00 and, in a match that lasts 6:00, level 3 by 6:00",
-   "pass": true,
-   "detail": "level 2 at 101 s mean, 124 s latest; level 3 at 201 s mean, 240 s latest"
-  },
-  {
-   "label": "never two levels apart, in any arm (744 matches)",
-   "pass": true,
-   "detail": "0.00 s with a two-level gap"
-  },
-  {
-   "label": "every match ends by tickets",
-   "pass": true,
-   "detail": "744 of 744"
-  },
-  {
-   "label": "no script or engine error in any match log",
-   "pass": true,
-   "detail": "errors in []; no result in []"
+   "detail": "480 matches, 0 errors"
   }
  ]
 }

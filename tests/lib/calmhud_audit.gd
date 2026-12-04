@@ -152,6 +152,8 @@ static func ink_rect(c: Control, kind: String) -> Rect2:
 			VERTICAL_ALIGNMENT_BOTTOM:
 				y += r.size.y - sz.y
 		return Rect2(Vector2(x, y), sz)
+	if c is KillFeed: # only the rows on screen cover, not the empty box under them (lane deadeye, main's ruling 12-03)
+		return (c as KillFeed).drawn_rect()
 	if kind == "toolmark":
 		var tm := c as ToolMark
 		if tm.mark == &"lens" or tm.mark == &"": # the lens mark says where it draws, also while it fades (lane playui, P19)
@@ -173,9 +175,10 @@ static func covers(e: Dictionary, p: Vector2, screen: Vector2) -> bool:
 		"crosshair":
 			var ch := e.node as Crosshair
 			var d := p - ch.get_global_rect().position
-			var dot: bool = ch.call("dot_drawn") if ch.has_method("dot_drawn") else true
-			if dot and d.length() <= Crosshair.DOT_RADIUS + 1.0:
-				return true
+			# main ruling (part 4, C-14): the crosshair's own centre dot over the aimed enemy is not clutter, so its box
+			# does not count; the ticks and every other element still do
+			if d.length() <= Crosshair.DOT_RADIUS + 1.0:
+				return false
 			var along := maxf(absf(d.x), absf(d.y))
 			var across := minf(absf(d.x), absf(d.y))
 			var side := Vector2(signf(d.x), 0.0) if absf(d.x) >= absf(d.y) else Vector2(0.0, signf(d.y))
@@ -204,8 +207,6 @@ static func cover_weight(e: Dictionary, p: Vector2, screen: Vector2) -> float:
 		return 0.0
 	if str(e.kind) == "crosshair" and (e.node as Object).has_method("tick_alpha"):
 		var d := p - (e.node as Control).get_global_rect().position
-		if d.length() <= Crosshair.DOT_RADIUS + 1.0:
-			return 1.0
 		var side := Vector2(signf(d.x), 0.0) if absf(d.x) >= absf(d.y) else Vector2(0.0, signf(d.y))
 		return float((e.node as Object).call("tick_alpha", side))
 	return 1.0

@@ -155,7 +155,7 @@ func run() -> void:
 	st.add_charge(st.role.moment.charge)
 	await tap("ability_blazing")
 	check("Q, charged, throws the Cook's Pepper Pot (the charge is spent)", st.moment_uses == m0 + 1 and st.moment_charge == 0.0, "uses %d -> %d, charge %.1f" % [m0, st.moment_uses, st.moment_charge])
-	await sim_seconds(1.0)
+	await sim_seconds(PepperCloud.FLIGHT + BigMoment.WINDUP + 0.2) # the pot flies, the call winds up (lane moments), then the cloud bursts
 	var foe_st := Roles.state(foe)
 	check("the pepper lands on the enemy in the crosshair: it is peppered (spread up)", foe.kit_spread_scale > 1.0 and foe_st != null and foe_st.pepper_left > 0.0,
 		"spread x%.2f, pepper %.2f s, clouds %d" % [foe.kit_spread_scale, foe_st.pepper_left if foe_st else -1.0, get_nodes_in_group(PepperCloud.GROUP).size()])

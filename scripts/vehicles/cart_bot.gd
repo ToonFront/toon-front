@@ -454,7 +454,7 @@ static func _open_way(brain: BotBrain, cart: MuleCart, motion: Vector3, from: Ve
 	q.shape = capsule
 	q.transform = body.global_transform.translated(Vector3.UP * SKIRT_LIFT * 0.5 + shift)
 	q.motion = motion
-	q.collision_mask = 1 # the map (the carts are on it too)
+	q.collision_mask = ShotSkin.unit_mask() # the map (the carts are on it too)
 	q.exclude = [cart.get_rid()]
 	return motion.length() * (1.0 - brain.bot_character.get_world_3d().direct_space_state.cast_motion(q)[0]) <= SKIRT_AT
 
@@ -537,7 +537,7 @@ static func _drive(brain: BotBrain, cart: MuleCart, now: float, delta: float) ->
 		if float(plan.back) <= 0.0: # backed off: left of the road first, then right
 			plan.side = -1.0 if int(plan.backs) <= 1 else 1.0
 			plan.side_t = SIDE_SECONDS
-	elif absf(cart.speed) < STUCK_SPEED:
+	elif minf(absf(cart.speed), _real_flat_speed(cart)) < STUCK_SPEED: # cart.speed is the asked speed: a hung cart reads 5.5 standing still (C-7)
 		plan.stuck = float(plan.stuck) + delta
 		if plan.stuck > STUCK_SECONDS:
 			plan.stuck = 0.0
@@ -625,6 +625,12 @@ static func _ride_along(brain: BotBrain, cart: MuleCart, now: float, delta: floa
 		cart.leave(unit)
 		_forget(brain, RIDE)
 		brain.current_state = S.DECIDE_GOAL
+
+## How fast the cart really went in its last move, across the ground (lane coverline, C-7: Fog Harbour seed 4's wagon
+## hung on the camp's edge with its nose in a wall and no floor under it read speed 5.5 m/s for 80 s, standing still)
+static func _real_flat_speed(cart: MuleCart) -> float:
+	var real := cart.get_real_velocity()
+	return Vector2(real.x, real.z).length()
 
 static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
